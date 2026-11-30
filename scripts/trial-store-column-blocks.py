@@ -165,9 +165,14 @@ def main():
                         help="Compare single-pass unpacking with and without a package cache")
     parser.add_argument("--profile", action="store_true",
                         help="Capture CUDA traces for a single cache comparison pair")
+    parser.add_argument("--perf", type=Path,
+                        help="Capture CPU stacks with this perf binary for one cache comparison pair")
     parser.add_argument("--nvtx-include", type=Path,
                         help="Add per-operation NVTX ranges using this NVTX include directory")
     args = parser.parse_args()
+    if args.perf and (args.profile or not args.compare_cache or args.pairs != 1
+                      or not args.perf.is_absolute() or not os.access(args.perf, os.X_OK)):
+        parser.error("--perf requires an absolute executable path and one --compare-cache pair without --profile")
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     with args.case_list.open(newline="", encoding="utf-8-sig") as file:
@@ -235,7 +240,8 @@ def main():
             header_sha256=digest(HEADER), trial_sha256=digest(trial), phase_timing=args.phase_timing,
             baseline_sha256=digest(baseline), single_unpack=single_unpack,
             compare_unpack=args.compare_unpack, compare_cache=args.compare_cache,
-            profile=args.profile, nvtx=bool(args.nvtx_include), pairs=args.pairs,
+            profile=args.profile, perf=str(args.perf) if args.perf else None,
+            nvtx=bool(args.nvtx_include), pairs=args.pairs,
             progress=args.progress, skip_unused_labels=args.skip_unused_labels,
             timeout_seconds=args.timeout), indent=2))
         binaries = {"baseline": baseline, "trial": trial}
@@ -261,6 +267,10 @@ def main():
                 trace = "cuda,nvtx" if args.nvtx_include else "cuda"
                 command = ["nsys", "profile", f"--trace={trace}", "--sample=none", "--cpuctxsw=none",
                            f"--output={prefix}", *command]
+            if args.perf:
+                command = [str(args.perf), "record", "-e", "cpu-clock:u", "-F", "99",
+                           "--call-graph", "dwarf,4096", "-o", str(prefix.with_suffix(".perf")),
+                           "--", *command]
             monitor = None
             with prefix.with_suffix(".stdout").open("wb") as stdout, prefix.with_suffix(".stderr").open("wb") as stderr, prefix.with_suffix(".vram.csv").open("wb") as memory:
                 monitor = subprocess.Popen(["nvidia-smi", "--query-gpu=memory.used",
@@ -318,7 +328,13 @@ def main():
                     subprocess.run(["nsys", "stats", "--report=cuda_api_sum,cuda_gpu_kern_sum,cuda_gpu_mem_time_sum",
                                     "--format=csv", str(prefix.with_suffix(".nsys-rep"))],
                                    stdout=stats, stderr=stderr, timeout=600, check=True)
-    if not args.phase_timing and not args.profile:
+            if args.perf:
+                for mode in ("--no-children", "--children"):
+                    with prefix.with_suffix(f".{mode[2:]}.txt").open("wb") as report:
+                        subprocess.run([str(args.perf), "report", "-i", str(prefix.with_suffix(".perf")),
+                                        "--stdio", mode, "--sort", "dso,symbol"],
+                                       stdout=report, timeout=600, check=True)
+    if not args.phase_timing and not args.profile and not args.perf:
         medians = {label: median(row["wall_seconds"] for row in rows
                                 if row["build"] == label and row["phase"].startswith("pair-"))
                    for label in binaries}

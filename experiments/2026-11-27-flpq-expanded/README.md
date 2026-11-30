@@ -48,3 +48,27 @@ python3 scripts/trial-store-column-blocks.py --case-list experiments/2026-11-27-
 ```
 
 Повтор с включённым кешем также завершился: 59 764 пары, 148 844 MxM, 362,512 с, пик 5 979 МиБ. Попаданий в кеш нет. Обе версии использовали исключение неиспользуемых меток.
+
+## Подготовка профилирования
+
+В WSL доступны perf 5.15.222, Nsight Systems 2026.1.3, addr2line и CUDA 12.4. Проверена запись стеков DWARF на sha256sum: 214 отсчётов, потерь нет. Nsight подтвердил поддержку профилирования в окружении. Полные прогоны пока не запускались.
+
+Из корня проекта в WSL, последовательно:
+
+```bash
+for graph in luindex avrora; do
+    for mode in perf nsys; do
+        if [ "$mode" = perf ]; then
+            options=(--perf /usr/lib/linux-tools/5.15.0-202-generic/perf)
+        else
+            options=(--profile)
+        fi
+        flock -n data/flpq-all/overnight-count-host-bins.lock \
+            python3 scripts/trial-store-column-blocks.py --graph "$graph" \
+            --case-list experiments/2026-11-27-flpq-expanded/cases.csv \
+            --compare-cache "${options[@]}" --out "data/flpq-all/profile-$graph-$mode" || exit 1
+    done
+done
+```
+
+Все запуски сверяют число пар и сохраняют хеши. perf записывает пользовательское CPU-время и стеки, Nsight записывает CUDA API, ядра и передачи. Длительность профилированного прогона служит для диагностики. В бинарниках без отладочных символов часть кадров может отображаться адресами.
