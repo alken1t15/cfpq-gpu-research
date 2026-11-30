@@ -243,10 +243,12 @@ def main():
             stdout = prefix.with_suffix(".stdout").read_text()
             stderr = prefix.with_suffix(".stderr").read_text()
             match = re.search(r"^#SEdges:\s*(\d+)$", stdout, re.M)
+            analysis = re.search(r"^AnalysisTime:\s*([0-9.eE+-]+)\s*$", stdout, re.M)
             calls = re.search(r"^TrialMxM: (\d+)$", stderr, re.M)
             samples = [int(value) for value in prefix.with_suffix(".vram.csv").read_text().splitlines()
                        if value.strip().isdigit()]
             row = dict(build=label, phase=phase, wall_seconds=seconds, pairs=int(match[1]) if match else None,
+                       analysis_seconds=float(analysis[1]) if analysis else None,
                        mxm=int(calls[1]) if calls else None, exit_code=exit_code, reason=reason,
                        sampled_device_peak_mib=max(samples, default=None))
             if args.phase_timing:
