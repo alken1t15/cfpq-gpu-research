@@ -19,10 +19,10 @@ stage() {
 stage inputs python3 scripts/prepare-cfg-bench.py --case-list "$experiment/cases.csv" --out "$out/inputs"
 stage cpu env CUDA_VISIBLE_DEVICES= LD_LIBRARY_PATH=/root/cfpq-homka/local/lib \
     python3 scripts/run-cfg-bench.py --repo /root/cfpq-homka/CFG_bench --inputs "$out/inputs" --out "$out/cpu"
-for graph in airflow luindex; do
-    stage "gpu-$graph" python3 scripts/trial-store-column-blocks.py --graph "$graph" \
+while IFS=, read -r graph grammar; do
+    stage "gpu-$graph" python3 scripts/trial-store-column-blocks.py --case-list "$experiment/cases.csv" --graph "$graph" \
         --compare-cache --pairs 5 --out "$out/gpu-$graph"
-done
+done < <(tail -n +2 "$experiment/cases.csv")
 stage summary python3 "$experiment/summarize.py" "$out"
 printf '%s\n' "$status" >"$out/exit-code"
 exit "$status"
