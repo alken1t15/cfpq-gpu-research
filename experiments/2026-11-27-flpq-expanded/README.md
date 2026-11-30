@@ -46,3 +46,5 @@ CFL_adv напечатал собственное время 0,4100 с на airf
 ```bash
 python3 scripts/trial-store-column-blocks.py --case-list experiments/2026-11-27-flpq-expanded/cases.csv --graph jsonpath --compare-cache --progress --skip-unused-labels --timeout 1200 --out data/flpq-all/jsonpath-pruned
 ```
+
+Повтор с включённым кешем также завершился: 59 764 пары, 148 844 MxM, 362,512 с, пик 5 979 МиБ. Попаданий в кеш нет. Обе версии использовали исключение неиспользуемых меток.
