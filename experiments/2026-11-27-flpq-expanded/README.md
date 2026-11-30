@@ -65,10 +65,12 @@ for graph in luindex avrora; do
         fi
         flock -n data/flpq-all/overnight-count-host-bins.lock \
             python3 scripts/trial-store-column-blocks.py --graph "$graph" \
-            --case-list experiments/2026-11-27-flpq-expanded/cases.csv \
+            --case-list experiments/2026-11-30-airflow-luindex/cases.csv \
             --compare-cache "${options[@]}" --out "data/flpq-all/profile-$graph-$mode" || exit 1
     done
 done
 ```
 
 Все запуски сверяют число пар и сохраняют хеши. perf записывает пользовательское CPU-время и стеки, Nsight записывает CUDA API, ядра и передачи. Длительность профилированного прогона служит для диагностики. В бинарниках без отладочных символов часть кадров может отображаться адресами.
+
+В сохранённой трассе с кешем luindex 1 230 911 ядер, сумма длительностей 11,691 с, средняя 9,50 мкс. Для airflow это 1 493 ядра, 0,05585 с и 37,40 мкс. На luindex вызовы cudaStreamSynchronize заняли суммарно 41,312 с. Длительности ядер и API могут перекрываться. Масштаб запуска коротких ядер и синхронизаций даёт рабочую гипотезу о накладных расходах. Свежие стеки perf и трасса avrora нужны для выбора участка кода.
