@@ -19,9 +19,30 @@ HEADER = ROOT / "experiments/2026-11-24-store-column-blocks/store_column_blocks.
 
 
 def build_trial(work, phase_timing=False, single_unpack=False, cache=False, nvtx_include=None,
-                progress=False):
+                progress=False, skip_unused_labels=False):
     source = ROOT / "src/cfra/src/incremental_algo/incremental_algo.cpp"
     code = '#include "store_column_blocks.hpp"\n' + source.read_text()
+    if skip_unused_labels:
+        marker = "    for (auto& [label, edges] : graph.edges_by_label()) {"
+        if code.count(marker) != 1:
+            raise ValueError("Unexpected graph initialization loop")
+        code = code.replace(marker, """
+    std::unordered_set<std::string> used_labels(grammar.nonterminals().begin(),
+                                                grammar.nonterminals().end());
+    used_labels.insert(grammar.start_symbol());
+    for (const auto& [a, b, c] : grammar.complex_rules()) {
+        used_labels.insert(b);
+        used_labels.insert(c);
+    }
+    size_t skipped_labels = 0;
+    for (auto& [label, edges] : graph.edges_by_label()) {
+        if (!used_labels.contains(label)) {
+            ++skipped_labels;
+            continue;
+        }
+""".rstrip())
+        code = "#include <unordered_set>\n" + code
+        code = code.replace("    int iter = 0;", '    std::cerr << "SkippedLabels: " << skipped_labels << "\\n";\n    int iter = 0;')
     code = code.replace("    int iter = 0;", "    unsigned long long calls = 0;\n    int iter = 0;")
     marker = "        for (auto& [a, b, c] : grammar.complex_rules()) {"
     for lhs, rhs, group in (("mb", "dmc", "right_delta"), ("dmb", "mc", "right_full")):
@@ -81,6 +102,18 @@ def build_trial(work, phase_timing=False, single_unpack=False, cache=False, nvtx
     if progress:
         code = code.replace("    int iter = 0;", '    std::cerr << "PROGRESS initialized\\n";\n    int iter = 0;')
         code = code.replace("        iter++;", '        iter++;\n        std::cerr << "PROGRESS begin " << iter << "\\n";')
+        for statement, label in (
+            ("        std::vector<store_blocks::Operand> right_delta;", "M times delta"),
+            ("        std::vector<store_blocks::Operand> right_full;", "delta times M"),
+            ("        DM.clear();", "difference"),
+        ):
+            code = code.replace(statement, f'        std::cerr << "PROGRESS phase {label}\\n";\n' + statement)
+        code = code.replace("            ++calls;\n            CB_CHECK(cuBool_MxM",
+                            '            ++calls;\n'
+                            '            if (calls % 100 == 1)\n'
+                            '                std::cerr << "PROGRESS MxM " << calls << " " << a << " <- "'
+                            ' << b << " " << c << "\\n";\n'
+                            '            CB_CHECK(cuBool_MxM')
         code = code.replace("        if (dm_total == 0)", '''
         std::cerr << "PROGRESS end " << iter << " mxm=" << calls << " delta=" << dm_total << "\\n";
         if (dm_total == 0)''')
@@ -121,6 +154,8 @@ def main():
     parser.add_argument("--graph", default="luindex")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--progress", action="store_true", help="Log incremental iteration boundaries for diagnostics")
+    parser.add_argument("--skip-unused-labels", action="store_true",
+                        help="Avoid building CUDA matrices for labels unused by the expanded grammar")
     parser.add_argument("--phase-timing", action="store_true", help="Measure host-observed block phases in a diagnostic run")
     parser.add_argument("--single-unpack", action="store_true", help="Partition a single extraction of the packed result")
     parser.add_argument("--pairs", type=int, default=1)
@@ -177,13 +212,13 @@ def main():
         work = Path(folder)
         single_unpack = args.single_unpack or args.compare_unpack or args.compare_cache
         trial = build_trial(work, args.phase_timing, single_unpack, args.compare_cache, args.nvtx_include,
-                            args.progress)
+                            args.progress, args.skip_unused_labels)
         baseline = BASE / "cfra"
         if args.compare_unpack or args.compare_cache:
             separate = work / "separate"
             separate.mkdir()
             baseline = build_trial(separate, single_unpack=args.compare_cache, nvtx_include=args.nvtx_include,
-                                   progress=args.progress)
+                                   progress=args.progress, skip_unused_labels=args.skip_unused_labels)
         archive = DATA / "6.0.0/graph" / f"{args.graph}.tar.gz"
         graph, grammars = importer["prepare"](archive, args.graph, {query}, work)
         digest = importer["sha256"]
@@ -201,7 +236,8 @@ def main():
             baseline_sha256=digest(baseline), single_unpack=single_unpack,
             compare_unpack=args.compare_unpack, compare_cache=args.compare_cache,
             profile=args.profile, nvtx=bool(args.nvtx_include), pairs=args.pairs,
-            progress=args.progress, timeout_seconds=args.timeout), indent=2))
+            progress=args.progress, skip_unused_labels=args.skip_unused_labels,
+            timeout_seconds=args.timeout), indent=2))
         binaries = {"baseline": baseline, "trial": trial}
         schedule = [("diagnostic", "trial")] if args.phase_timing else []
         if not args.phase_timing:
