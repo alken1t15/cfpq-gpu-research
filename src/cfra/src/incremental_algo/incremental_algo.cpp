@@ -2,6 +2,7 @@
 #include "matrix_store.hpp"
 
 #include <cubool/cubool.h>
+#include <algorithm>
 #include <unordered_map>
 #include <chrono>
 #include <stdexcept>
@@ -76,11 +77,35 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         M.get_ensure(nt);
     }
 
+    // A store label is immutable only if no rule can add pairs to it.
+    std::unordered_map<std::string, std::vector<cuBool_Index>> store_columns;
+    for (const auto& [a, b, c] : grammar.complex_rules()) {
+        if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
+            store_columns.try_emplace(b);
+    }
+    if (!store_columns.empty()) {
+        for (const auto& a : grammar.epsilon_rules()) store_columns.erase(a);
+        for (const auto& [a, b] : grammar.terminal_rules()) store_columns.erase(a);
+        for (const auto& [a, b] : grammar.simple_rules()) store_columns.erase(a);
+        for (const auto& [a, b, c] : grammar.complex_rules()) store_columns.erase(a);
+        for (auto& [label, columns] : store_columns) {
+            const auto edges = graph.edges_by_label().find(label);
+            if (edges == graph.edges_by_label().end()) continue;
+            columns.reserve(edges->second.size());
+            for (const auto& edge : edges->second) columns.push_back(edge.dst);
+            std::sort(columns.begin(), columns.end());
+            columns.erase(std::unique(columns.begin(), columns.end()), columns.end());
+        }
+    }
+    std::vector<unsigned char> active_rows(store_columns.empty() ? 0 : n);
+    std::vector<cuBool_Index> probe_rows, probe_cols;
+
     int iter = 0;
     while (true) {
         iter++;
 
         MatrixStore tmp(n);
+        bool rows_ready = false;
 
         for (auto& [a, b, c] : grammar.complex_rules()) {
             if (M.is_empty(b) || DM.is_empty(c)) continue;
@@ -88,6 +113,26 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix mb = M.get(b);
             cuBool_Matrix dmc = DM.get(c);
             if (!mb || !dmc) continue;
+
+            if (c == "PTh" && a.starts_with("st_PTh_i_")) {
+                const auto store = store_columns.find(b);
+                if (store != store_columns.end() && !store->second.empty()) {
+                    if (!rows_ready) {
+                        std::fill(active_rows.begin(), active_rows.end(), 0);
+                        auto count = DM.nvals_of(c);
+                        probe_rows.resize(count);
+                        probe_cols.resize(count);
+                        CB_CHECK(cuBool_Matrix_ExtractPairs(dmc, probe_rows.data(),
+                                                         probe_cols.data(), &count));
+                        for (cuBool_Index i = 0; i < count; ++i) active_rows[probe_rows[i]] = 1;
+                        rows_ready = true;
+                    }
+                    // A boolean product has no witnesses when the supports are disjoint.
+                    if (std::none_of(store->second.begin(), store->second.end(),
+                                     [&](cuBool_Index row) { return active_rows[row]; }))
+                        continue;
+                }
+            }
 
             CB_CHECK(cuBool_MxM(tmp.get_ensure(a), mb, dmc, CUBOOL_HINT_ACCUMULATE));
             tmp.invalidate(a);
