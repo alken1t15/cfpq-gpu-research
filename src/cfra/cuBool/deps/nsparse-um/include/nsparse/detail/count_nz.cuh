@@ -105,7 +105,8 @@ __global__ void count_nz_block_row(
   rid = rows_in_bins[rid];  // permutation
   T nz = 0;
 
-  nz_per_row[rid] = 0;
+  if (threadIdx.x == 0)
+    nz_per_row[rid] = 0;
 
   __syncthreads();
 

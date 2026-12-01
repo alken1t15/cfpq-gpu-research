@@ -8,10 +8,12 @@
 #include <iostream>
 
 #include <algorithm>
+#include <cstdint>
 #include <stdexcept>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
+#include <thrust/transform_reduce.h>
 #include <utility>
 #include <vector>
 
@@ -103,12 +105,21 @@ struct count_nz_functor_t {
     thrust::transform(aka_fail_stat.begin(), aka_fail_stat.end(), hash_table_offsets.begin(),
                       [prod = row_idx.data()] __device__(auto row_id) { return prod[row_id]; });
 
+    // The CUDA 12.4 segmented sort takes an int item count.
+    const auto candidate_count = thrust::transform_reduce(
+        hash_table_offsets.begin(), hash_table_offsets.begin() + size,
+        [] __host__ __device__(index_type count) { return std::uint64_t{count}; },
+        std::uint64_t{0}, thrust::plus<std::uint64_t>{});
+    if (candidate_count > std::uint64_t{std::numeric_limits<int>::max()} ||
+        candidate_count > std::numeric_limits<index_type>::max())
+      throw std::overflow_error("CUDA SpGEMM candidate count exceeds segmented sort capacity");
+
     thrust::exclusive_scan(hash_table_offsets.begin(), hash_table_offsets.end(),
                            hash_table_offsets.begin());
 
     using namespace util;
 
-    util::resize_and_fill_max(hash_table, hash_table_offsets.back());
+    util::resize_and_fill_max(hash_table, candidate_count);
 
     count_nz_block_row_large<index_type><<<size, Border::config_t::block_size>>>(
         n_cols, c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
@@ -120,7 +131,7 @@ struct count_nz_functor_t {
     size_t temp_storage_bytes = 0;
     cub::DeviceSegmentedRadixSort::SortKeys(
         nullptr, temp_storage_bytes, thrust::raw_pointer_cast(hash_table.data()),
-        thrust::raw_pointer_cast(sorted_hash_table.data()), hash_table.size(), size,
+        thrust::raw_pointer_cast(sorted_hash_table.data()), static_cast<int>(candidate_count), size,
         thrust::raw_pointer_cast(hash_table_offsets.data()),
         thrust::raw_pointer_cast(hash_table_offsets.data()) + 1);
 
@@ -129,7 +140,7 @@ struct count_nz_functor_t {
     cub::DeviceSegmentedRadixSort::SortKeys(
         thrust::raw_pointer_cast(storage.data()), temp_storage_bytes,
         thrust::raw_pointer_cast(hash_table.data()),
-        thrust::raw_pointer_cast(sorted_hash_table.data()), hash_table.size(), size,
+        thrust::raw_pointer_cast(sorted_hash_table.data()), static_cast<int>(candidate_count), size,
         thrust::raw_pointer_cast(hash_table_offsets.data()),
         thrust::raw_pointer_cast(hash_table_offsets.data()) + 1);
 
@@ -159,20 +170,25 @@ struct count_nz_functor_t {
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     permutation_buffer.resize(n_rows);
 
+    constexpr unsigned lanes_per_warp = 32;
+    constexpr unsigned warps_per_block = 4;
+    const auto blocks = n_rows / warps_per_block + (n_rows % warps_per_block != 0);
     util::kernel_call(
-        n_rows, 32,
+        blocks, lanes_per_warp * warps_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         col_b = b_col_idx.data(), rpt_c = c_row_idx.data(), row_per_bin = bin_size,
+         n_rows, row_per_bin = bin_size,
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
-          auto rid = blockIdx.x;
-          auto tid = threadIdx.x;
+          const auto rid = blockIdx.x * warps_per_block + threadIdx.x / lanes_per_warp;
+          if (rid >= n_rows)
+            return;
+          const auto lane = threadIdx.x % lanes_per_warp;
 
           index_type prod = 0;
 
           index_type a_begin = rpt_a[rid];
           index_type a_end = rpt_a[rid + 1];
 
-          for (size_t j = a_begin + tid; j < a_end; j += blockDim.x) {
+          for (size_t j = size_t(a_begin) + lane; j < a_end; j += lanes_per_warp) {
             index_type val_a = col_a[j];
             prod += rpt_b[val_a + 1] - rpt_b[val_a];
           }
@@ -180,7 +196,7 @@ struct count_nz_functor_t {
           prod = util::warpReduceSum(prod);
           prod = min(max_c_cols, prod);
 
-          if (tid == 0) {
+          if (lane == 0) {
             prod_per_row[rid] = prod;
             size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
             if (bin != unused_bin)

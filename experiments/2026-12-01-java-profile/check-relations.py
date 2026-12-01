@@ -19,9 +19,10 @@ runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
 filter_trial = "--avrora-filter" in sys.argv[2:]
 stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
+count_safety = "--count-safety" in sys.argv[2:]
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if sum((stream_trial, filter_trial, large_row_fix)) > 1:
+if sum((stream_trial, filter_trial, large_row_fix, count_safety)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -38,6 +39,14 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
+elif count_safety:
+    builds = {"baseline": root / "build/gpu-mxm-fill-tile",
+              "trial": root / "build/gpu-mxm-count-safety"}
+    manifest = {"builds": {variant: {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
+    } for variant, build in builds.items()}}
+    cases = {"luindex": cases["luindex"]}
 else:
     manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
 with (data / "6.0.0/reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as file:
@@ -56,7 +65,9 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        uses_working_source = filter_trial or (large_row_fix and variant == "trial")
+        if count_safety:
+            build = builds[variant]
+        uses_working_source = filter_trial or count_safety or (large_row_fix and variant == "trial")
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
