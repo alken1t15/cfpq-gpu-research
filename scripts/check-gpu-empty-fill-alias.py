@@ -19,36 +19,70 @@ CASES = {
     "luindex": ("java_points_to.cnf", 9677, "cuda-baseline-resume"),
     "xz": ("aa.cnf", 358834, "cuda-baseline-resume"),
     "apache": ("c_alias.cnf", 92806768, "cuda-baseline"),
+    "avrora": ("java_points_to.cnf", 21532, "airflow-luindex-night"),
 }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--graph", choices=CASES, default="luindex")
+    parser.add_argument("--skip-regressions", action="store_true",
+                        help="Skip the matrix regressions already recorded for this candidate build")
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument("--count-host-bins", action="store_true",
                         help="Compare count metadata reuse against the empty-fill build")
     candidates.add_argument("--fill-host-bins", action="store_true",
                             help="Compare fill metadata batching against the verified count build")
+    candidates.add_argument("--pack-count-meta", action="store_true",
+                            help="Compare one packed D2H copy with separate count_nz metadata copies")
+    candidates.add_argument("--pack-count-meta-memset", action="store_true",
+                            help="Packed count_nz metadata while retaining the baseline cudaMemsetAsync resets")
+    candidates.add_argument("--pack-count-meta-head", action="store_true",
+                            help="Compare packed metadata against a baseline rebuilt from current HEAD sources")
     args = parser.parse_args()
     graph_name = args.graph
     query, expected_pairs, reference_folder = CASES[graph_name]
     tag = "gpu-count-host-bins" if args.count_host_bins else "gpu-empty-fill-alias"
     if args.fill_host_bins:
         tag = "gpu-fill-host-bins"
-    out = DATA / (tag if graph_name == "luindex" else f"{tag}-{graph_name}")
+    if args.pack_count_meta:
+        tag = "gpu-pack-count-meta"
+    if args.pack_count_meta_memset:
+        tag = "gpu-pack-count-meta-memset"
+    if args.pack_count_meta_head:
+        tag = "gpu-pack-count-meta-head"
+    packed_meta = args.pack_count_meta or args.pack_count_meta_memset or args.pack_count_meta_head
+    out = (DATA / f"{tag}-benchmark-{graph_name}-runs" if args.pack_count_meta_memset
+           else DATA / f"{tag}-{graph_name}-runs" if args.pack_count_meta_head
+           else DATA / f"{tag}-baseline-source-{graph_name}-runs" if args.pack_count_meta
+           else DATA / (tag if graph_name == "luindex" else f"{tag}-{graph_name}"))
     importer = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
     digest = importer["sha256"]
     importer["verify_build"]()
     builds = ({"baseline": TRIAL, "trial": ROOT / "build/gpu-count-host-bins"}
               if args.count_host_bins else {"baseline": BASE, "trial": TRIAL})
-    if args.fill_host_bins:
+    if args.pack_count_meta_head:
+        builds = {"baseline": ROOT / "build/gpu-pack-count-meta-head-baseline",
+                  "trial": ROOT / "build/gpu-pack-count-meta-head-trial"}
+    elif packed_meta:
+        builds = {"baseline": ROOT / "build/gpu-fill-host-bins",
+                  "trial": ROOT / ("build/gpu-pack-count-meta-memset-isolated" if args.pack_count_meta_memset
+                                   else "build/gpu-pack-count-meta-isolated")}
+    elif args.fill_host_bins:
         builds = {"baseline": ROOT / "build/gpu-count-host-bins", "trial": ROOT / "build" / tag}
     libraries = {name: build / "cuBool/cubool/libcubool.so" for name, build in builds.items()}
     hashes = {name: {str(path.relative_to(ROOT)): digest(path)
                     for path in (build / "cfra", libraries[name])}
               for name, build in builds.items()}
-    if args.fill_host_bins:
+    if args.pack_count_meta_head:
+        verified = json.loads((DATA / "gpu-pack-count-meta-head-build/manifest.json").read_text())["builds"]
+        if hashes != verified:
+            raise ValueError("Build hashes differ from the current-HEAD source pair")
+    elif packed_meta:
+        verified = json.loads((DATA / "gpu-fill-host-bins/manifest.json").read_text())
+        if hashes["baseline"] != verified["builds"]["trial"]:
+            raise ValueError("The packed-metadata baseline differs from the verified fill build")
+    elif args.fill_host_bins:
         verified = json.loads((DATA / "gpu-count-host-bins/manifest.json").read_text())
         if hashes["baseline"] != verified["builds"]["trial"]:
             raise ValueError("The count baseline differs from the verified build")
@@ -76,31 +110,36 @@ def main():
         "source": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
         "builds": hashes, "timeout_seconds": 900,
     }, indent=2) + "\n")
-    for script, flags in (
-        ("check-cubool-mxm-pairs.py", ["--gpu", "--collect-failures"]),
-        ("probe-matrix-primitives.py", ["--gpu"]),
-        ("check-gpu-mxm-boundaries.py", [str(out / "boundaries.json")]),
-    ):
-        print("REGRESSION", script, flush=True)
-        with (out / (script + ".log")).open("w") as log:
-            subprocess.run([sys.executable, str(ROOT / "scripts" / script),
-                            str(libraries["trial"]), *flags],
-                           stdout=log, stderr=subprocess.STDOUT, check=True, timeout=900)
+    if not args.skip_regressions:
+        for script, flags in (
+            ("check-cubool-mxm-pairs.py", ["--gpu", "--collect-failures"]),
+            ("probe-matrix-primitives.py", ["--gpu"]),
+            ("check-gpu-mxm-boundaries.py", [str(out / "boundaries.json")]),
+        ):
+            print("REGRESSION", script, flush=True)
+            with (out / (script + ".log")).open("w") as log:
+                subprocess.run([sys.executable, str(ROOT / "scripts" / script),
+                                str(libraries["trial"]), *flags],
+                               stdout=log, stderr=subprocess.STDOUT, check=True, timeout=900)
 
-    pizza = ROOT / "data/trial-catalog/pizza"
-    smoke = subprocess.run([str(builds["trial"] / "cfra"), "--graph", str(pizza / "cfra-graph.txt"),
-                            "--grammar", str(pizza / "nested_parentheses_subClassOf_type.cnf"),
-                            "--algo", "incremental"],
-                           env=environments["trial"],
-                           capture_output=True, text=True, timeout=900)
-    (out / "pizza.stdout").write_text(smoke.stdout)
-    (out / "pizza.stderr").write_text(smoke.stderr)
-    if smoke.returncode or not re.search(r"^#SEdges:\s*1356\s*$", smoke.stdout, re.MULTILINE):
-        raise RuntimeError("Pizza correctness check failed")
-    print("PASS pizza incremental: 1356 pairs", flush=True)
+    if not args.skip_regressions:
+        pizza = ROOT / "data/trial-catalog/pizza"
+        smoke = subprocess.run([str(builds["trial"] / "cfra"), "--graph", str(pizza / "cfra-graph.txt"),
+                                "--grammar", str(pizza / "nested_parentheses_subClassOf_type.cnf"),
+                                "--algo", "incremental"],
+                               env=environments["trial"],
+                               capture_output=True, text=True, timeout=900)
+        (out / "pizza.stdout").write_text(smoke.stdout)
+        (out / "pizza.stderr").write_text(smoke.stderr)
+        if smoke.returncode or not re.search(r"^#SEdges:\s*1356\s*$", smoke.stdout, re.MULTILINE):
+            raise RuntimeError("Pizza correctness check failed")
+        print("PASS pizza incremental: 1356 pairs", flush=True)
 
     folder = DATA / reference_folder
-    reference = json.loads((folder / f"inputs-{graph_name}.json").read_text())
+    if packed_meta and graph_name in ("luindex", "avrora"):
+        reference = json.loads((DATA / "airflow-luindex-night" / f"gpu-{graph_name}" / "manifest.json").read_text())["inputs"]
+    else:
+        reference = json.loads((folder / f"inputs-{graph_name}.json").read_text())
     samples = {name: [] for name in builds}
     schedule = [("warmup", name) for name in builds]
     for pair in range(5):
@@ -116,7 +155,7 @@ def main():
         (out / "inputs.json").write_text(json.dumps(reference, indent=2) + "\n")
         for phase, label in schedule:
             print("START", phase, label, flush=True)
-            command = [str(BASE / "cfra"), "--graph", str(graph),
+            command = [str(builds[label] / "cfra"), "--graph", str(graph),
                        "--grammar", str(grammar), "--algo", "incremental"]
             stdout_path, stderr_path = [out / f"{phase}-{label}.{ext}" for ext in ("stdout", "stderr")]
             start = time.monotonic()
