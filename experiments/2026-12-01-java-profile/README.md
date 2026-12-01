@@ -94,3 +94,5 @@ flock -n data/flpq-all/overnight-count-host-bins.lock bash experiments/2026-12-0
 ```
 
 Журналы и статусы сохраняются в data/flpq-all/pack-count-meta-catalog.
+
+Проверка завершена: baseline 16/16, trial 15/16. Единственное исключение — jsonpath: baseline вернул 59 764 пары за 747,87 с, trial превысил лимит 1200 с. Это одиночная пара запусков. Причину расхождения и воспроизводимость ещё предстоит проверить.
