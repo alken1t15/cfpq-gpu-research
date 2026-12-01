@@ -1,4 +1,4 @@
-"""Compare complete start-symbol relations for the matched count metadata builds."""
+"""Compare complete start-symbol relations for matched CUDA builds."""
 import csv
 import json
 import os
@@ -16,14 +16,21 @@ data = root / "data/flpq-all"
 out = Path(sys.argv[1]).resolve()
 out.mkdir()
 runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
-manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
 filter_trial = "--avrora-filter" in sys.argv[2:]
+stream_trial = "--lazy-streams" in sys.argv[2:]
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if filter_trial:
+if stream_trial and filter_trial:
+    raise SystemExit("Select only one experiment")
+if stream_trial:
+    manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
+    cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
+elif filter_trial:
     hashes = json.loads((data / "gpu-pack-count-meta-integrated/manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
     cases = {"avrora": cases["avrora"]}
+else:
+    manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
 with (data / "6.0.0/reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as file:
     expected = {(r["graph"], r["grammar"]): int(r["num_reachable_pairs"])
                 for r in csv.DictReader(file) if cases.get(r["graph"]) == r["grammar"]
@@ -36,6 +43,8 @@ with TemporaryDirectory() as work:
         build = root / f"build/gpu-pack-count-meta-head-{variant}"
         if filter_trial:
             build = root / "build/gpu-pack-count-meta-integrated"
+        if stream_trial:
+            build = root / f"build/gpu-lazy-streams-{variant}"
         source_root = root / "src/cfra" if filter_trial else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
@@ -107,8 +116,8 @@ with TemporaryDirectory() as work:
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
-        schedule = [(graph, query, pair) for graph, query in cases.items()
-                    for pair in range(3 if filter_trial else 1)]
+        schedule = [(graph, query, pair) for pair in range(3 if filter_trial or stream_trial else 1)
+                    for graph, query in cases.items()]
         for graph, query, pair in schedule:
             graph_work = work / graph
             graph_work.mkdir(exist_ok=True)
@@ -119,7 +128,8 @@ with TemporaryDirectory() as work:
             order = tuple(binaries) if pair % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
-                stem = out / (f"{graph}-{pair + 1}-{variant}" if filter_trial else f"{graph}-{variant}")
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if filter_trial or stream_trial
+                              else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
                 env.pop("LD_PRELOAD", None)
@@ -132,13 +142,14 @@ with TemporaryDirectory() as work:
                                             env=env, stdout=stdout, stderr=stderr, timeout=1200).returncode
                     except subprocess.TimeoutExpired:
                         rc = "timeout"
+                elapsed = time.monotonic() - started
                 if rc == 0 and pairs.is_file():
                     entries = list(struct.iter_unpack("=II", pairs.read_bytes()))
                     relations[variant] = set(entries)
                     row["variants"][variant] = dict(exit=rc, records=len(entries), unique=len(relations[variant]))
                 else:
                     row["variants"][variant] = dict(exit=rc)
-                row["variants"][variant]["wall_seconds"] = time.monotonic() - started
+                row["variants"][variant]["wall_seconds"] = elapsed
             row["equal"] = (len(relations) == 2 and relations["baseline"] == relations["trial"]
                             and all(r.get("records") == r.get("unique") == row["expected"]
                                     for r in row["variants"].values()))

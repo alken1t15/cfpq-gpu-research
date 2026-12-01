@@ -8,6 +8,7 @@
 #include <iostream>
 
 #include <algorithm>
+#include <stdexcept>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
@@ -21,18 +22,10 @@ struct count_nz_functor_t {
   template <typename T>
   using container_t = thrust::device_vector<T, typename alloc_type::template rebind<T>::other>;
 
-  cudaStream_t streams[9];
-
-  count_nz_functor_t() {
-    for (auto& s: streams) {
-      cudaStreamCreate( &s);
-    }
-  }
-
   ~count_nz_functor_t() {
-    for (auto& s: streams) {
-      cudaStreamDestroy(s);
-    }
+    for (auto stream : streams)
+      if (stream != nullptr)
+        cudaStreamDestroy(stream);
   }
 
   struct global_hash_table_state_t {
@@ -81,7 +74,7 @@ struct count_nz_functor_t {
 
     EXPAND_SIDE_EFFECTS(
         (bin_size[Borders::bin_index] > 0 ? count_nz_block_row<index_type, Borders::max_border>
-             <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size, 0, streams[Borders::bin_index]>>>(
+             <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size, 0, stream_for_bin(Borders::bin_index)>>>(
                  c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
                  permutation_buffer.data() + bin_offset[Borders::bin_index], row_idx.data())
@@ -236,6 +229,19 @@ struct count_nz_functor_t {
   }
 
  private:
+  cudaStream_t stream_for_bin(size_t bin) {
+    auto& stream = streams[bin];
+    if (stream == nullptr) {
+      cudaStream_t created = nullptr;
+      const auto status = cudaStreamCreate(&created);
+      if (status != cudaSuccess)
+        throw std::runtime_error(cudaGetErrorString(status));
+      stream = created;
+    }
+    return stream;
+  }
+
+  cudaStream_t streams[9]{};
   container_t<index_type> bin_metadata;
   container_t<index_type> permutation_buffer;
   container_t<index_type> bucket_count;
