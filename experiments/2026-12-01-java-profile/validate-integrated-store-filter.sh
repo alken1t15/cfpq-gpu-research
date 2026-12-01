@@ -4,7 +4,11 @@ set -euo pipefail
 name=gpu-cfra-store-filter
 relation_flag=--integrated-store-filter
 catalog_flag=--store-filter
-if [[ ${1:-} == --both ]]; then
+if [[ ${1:-} == --load ]]; then
+    name=gpu-cfra-load-filter
+    relation_flag=--integrated-load-filter
+    catalog_flag=--load-filter
+elif [[ ${1:-} == --both ]]; then
     name=gpu-cfra-both-store-filters
     relation_flag=--integrated-both-store-filters
     catalog_flag=--both-store-filters

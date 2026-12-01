@@ -23,12 +23,15 @@ filter_trial = filter_graph is not None
 stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
+load_filter = "--integrated-load-filter" in sys.argv[2:]
 both_store_filters = "--integrated-both-store-filters" in sys.argv[2:]
-store_filter = "--integrated-store-filter" in sys.argv[2:] or both_store_filters
+store_filter = "--integrated-store-filter" in sys.argv[2:] or both_store_filters or load_filter
 right_load_graph = next((graph for graph in ("avrora", "luindex")
                          if f"--{graph}-right-load" in sys.argv[2:]), None)
 right_load = right_load_graph is not None
 filter_build_name = "gpu-cfra-both-store-filters" if both_store_filters or right_load else "gpu-cfra-store-filter"
+if load_filter:
+    filter_build_name = "gpu-cfra-load-filter"
 right_store_graph = next((graph for graph in ("avrora", "luindex")
                           if f"--{graph}-right-store" in sys.argv[2:]), None)
 right_store = right_store_graph is not None
@@ -92,9 +95,10 @@ with TemporaryDirectory() as work:
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
-        if store_filter and variant == "baseline":
+        if (store_filter and variant == "baseline") or right_load:
             relative_source = source.relative_to(root).as_posix()
-            baseline = "24716f1" if both_store_filters else "fd55c07"
+            baseline = "367827c" if load_filter or right_load else (
+                "24716f1" if both_store_filters else "fd55c07")
             code = subprocess.check_output(
                 ["git", "show", f"{baseline}:{relative_source}"], cwd=root, text=True)
         if right_load and variant == "trial":
