@@ -133,6 +133,11 @@ struct count_nz_functor_t {
         thrust::raw_pointer_cast(hash_table_offsets.data()),
         thrust::raw_pointer_cast(hash_table_offsets.data()) + 1);
 
+    count_unique_global_row<index_type, 256><<<size, 256>>>(
+        thrust::raw_pointer_cast(sorted_hash_table.data()),
+        thrust::raw_pointer_cast(hash_table_offsets.data()),
+        thrust::raw_pointer_cast(aka_fail_stat.data()), thrust::raw_pointer_cast(row_idx.data()));
+
     return {std::move(sorted_hash_table), std::move(hash_table_offsets), std::move(aka_fail_stat)};
   }
 

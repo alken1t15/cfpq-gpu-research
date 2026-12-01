@@ -162,11 +162,11 @@ void reuse_global_hash_table(
     const thrust::device_vector<index_type, alloc_type>& row_idx,
     thrust::device_vector<index_type, alloc_type>& col_idx,
     const typename count_nz_functor_t<index_type, alloc_type>::global_hash_table_state_t& state) {
-  constexpr index_type block_sz = 1024;
+  constexpr index_type block_sz = 256;
   auto hashed_row_count = state.hashed_row_indices.size();
 
   if (hashed_row_count > 0) {
-    filter_hash_table<index_type><<<hashed_row_count, block_sz>>>(
+    filter_hash_table<index_type, block_sz><<<hashed_row_count, block_sz>>>(
         row_idx.data(), state.hash_table.data(), state.hashed_row_offsets.data(),
         state.hashed_row_indices.data(), col_idx.data());
   }

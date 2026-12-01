@@ -6,10 +6,11 @@
 
 #include <cuda_runtime.h>
 #include <device_launch_parameters.h>
+#include <cub/block/block_scan.cuh>
 
 namespace nsparse {
 
-template <typename T>
+template <typename T, unsigned block_size>
 __global__ void filter_hash_table(thrust::device_ptr<const T> row_index,
                                   thrust::device_ptr<const T> hash_table,
                                   thrust::device_ptr<const T> hash_table_offsets,
@@ -24,13 +25,28 @@ __global__ void filter_hash_table(thrust::device_ptr<const T> row_index,
   T col_offset = row_index[row_id];
   T expected_size = row_index[row_id + 1] - col_offset;
 
-  for (T j = threadIdx.x; j < hash_table_size; j += blockDim.x) {
-    T value = hash_table[j + hash_table_offset];
-    if (value != hash_invalidated) {
-      assert(j < expected_size);
-      col_index[col_offset + j] = value;
-    }
+  if (expected_size == hash_table_size) {
+    for (size_t j = threadIdx.x; j < hash_table_size; j += block_size)
+      col_index[col_offset + j] = hash_table[hash_table_offset + j];
+    return;
   }
+
+  using Scan = cub::BlockScan<T, block_size>;
+  __shared__ typename Scan::TempStorage storage;
+  T written = 0;
+  for (size_t chunk = 0; chunk < hash_table_size; chunk += block_size) {
+    const size_t j = chunk + threadIdx.x;
+    const T value = j < hash_table_size ? hash_table[hash_table_offset + j] : hash_invalidated;
+    const T keep = value != hash_invalidated &&
+                   (j == 0 || hash_table[hash_table_offset + j - 1] != value);
+    T position, total;
+    Scan(storage).ExclusiveSum(keep, position, total);
+    if (keep)
+      col_index[col_offset + written + position] = value;
+    written += total;
+    __syncthreads();
+  }
+  assert(written == expected_size);
 }
 
 template <typename T>

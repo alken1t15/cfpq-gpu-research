@@ -18,9 +18,10 @@ out.mkdir()
 runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
 filter_trial = "--avrora-filter" in sys.argv[2:]
 stream_trial = "--lazy-streams" in sys.argv[2:]
+large_row_fix = "--large-row-fix" in sys.argv[2:]
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if stream_trial and filter_trial:
+if sum((stream_trial, filter_trial, large_row_fix)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -29,6 +30,14 @@ elif filter_trial:
     hashes = json.loads((data / "gpu-pack-count-meta-integrated/manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
     cases = {"avrora": cases["avrora"]}
+elif large_row_fix:
+    hashes = json.loads((data / "lazy-streams-build/manifest.json").read_text())["builds"]["trial"]
+    fixed_build = root / "build/gpu-large-row-fix"
+    fixed_paths = (fixed_build / "cfra", fixed_build / "cuBool/cubool/libcubool.so")
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
+    }}}
+    cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
 else:
     manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
 with (data / "6.0.0/reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as file:
@@ -45,7 +54,10 @@ with TemporaryDirectory() as work:
             build = root / "build/gpu-pack-count-meta-integrated"
         if stream_trial:
             build = root / f"build/gpu-lazy-streams-{variant}"
-        source_root = root / "src/cfra" if filter_trial else build.with_name(build.name + "-src")
+        if large_row_fix:
+            build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
+        uses_working_source = filter_trial or (large_row_fix and variant == "trial")
+        source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
         if filter_trial and variant == "trial":

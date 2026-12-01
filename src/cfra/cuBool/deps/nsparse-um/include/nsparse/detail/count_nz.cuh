@@ -7,8 +7,26 @@
 
 #include <cuda_runtime.h>
 #include <device_launch_parameters.h>
+#include <cub/block/block_reduce.cuh>
 
 namespace nsparse {
+
+template <typename T, unsigned block_size>
+__global__ void count_unique_global_row(
+    const T* sorted, const T* offsets, const T* rows, T* counts) {
+  const T begin = offsets[blockIdx.x];
+  const T end = offsets[blockIdx.x + 1];
+  T count = 0;
+  for (size_t j = size_t(begin) + threadIdx.x; j < end; j += block_size) {
+    const T value = sorted[j];
+    count += value != std::numeric_limits<T>::max() && (j == begin || sorted[j - 1] != value);
+  }
+  using Reduce = cub::BlockReduce<T, block_size>;
+  __shared__ typename Reduce::TempStorage storage;
+  const T total = Reduce(storage).Sum(count);
+  if (threadIdx.x == 0)
+    counts[rows[blockIdx.x]] = total;
+}
 
 template <typename T>
 __global__ void count_nz_block_row_large(
