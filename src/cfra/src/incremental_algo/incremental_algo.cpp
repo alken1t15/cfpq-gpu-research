@@ -79,26 +79,47 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
     // A store label is immutable only if no rule can add pairs to it.
     std::unordered_map<std::string, std::vector<cuBool_Index>> store_columns;
+    std::unordered_map<std::string, std::vector<cuBool_Index>> store_rows;
     for (const auto& [a, b, c] : grammar.complex_rules()) {
         if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
             store_columns.try_emplace(b);
+        if (a.starts_with("Al_store_i_") && b == "Al" && c.starts_with("store_i_"))
+            store_rows.try_emplace(c);
     }
-    if (!store_columns.empty()) {
-        for (const auto& a : grammar.epsilon_rules()) store_columns.erase(a);
-        for (const auto& [a, b] : grammar.terminal_rules()) store_columns.erase(a);
-        for (const auto& [a, b] : grammar.simple_rules()) store_columns.erase(a);
-        for (const auto& [a, b, c] : grammar.complex_rules()) store_columns.erase(a);
-        for (auto& [label, columns] : store_columns) {
-            const auto edges = graph.edges_by_label().find(label);
-            if (edges == graph.edges_by_label().end()) continue;
-            columns.reserve(edges->second.size());
-            for (const auto& edge : edges->second) columns.push_back(edge.dst);
-            std::sort(columns.begin(), columns.end());
-            columns.erase(std::unique(columns.begin(), columns.end()), columns.end());
-        }
+    if (!store_columns.empty() || !store_rows.empty()) {
+        const auto erase_mutable = [&](const std::string& symbol) {
+            store_columns.erase(symbol);
+            store_rows.erase(symbol);
+        };
+        for (const auto& a : grammar.epsilon_rules()) erase_mutable(a);
+        for (const auto& [a, b] : grammar.terminal_rules()) erase_mutable(a);
+        for (const auto& [a, b] : grammar.simple_rules()) erase_mutable(a);
+        for (const auto& [a, b, c] : grammar.complex_rules()) erase_mutable(a);
+        const auto fill_support = [&](auto& supports, auto endpoint) {
+            for (auto& [label, indices] : supports) {
+                const auto edges = graph.edges_by_label().find(label);
+                if (edges == graph.edges_by_label().end()) continue;
+                indices.reserve(edges->second.size());
+                for (const auto& edge : edges->second) indices.push_back(endpoint(edge));
+                std::sort(indices.begin(), indices.end());
+                indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+            }
+        };
+        fill_support(store_columns, [](const auto& edge) { return edge.dst; });
+        fill_support(store_rows, [](const auto& edge) { return edge.src; });
     }
     std::vector<unsigned char> active_rows(store_columns.empty() ? 0 : n);
+    std::vector<unsigned char> active_columns(store_rows.empty() ? 0 : n);
     std::vector<cuBool_Index> probe_rows, probe_cols;
+    const auto mark_support = [&](cuBool_Matrix matrix, cuBool_Index count,
+                                  const std::vector<cuBool_Index>& indices,
+                                  std::vector<unsigned char>& active) {
+        std::fill(active.begin(), active.end(), 0);
+        probe_rows.resize(count);
+        probe_cols.resize(count);
+        CB_CHECK(cuBool_Matrix_ExtractPairs(matrix, probe_rows.data(), probe_cols.data(), &count));
+        for (cuBool_Index i = 0; i < count; ++i) active[indices[i]] = 1;
+    };
 
     int iter = 0;
     while (true) {
@@ -118,13 +139,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                 const auto store = store_columns.find(b);
                 if (store != store_columns.end() && !store->second.empty()) {
                     if (!rows_ready) {
-                        std::fill(active_rows.begin(), active_rows.end(), 0);
-                        auto count = DM.nvals_of(c);
-                        probe_rows.resize(count);
-                        probe_cols.resize(count);
-                        CB_CHECK(cuBool_Matrix_ExtractPairs(dmc, probe_rows.data(),
-                                                         probe_cols.data(), &count));
-                        for (cuBool_Index i = 0; i < count; ++i) active_rows[probe_rows[i]] = 1;
+                        mark_support(dmc, DM.nvals_of(c), probe_rows, active_rows);
                         rows_ready = true;
                     }
                     // A boolean product has no witnesses when the supports are disjoint.
@@ -155,12 +170,26 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Index new_nv = M.nvals_of(nt);
         }
 
+        bool columns_ready = false;
         for (auto& [a, b, c] : grammar.complex_rules()) {
             if (DM.is_empty(b) || M.is_empty(c)) continue;
 
             cuBool_Matrix dmb = DM.get(b);
             cuBool_Matrix mc = M.get(c);
             if (!dmb || !mc) continue;
+
+            if (b == "Al" && a.starts_with("Al_store_i_")) {
+                const auto store = store_rows.find(c);
+                if (store != store_rows.end() && !store->second.empty()) {
+                    if (!columns_ready) {
+                        mark_support(dmb, DM.nvals_of(b), probe_cols, active_columns);
+                        columns_ready = true;
+                    }
+                    if (std::none_of(store->second.begin(), store->second.end(),
+                                     [&](cuBool_Index row) { return active_columns[row]; }))
+                        continue;
+                }
+            }
 
             CB_CHECK(cuBool_MxM(tmp.get_ensure(a), dmb, mc, CUBOOL_HINT_ACCUMULATE));
             tmp.invalidate(a);

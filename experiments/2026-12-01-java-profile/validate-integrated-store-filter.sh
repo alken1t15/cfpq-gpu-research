@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-out=data/flpq-all/gpu-cfra-store-filter
-build=build/gpu-cfra-store-filter
+name=gpu-cfra-store-filter
+relation_flag=--integrated-store-filter
+catalog_flag=--store-filter
+if [[ ${1:-} == --both ]]; then
+    name=gpu-cfra-both-store-filters
+    relation_flag=--integrated-both-store-filters
+    catalog_flag=--both-store-filters
+fi
+out="data/flpq-all/$name"
+build="build/$name"
 experiment=experiments/2026-12-01-java-profile
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock -n 9
@@ -20,6 +28,6 @@ hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in 
 (Path(out) / "manifest.json").write_text(json.dumps({"builds": {"integrated": hashes}}, indent=2))
 PY
 python3 "$experiment/check-store-filter-mutability.py" "$build/cfra"
-python3 "$experiment/check-relations.py" "$out/relations" --integrated-store-filter
-python3 scripts/check-gpu-flpq-data.py --store-filter --algo incremental \
+python3 "$experiment/check-relations.py" "$out/relations" "$relation_flag"
+python3 scripts/check-gpu-flpq-data.py "$catalog_flag" --algo incremental \
     --timeout 1200 --case-list "$experiment/store-filter-cases.csv" --out "$out/catalog"

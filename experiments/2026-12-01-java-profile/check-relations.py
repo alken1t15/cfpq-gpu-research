@@ -23,7 +23,9 @@ filter_trial = filter_graph is not None
 stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
-store_filter = "--integrated-store-filter" in sys.argv[2:]
+both_store_filters = "--integrated-both-store-filters" in sys.argv[2:]
+store_filter = "--integrated-store-filter" in sys.argv[2:] or both_store_filters
+filter_build_name = "gpu-cfra-both-store-filters" if both_store_filters else "gpu-cfra-store-filter"
 right_store_graph = next((graph for graph in ("avrora", "luindex")
                           if f"--{graph}-right-store" in sys.argv[2:]), None)
 right_store = right_store_graph is not None
@@ -55,7 +57,7 @@ elif count_safety:
     } for variant, build in builds.items()}}
     cases = {"luindex": cases["luindex"]}
 elif store_filter or right_store:
-    hashes = json.loads((data / "gpu-cfra-store-filter/manifest.json").read_text())["builds"]["integrated"]
+    hashes = json.loads((data / filter_build_name / "manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
     cases = {right_store_graph: cases[right_store_graph]} if right_store else {
         graph: cases[graph] for graph in ("luindex", "avrora")}
@@ -80,7 +82,7 @@ with TemporaryDirectory() as work:
         if count_safety:
             build = builds[variant]
         if store_filter or right_store:
-            build = root / "build/gpu-cfra-store-filter"
+            build = root / "build" / filter_build_name
         uses_working_source = filter_trial or count_safety or store_filter or right_store or (
             large_row_fix and variant == "trial")
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
@@ -88,8 +90,9 @@ with TemporaryDirectory() as work:
         code = source.read_text()
         if store_filter and variant == "baseline":
             relative_source = source.relative_to(root).as_posix()
+            baseline = "24716f1" if both_store_filters else "fd55c07"
             code = subprocess.check_output(
-                ["git", "show", f"fd55c07:{relative_source}"], cwd=root, text=True)
+                ["git", "show", f"{baseline}:{relative_source}"], cwd=root, text=True)
         if right_store and variant == "trial":
             setup = Path(__file__).with_name("avrora-right-store-setup.inc").read_text()
             check = Path(__file__).with_name("avrora-right-store-check.inc").read_text()

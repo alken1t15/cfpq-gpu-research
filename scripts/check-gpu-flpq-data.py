@@ -220,6 +220,8 @@ def main():
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument("--store-filter", action="store_true",
                             help="Use the integrated incremental store support filter build")
+    candidates.add_argument("--both-store-filters", action="store_true",
+                            help="Use the integrated left and right store filters")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
@@ -229,7 +231,9 @@ def main():
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.store_filter:
+    if args.both_store_filters:
+        build = ROOT / "build/gpu-cfra-both-store-filters"
+    elif args.store_filter:
         build = ROOT / "build/gpu-cfra-store-filter"
     elif args.pack_count_meta == "integrated":
         build = ROOT / "build/gpu-pack-count-meta-integrated"
@@ -246,7 +250,7 @@ def main():
         manifest_dir = ("gpu-pack-count-meta-head-build"
                         if args.pack_count_meta in ("baseline", "trial") else build.name)
         manifest = ROOT / "data/flpq-all" / manifest_dir / "manifest.json"
-        build_label = "integrated" if args.store_filter else args.pack_count_meta or "trial"
+        build_label = "integrated" if args.store_filter or args.both_store_filters else args.pack_count_meta or "trial"
         hashes = json.loads(manifest.read_text())["builds"][build_label]
         verify_hashes(hashes)
     else:
