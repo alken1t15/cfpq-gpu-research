@@ -13,6 +13,11 @@ def cases():
     right.add((2, 7999))
     left = {(0, 0), (0, 1), (1, 2), (2, 0)}
     yield "mixed-global-block-and-subwarp", (3, 3, 8000), left, right
+    right = {(0, 7), (0, 9), (1, 9)}
+    for entries in (10, 11):
+        left = {(7 * i + 2, i % 3) for i in range(entries - 2)}
+        left.update(((2, 1), (79, 0)))
+        yield f"active-row-threshold-{entries}", (80, 3, 20), left, right
 
 
 suite = runpy.run_path(str(Path(__file__).resolve().parents[2] /

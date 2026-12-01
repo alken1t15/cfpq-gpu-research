@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
+#include <thrust/copy.h>
 #include <thrust/host_vector.h>
 #include <thrust/transform_reduce.h>
 #include <utility>
@@ -170,17 +171,34 @@ struct count_nz_functor_t {
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     permutation_buffer.resize(n_rows);
 
+    auto work_rows = n_rows;
+    const index_type* row_ids = nullptr;
+    constexpr unsigned sparse_row_ratio = 8;
+    if (a_col_idx.size() <= n_rows / sparse_row_ratio) {
+      // The number of stored columns bounds the number of nonempty rows.
+      active_rows.resize(a_col_idx.size());
+      const auto first_row = thrust::counting_iterator<index_type>(0);
+      const auto end = thrust::copy_if(
+          first_row, first_row + n_rows, active_rows.begin(),
+          [offsets = a_row_idx.data()] __device__(index_type row) {
+            return offsets[row] != offsets[row + 1];
+          });
+      work_rows = static_cast<index_type>(end - active_rows.begin());
+      row_ids = thrust::raw_pointer_cast(active_rows.data());
+    }
+
     constexpr unsigned lanes_per_warp = 32;
     constexpr unsigned warps_per_block = 4;
-    const auto blocks = n_rows / warps_per_block + (n_rows % warps_per_block != 0);
+    const auto blocks = work_rows / warps_per_block + (work_rows % warps_per_block != 0);
     util::kernel_call(
         blocks, lanes_per_warp * warps_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         n_rows, row_per_bin = bin_size,
+         work_rows, row_ids, row_per_bin = bin_size,
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
-          const auto rid = blockIdx.x * warps_per_block + threadIdx.x / lanes_per_warp;
-          if (rid >= n_rows)
+          const auto work = blockIdx.x * warps_per_block + threadIdx.x / lanes_per_warp;
+          if (work >= work_rows)
             return;
+          const auto rid = row_ids ? row_ids[work] : work;
           const auto lane = threadIdx.x % lanes_per_warp;
 
           index_type prod = 0;
@@ -209,10 +227,11 @@ struct count_nz_functor_t {
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
 
     thrust::for_each(thrust::counting_iterator<index_type>(0),
-                     thrust::counting_iterator<index_type>(n_rows),
-                     [prod_per_row = products_per_row.data(), bin_offset, bin_size,
-                      rows_in_bins = permutation_buffer.data()] __device__(index_type tid) {
-                       auto prod = prod_per_row[tid];
+                     thrust::counting_iterator<index_type>(work_rows),
+                     [prod_per_row = products_per_row.data(), bin_offset, bin_size, row_ids,
+                      rows_in_bins = permutation_buffer.data()] __device__(index_type work) {
+                       const auto row = row_ids ? row_ids[work] : work;
+                       auto prod = prod_per_row[row];
 
                        int bin = meta::select_bin<Borders...>(prod, unused_bin);
 
@@ -220,7 +239,7 @@ struct count_nz_functor_t {
                          return;
 
                        auto curr_bin_size = atomicAdd(bin_size.get() + bin, 1);
-                       rows_in_bins[bin_offset[bin] + curr_bin_size] = tid;
+                       rows_in_bins[bin_offset[bin] + curr_bin_size] = row;
                      });
 
     // All launch paths use the same metadata produced by the permutation pass.
@@ -265,6 +284,7 @@ struct count_nz_functor_t {
   cudaStream_t streams[9]{};
   container_t<index_type> bin_metadata;
   container_t<index_type> permutation_buffer;
+  container_t<index_type> active_rows;
   container_t<index_type> bucket_count;
   container_t<util::bucket_info_t<index_type>> bucket_info;
   container_t<index_type> hash_table;

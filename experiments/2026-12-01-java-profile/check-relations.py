@@ -20,9 +20,10 @@ filter_trial = "--avrora-filter" in sys.argv[2:]
 stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
+active_rows = "--active-rows" in sys.argv[2:]
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if sum((stream_trial, filter_trial, large_row_fix, count_safety)) > 1:
+if sum((stream_trial, filter_trial, large_row_fix, count_safety, active_rows)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -39,9 +40,10 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
-elif count_safety:
-    builds = {"baseline": root / "build/gpu-mxm-fill-tile",
-              "trial": root / "build/gpu-mxm-count-safety"}
+elif count_safety or active_rows:
+    baseline, trial = ("gpu-mxm-count-safety", "gpu-mxm-active-rows") if active_rows else (
+        "gpu-mxm-fill-tile", "gpu-mxm-count-safety")
+    builds = {"baseline": root / "build" / baseline, "trial": root / "build" / trial}
     manifest = {"builds": {variant: {
         str(path.relative_to(root)): runner["sha256"](path)
         for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
@@ -65,9 +67,10 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety:
+        if count_safety or active_rows:
             build = builds[variant]
-        uses_working_source = filter_trial or count_safety or (large_row_fix and variant == "trial")
+        uses_working_source = filter_trial or count_safety or active_rows or (
+            large_row_fix and variant == "trial")
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
@@ -139,7 +142,8 @@ with TemporaryDirectory() as work:
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
-        schedule = [(graph, query, pair) for pair in range(3 if filter_trial or stream_trial else 1)
+        repeat = filter_trial or stream_trial or active_rows
+        schedule = [(graph, query, pair) for pair in range(3 if repeat else 1)
                     for graph, query in cases.items()]
         for graph, query, pair in schedule:
             graph_work = work / graph
@@ -151,7 +155,7 @@ with TemporaryDirectory() as work:
             order = tuple(binaries) if pair % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
-                stem = out / (f"{graph}-{pair + 1}-{variant}" if filter_trial or stream_trial
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeat
                               else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
