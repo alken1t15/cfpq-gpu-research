@@ -189,6 +189,10 @@ __global__ void fill_nz_pwarp_row(
 
   __syncwarp();
 
+  // Creating a tile is collective over the parent block.
+  const auto tile =
+      cooperative_groups::tiled_partition<pwarp>(cooperative_groups::this_thread_block());
+
   if (rid >= n_rows)
     return;
 
@@ -224,10 +228,7 @@ __global__ void fill_nz_pwarp_row(
     }
   }
 
-  using namespace cooperative_groups;
-
-  bitonic_sort_shared<T, max_per_row>(tiled_partition<pwarp>(this_thread_block()),
-                                      hash_table + local_rid * max_per_row);
+  bitonic_sort_shared<T, max_per_row>(tile, hash_table + local_rid * max_per_row);
 
   for (auto j = i; j < max_per_row; j += pwarp) {
     T val = hash_table[local_rid * max_per_row + j];

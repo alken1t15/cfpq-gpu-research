@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-out=data/flpq-all/gpu-large-row-fix
-build=build/gpu-large-row-fix
+name=${1:-gpu-large-row-fix}
+out="data/flpq-all/$name"
+build="build/$name"
 experiment=experiments/2026-12-01-java-profile
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock -n 9
