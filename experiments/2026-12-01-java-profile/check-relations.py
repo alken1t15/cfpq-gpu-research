@@ -24,7 +24,9 @@ stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 store_filter = "--integrated-store-filter" in sys.argv[2:]
-right_store = "--avrora-right-store" in sys.argv[2:]
+right_store_graph = next((graph for graph in ("avrora", "luindex")
+                          if f"--{graph}-right-store" in sys.argv[2:]), None)
+right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, store_filter, right_store)) > 1:
@@ -55,7 +57,7 @@ elif count_safety:
 elif store_filter or right_store:
     hashes = json.loads((data / "gpu-cfra-store-filter/manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
-    cases = {"avrora": cases["avrora"]} if right_store else {
+    cases = {right_store_graph: cases[right_store_graph]} if right_store else {
         graph: cases[graph] for graph in ("luindex", "avrora")}
 else:
     manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
