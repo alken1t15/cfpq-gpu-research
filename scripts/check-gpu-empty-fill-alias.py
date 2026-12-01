@@ -39,6 +39,8 @@ def main():
                             help="Packed count_nz metadata while retaining the baseline cudaMemsetAsync resets")
     candidates.add_argument("--pack-count-meta-head", action="store_true",
                             help="Compare packed metadata against a baseline rebuilt from current HEAD sources")
+    candidates.add_argument("--pack-count-meta-integrated", action="store_true",
+                            help="Compare the validated integration build against the matched baseline")
     args = parser.parse_args()
     graph_name = args.graph
     query, expected_pairs, reference_folder = CASES[graph_name]
@@ -51,9 +53,12 @@ def main():
         tag = "gpu-pack-count-meta-memset"
     if args.pack_count_meta_head:
         tag = "gpu-pack-count-meta-head"
-    packed_meta = args.pack_count_meta or args.pack_count_meta_memset or args.pack_count_meta_head
+    matched_pack = args.pack_count_meta_head or args.pack_count_meta_integrated
+    if args.pack_count_meta_integrated:
+        tag = "gpu-pack-count-meta-integrated"
+    packed_meta = args.pack_count_meta or args.pack_count_meta_memset or matched_pack
     out = (DATA / f"{tag}-benchmark-{graph_name}-runs" if args.pack_count_meta_memset
-           else DATA / f"{tag}-{graph_name}-runs" if args.pack_count_meta_head
+           else DATA / f"{tag}-{graph_name}-runs" if matched_pack
            else DATA / f"{tag}-baseline-source-{graph_name}-runs" if args.pack_count_meta
            else DATA / (tag if graph_name == "luindex" else f"{tag}-{graph_name}"))
     importer = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
@@ -61,9 +66,10 @@ def main():
     importer["verify_build"]()
     builds = ({"baseline": TRIAL, "trial": ROOT / "build/gpu-count-host-bins"}
               if args.count_host_bins else {"baseline": BASE, "trial": TRIAL})
-    if args.pack_count_meta_head:
+    if matched_pack:
         builds = {"baseline": ROOT / "build/gpu-pack-count-meta-head-baseline",
-                  "trial": ROOT / "build/gpu-pack-count-meta-head-trial"}
+                  "trial": ROOT / "build" / ("gpu-pack-count-meta-integrated" if args.pack_count_meta_integrated
+                                             else "gpu-pack-count-meta-head-trial")}
     elif packed_meta:
         builds = {"baseline": ROOT / "build/gpu-fill-host-bins",
                   "trial": ROOT / ("build/gpu-pack-count-meta-memset-isolated" if args.pack_count_meta_memset
@@ -74,8 +80,10 @@ def main():
     hashes = {name: {str(path.relative_to(ROOT)): digest(path)
                     for path in (build / "cfra", libraries[name])}
               for name, build in builds.items()}
-    if args.pack_count_meta_head:
+    if matched_pack:
         verified = json.loads((DATA / "gpu-pack-count-meta-head-build/manifest.json").read_text())["builds"]
+        if args.pack_count_meta_integrated:
+            verified["trial"] = json.loads((DATA / tag / "manifest.json").read_text())["builds"]["integrated"]
         if hashes != verified:
             raise ValueError("Build hashes differ from the current-HEAD source pair")
     elif packed_meta:
@@ -100,7 +108,7 @@ def main():
     for name, library in libraries.items():
         env = dict(os.environ, LD_LIBRARY_PATH=str(library.parent))
         env.pop("LD_PRELOAD", None)
-        dependencies = subprocess.check_output(["ldd", str(BASE / "cfra")], env=env, text=True)
+        dependencies = subprocess.check_output(["ldd", str(builds[name] / "cfra")], env=env, text=True)
         if not any(line.split()[:3] == ["libcubool.so", "=>", str(library)]
                    for line in dependencies.splitlines()):
             raise ValueError(f"Unexpected cuBool library for {name}: {dependencies}")
