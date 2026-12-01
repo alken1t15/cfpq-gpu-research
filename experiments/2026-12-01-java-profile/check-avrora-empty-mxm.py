@@ -12,8 +12,10 @@ from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[2]
 data = root / "data/flpq-all"
-timed = "--timed" in sys.argv[1:]
-name = "avrora-filtered-mxm-timing" if timed else "avrora-empty-mxm"
+by_phase = "--by-phase" in sys.argv[1:]
+timed = by_phase or "--timed" in sys.argv[1:]
+name = "avrora-both-filters-mxm-timing" if by_phase else (
+    "avrora-filtered-mxm-timing" if timed else "avrora-empty-mxm")
 out = data / name
 source = root / "build" / f"{name}-src"
 build = root / "build" / name
@@ -38,6 +40,13 @@ if timed:
     anchor = '            tmp.invalidate(a);'
     if code.count(anchor) != 2:
         raise ValueError("Unexpected MxM completion anchor")
+    if by_phase:
+        log_anchor = 'std::fprintf(stderr, "RULE %s %s %s'
+        if code.count(log_anchor) != 2:
+            raise ValueError("Unexpected MxM phase anchors")
+        first, left_phase, right_phase = code.split(log_anchor)
+        code = (first + log_anchor.replace("RULE ", "RULE MxDelta ") + left_phase
+                + log_anchor.replace("RULE ", "RULE DeltaxM ") + right_phase)
     path.write_text(code.replace(anchor, '''            std::fprintf(stderr, "MXM_NS %lld\\n",
                 static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(
                     std::chrono::steady_clock::now() - mxm_start).count()));
