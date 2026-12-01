@@ -84,3 +84,13 @@ python3 scripts/check-gpu-empty-fill-alias.py --pack-count-meta-head --graph xz 
 ```
 
 Трассы для целевого вопроса: `scripts/trace-pack-count-meta.py` (packed luindex), `scripts/trace-pack-count-meta-baseline.py` (matching raw baseline luindex), `scripts/trace-pack-count-meta-avrora-pair.py` (matching avrora baseline/candidate), `scripts/trace-pack-count-meta-head-luindex-pair.py` (current HEAD luindex pair). Отдельная инструментированная проверка bins: `scripts/diagnose-pack-count-meta-bins.py`; она выводила `BIN` запись для каждого вызова и подтвердила полное совпадение luindex.
+
+### Расширенная проверка
+
+Запущена проверка 16 входов из основной и расширенной серий на согласованных baseline и trial. Режим incremental, лимит 1200 с на запуск. Сверяются хеши бинарников и эталонное число пар. Полное сравнение множеств пар остаётся отдельной задачей. jsonpath запускается со стандартной обработкой, без отдельного исключения меток.
+
+```bash
+flock -n data/flpq-all/overnight-count-host-bins.lock bash experiments/2026-12-01-java-profile/run-catalog.sh
+```
+
+Журналы и статусы сохраняются в data/flpq-all/pack-count-meta-catalog.

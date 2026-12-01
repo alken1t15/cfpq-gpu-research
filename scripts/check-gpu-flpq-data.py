@@ -221,11 +221,15 @@ def main():
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
+    candidates.add_argument("--pack-count-meta", choices=("baseline", "trial"),
+                            help="Use one build from the matched packed count metadata experiment")
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.fill_host_bins:
+    if args.pack_count_meta:
+        build = ROOT / f"build/gpu-pack-count-meta-head-{args.pack_count_meta}"
+    elif args.fill_host_bins:
         build = ROOT / "build/gpu-fill-host-bins"
     elif args.count_host_bins:
         build = ROOT / "build/gpu-count-host-bins"
@@ -233,8 +237,9 @@ def main():
         build = EMPTY_FILL_BUILD
     candidate = build != BUILD
     if candidate:
-        manifest = ROOT / "data/flpq-all" / build.name / "manifest.json"
-        hashes = json.loads(manifest.read_text())["builds"]["trial"]
+        manifest_dir = "gpu-pack-count-meta-head-build" if args.pack_count_meta else build.name
+        manifest = ROOT / "data/flpq-all" / manifest_dir / "manifest.json"
+        hashes = json.loads(manifest.read_text())["builds"][args.pack_count_meta or "trial"]
         verify_hashes(hashes)
     else:
         hashes = verify_build()
