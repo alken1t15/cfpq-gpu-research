@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 
 root = Path(__file__).resolve().parents[2]
 data = root / "data/flpq-all"
@@ -16,8 +17,13 @@ out = Path(sys.argv[1]).resolve()
 out.mkdir()
 runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
 manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
+filter_trial = "--avrora-filter" in sys.argv[2:]
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
+if filter_trial:
+    hashes = json.loads((data / "gpu-pack-count-meta-integrated/manifest.json").read_text())["builds"]["integrated"]
+    manifest = {"builds": {"baseline": hashes, "trial": hashes}}
+    cases = {"avrora": cases["avrora"]}
 with (data / "6.0.0/reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as file:
     expected = {(r["graph"], r["grammar"]): int(r["num_reachable_pairs"])
                 for r in csv.DictReader(file) if cases.get(r["graph"]) == r["grammar"]
@@ -28,8 +34,39 @@ with TemporaryDirectory() as work:
     for variant, hashes in manifest["builds"].items():
         runner["verify_hashes"](hashes)
         build = root / f"build/gpu-pack-count-meta-head-{variant}"
-        source = build.with_name(build.name + "-src") / "src/incremental_algo/incremental_algo.cpp"
+        if filter_trial:
+            build = root / "build/gpu-pack-count-meta-integrated"
+        source_root = root / "src/cfra" if filter_trial else build.with_name(build.name + "-src")
+        source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
+        if filter_trial and variant == "trial":
+            setup = Path(__file__).with_name("avrora-filter.inc").read_text()
+            code = "#include <algorithm>\n" + code.replace("    int iter = 0;", setup + "\n    int iter = 0;")
+            code = code.replace("        MatrixStore tmp(n);", "        MatrixStore tmp(n);\n        bool rows_ready = false;")
+            anchor = "            CB_CHECK(cuBool_MxM(tmp.get_ensure(a), mb, dmc, CUBOOL_HINT_ACCUMULATE));"
+            assert code.count(anchor) == 1
+            code = code.replace(anchor, """
+            auto store = store_columns.find(b);
+            if (a.starts_with("st_PTh_i_") && c == "PTh" && store != store_columns.end()
+                && !store->second.empty()) {
+                if (!rows_ready) {
+                    std::fill(active_rows.begin(), active_rows.end(), 0);
+                    auto count = DM.nvals_of(c);
+                    probe_rows.resize(count);
+                    probe_cols.resize(count);
+                    CB_CHECK(cuBool_Matrix_ExtractPairs(dmc, probe_rows.data(), probe_cols.data(), &count));
+                    for (cuBool_Index i = 0; i < count; ++i) active_rows[probe_rows[i]] = 1;
+                    rows_ready = true;
+                }
+                ++checked;
+                if (std::none_of(store->second.begin(), store->second.end(),
+                                 [&](cuBool_Index i) { return active_rows[i]; })) {
+                    ++skipped;
+                    continue;
+                }
+            }
+""" + anchor)
+            code = code.replace("    return result;", '    std::cerr << "Filtered " << skipped << " / " << checked << "\\n";\n    return result;')
         anchor = "    result.start_nvals  = M.nvals_of(grammar.start_symbol());"
         assert code.count(anchor) == 1
         code = "#include <cstdlib>\n#include <fstream>\n" + code.replace(anchor, anchor + """
@@ -63,21 +100,31 @@ with TemporaryDirectory() as work:
         link[link.index("CMakeFiles/cfra.dir/src/incremental_algo/incremental_algo.cpp.o")] = str(obj)
         subprocess.run(link, cwd=build, timeout=180, check=True)
         binaries[variant] = (binary, build / "cuBool/cubool")
+    (out / "manifest.json").write_text(json.dumps({
+        "builds": manifest["builds"],
+        "executables": {variant: runner["sha256"](binary) for variant, (binary, _) in binaries.items()},
+        "source_commit": subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),
+    }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
-        for graph, query in cases.items():
+        schedule = [(graph, query, pair) for graph, query in cases.items()
+                    for pair in range(3 if filter_trial else 1)]
+        for graph, query, pair in schedule:
             graph_work = work / graph
-            graph_work.mkdir()
+            graph_work.mkdir(exist_ok=True)
             path, grammars = runner["prepare"](data / f"6.0.0/graph/{graph}.tar.gz", graph, {query}, graph_work)
             relations = {}
             row = dict(graph=graph, expected=expected[graph, query], graph_sha256=runner["sha256"](path),
-                       grammar_sha256=runner["sha256"](grammars[query]), variants={})
-            for variant, (binary, library) in binaries.items():
-                stem = out / f"{graph}-{variant}"
+                       grammar_sha256=runner["sha256"](grammars[query]), variants={}, pair=pair + 1)
+            order = tuple(binaries) if pair % 2 == 0 else tuple(reversed(binaries))
+            for variant in order:
+                binary, library = binaries[variant]
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if filter_trial else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
                 env.pop("LD_PRELOAD", None)
                 print("START", graph, variant, flush=True)
+                started = time.monotonic()
                 with stem.with_suffix(".stdout").open("wb") as stdout, stem.with_suffix(".stderr").open("wb") as stderr:
                     try:
                         rc = subprocess.run([str(binary), "--graph", str(path), "--grammar",
@@ -91,6 +138,7 @@ with TemporaryDirectory() as work:
                     row["variants"][variant] = dict(exit=rc, records=len(entries), unique=len(relations[variant]))
                 else:
                     row["variants"][variant] = dict(exit=rc)
+                row["variants"][variant]["wall_seconds"] = time.monotonic() - started
             row["equal"] = (len(relations) == 2 and relations["baseline"] == relations["trial"]
                             and all(r.get("records") == r.get("unique") == row["expected"]
                                     for r in row["variants"].values()))
