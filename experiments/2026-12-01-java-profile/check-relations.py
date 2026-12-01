@@ -3,6 +3,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shlex
 import struct
@@ -16,7 +17,9 @@ data = root / "data/flpq-all"
 out = Path(sys.argv[1]).resolve()
 out.mkdir()
 runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
-filter_trial = "--avrora-filter" in sys.argv[2:]
+filter_graph = next((graph for graph in ("avrora", "luindex")
+                     if f"--{graph}-filter" in sys.argv[2:]), None)
+filter_trial = filter_graph is not None
 stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
@@ -30,7 +33,7 @@ if stream_trial:
 elif filter_trial:
     hashes = json.loads((data / "gpu-pack-count-meta-integrated/manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
-    cases = {"avrora": cases["avrora"]}
+    cases = {filter_graph: cases[filter_graph]}
 elif large_row_fix:
     hashes = json.loads((data / "lazy-streams-build/manifest.json").read_text())["builds"]["trial"]
     fixed_build = root / "build/gpu-large-row-fix"
@@ -173,6 +176,12 @@ with TemporaryDirectory() as work:
                 else:
                     row["variants"][variant] = dict(exit=rc)
                 row["variants"][variant]["wall_seconds"] = elapsed
+                if filter_trial and variant == "trial":
+                    match = re.search(r"^Filtered (\d+) / (\d+)$",
+                                      stem.with_suffix(".stderr").read_text(), re.MULTILINE)
+                    if match:
+                        skipped, checked = map(int, match.groups())
+                        row["variants"][variant].update(skipped=skipped, checked=checked)
             row["equal"] = (len(relations) == 2 and relations["baseline"] == relations["trial"]
                             and all(r.get("records") == r.get("unique") == row["expected"]
                                     for r in row["variants"].values()))
