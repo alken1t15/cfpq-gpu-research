@@ -155,14 +155,16 @@ struct count_nz_functor_t {
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
 
     container_t<index_type> products_per_row(n_rows + 1, 0);
-    util::resize_and_fill_zeros(bin_size, bin_count);
-    bin_offset.resize(bin_count);
+    bin_metadata.resize(2 * bin_count);
+    auto bin_size = bin_metadata.data();
+    auto bin_offset = bin_size + bin_count;
+    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     permutation_buffer.resize(n_rows);
 
     util::kernel_call(
         n_rows, 32,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         col_b = b_col_idx.data(), rpt_c = c_row_idx.data(), row_per_bin = bin_size.data(),
+         col_b = b_col_idx.data(), rpt_c = c_row_idx.data(), row_per_bin = bin_size,
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
           auto rid = blockIdx.x;
           auto tid = threadIdx.x;
@@ -188,14 +190,13 @@ struct count_nz_functor_t {
           }
         });
 
-    thrust::exclusive_scan(bin_size.begin(), bin_size.end(), bin_offset.begin());
+    thrust::exclusive_scan(bin_size, bin_size + bin_count, bin_offset);
 
-    util::fill_zeros(bin_size, bin_count);
+    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
 
     thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(n_rows),
-                     [prod_per_row = products_per_row.data(), bin_offset = bin_offset.data(),
-                      bin_size = bin_size.data(),
+                     [prod_per_row = products_per_row.data(), bin_offset, bin_size,
                       rows_in_bins = permutation_buffer.data()] __device__(index_type tid) {
                        auto prod = prod_per_row[tid];
 
@@ -209,8 +210,11 @@ struct count_nz_functor_t {
                      });
 
     // All launch paths use the same metadata produced by the permutation pass.
-    const thrust::host_vector<index_type> host_bin_offset = bin_offset;
-    const thrust::host_vector<index_type> host_bin_size = bin_size;
+    const thrust::host_vector<index_type> host_metadata = bin_metadata;
+    const thrust::host_vector<index_type> host_bin_size(
+        host_metadata.begin(), host_metadata.begin() + bin_count);
+    const thrust::host_vector<index_type> host_bin_offset(
+        host_metadata.begin() + bin_count, host_metadata.end());
 
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
@@ -232,8 +236,7 @@ struct count_nz_functor_t {
   }
 
  private:
-  container_t<index_type> bin_size;
-  container_t<index_type> bin_offset;
+  container_t<index_type> bin_metadata;
   container_t<index_type> permutation_buffer;
   container_t<index_type> bucket_count;
   container_t<util::bucket_info_t<index_type>> bucket_info;

@@ -112,3 +112,13 @@ flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-1
 ```
 
 Проверка полных множеств завершилась с кодом 0. Исходная и экспериментальная CUDA-сборки дали одинаковые множества без дубликатов: luindex 9 677, avrora 21 532, xz 358 834 и jsonpath 59 764 пар. Сырые результаты сохранены в data/flpq-all/pack-count-relations-retry.
+
+### Интеграция packed metadata
+
+Проверенный кандидат перенесён в рабочий count_nz.h с сохранением исходных переводов строк в неизменённых строках. Сборка CUDA-only отдельная, под build/gpu-pack-count-meta-integrated. После сборки сценарий фиксирует SHA исполняемого файла и библиотеки, запускает три матричных набора и проверяет эталонное число пар на 16 графах.
+
+```bash
+bash experiments/2026-12-01-java-profile/validate-integrated.sh
+```
+
+Сценарий использует список data/flpq-all/pack-count-meta-catalog/cases.csv из предыдущей проверки. Результаты отдельной экспериментальной пары не подменяют результаты этой интеграционной сборки.
