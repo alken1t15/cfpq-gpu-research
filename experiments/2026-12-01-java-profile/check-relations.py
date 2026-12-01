@@ -24,9 +24,10 @@ stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 store_filter = "--integrated-store-filter" in sys.argv[2:]
+right_store = "--avrora-right-store" in sys.argv[2:]
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if sum((stream_trial, filter_trial, large_row_fix, count_safety, store_filter)) > 1:
+if sum((stream_trial, filter_trial, large_row_fix, count_safety, store_filter, right_store)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -51,10 +52,11 @@ elif count_safety:
         for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
     } for variant, build in builds.items()}}
     cases = {"luindex": cases["luindex"]}
-elif store_filter:
+elif store_filter or right_store:
     hashes = json.loads((data / "gpu-cfra-store-filter/manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
-    cases = {graph: cases[graph] for graph in ("luindex", "avrora")}
+    cases = {"avrora": cases["avrora"]} if right_store else {
+        graph: cases[graph] for graph in ("luindex", "avrora")}
 else:
     manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
 with (data / "6.0.0/reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as file:
@@ -75,9 +77,9 @@ with TemporaryDirectory() as work:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
         if count_safety:
             build = builds[variant]
-        if store_filter:
+        if store_filter or right_store:
             build = root / "build/gpu-cfra-store-filter"
-        uses_working_source = filter_trial or count_safety or store_filter or (
+        uses_working_source = filter_trial or count_safety or store_filter or right_store or (
             large_row_fix and variant == "trial")
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
@@ -86,6 +88,16 @@ with TemporaryDirectory() as work:
             relative_source = source.relative_to(root).as_posix()
             code = subprocess.check_output(
                 ["git", "show", f"fd55c07:{relative_source}"], cwd=root, text=True)
+        if right_store and variant == "trial":
+            setup = Path(__file__).with_name("avrora-right-store-setup.inc").read_text()
+            check = Path(__file__).with_name("avrora-right-store-check.inc").read_text()
+            anchor = "            CB_CHECK(cuBool_MxM(tmp.get_ensure(a), dmb, mc, CUBOOL_HINT_ACCUMULATE));"
+            assert code.count(anchor) == 1
+            code = code.replace("    int iter = 0;", setup + "\n    int iter = 0;")
+            code = code.replace("        MatrixStore tmp(n);", "        MatrixStore tmp(n);\n        bool al_ready = false;")
+            code = code.replace(anchor, check + "\n" + anchor)
+            code = "#include <iostream>\n" + code.replace(
+                "    return result;", '    std::cerr << "Filtered " << skipped << " / " << checked << "\\n";\n    return result;')
         if filter_trial and variant == "trial":
             setup = Path(__file__).with_name("avrora-filter.inc").read_text()
             code = "#include <algorithm>\n" + code.replace("    int iter = 0;", setup + "\n    int iter = 0;")
@@ -154,7 +166,8 @@ with TemporaryDirectory() as work:
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
-        schedule = [(graph, query, pair) for pair in range(3 if filter_trial or stream_trial else 1)
+        repeated = filter_trial or stream_trial or right_store
+        schedule = [(graph, query, pair) for pair in range(3 if repeated else 1)
                     for graph, query in cases.items()]
         for graph, query, pair in schedule:
             graph_work = work / graph
@@ -166,7 +179,7 @@ with TemporaryDirectory() as work:
             order = tuple(binaries) if pair % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
-                stem = out / (f"{graph}-{pair + 1}-{variant}" if filter_trial or stream_trial
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated
                               else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
@@ -188,7 +201,7 @@ with TemporaryDirectory() as work:
                 else:
                     row["variants"][variant] = dict(exit=rc)
                 row["variants"][variant]["wall_seconds"] = elapsed
-                if filter_trial and variant == "trial":
+                if (filter_trial or right_store) and variant == "trial":
                     match = re.search(r"^Filtered (\d+) / (\d+)$",
                                       stem.with_suffix(".stderr").read_text(), re.MULTILINE)
                     if match:

@@ -7,13 +7,16 @@ import re
 import runpy
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[2]
 data = root / "data/flpq-all"
-out = data / "avrora-empty-mxm"
-source = root / "build/avrora-empty-mxm-src"
-build = root / "build/avrora-empty-mxm"
+timed = "--timed" in sys.argv[1:]
+name = "avrora-filtered-mxm-timing" if timed else "avrora-empty-mxm"
+out = data / name
+source = root / "build" / f"{name}-src"
+build = root / "build" / name
 if build.exists() or source.exists():
     raise RuntimeError("Preserve earlier diagnostic builds")
 out.mkdir()
@@ -27,7 +30,18 @@ def add(path, anchor, text, count):
 
 add(source / "src/incremental_algo/incremental_algo.cpp", '            CB_CHECK(cuBool_MxM(',
     '            std::fprintf(stderr, "RULE %s %s %s\\n", a.c_str(), b.c_str(), c.c_str());\n'
+    + ('            const auto mxm_start = std::chrono::steady_clock::now();\n' if timed else '') +
     '            CB_CHECK(cuBool_MxM(', 2)
+if timed:
+    path = source / "src/incremental_algo/incremental_algo.cpp"
+    code = path.read_text()
+    anchor = '            tmp.invalidate(a);'
+    if code.count(anchor) != 2:
+        raise ValueError("Unexpected MxM completion anchor")
+    path.write_text(code.replace(anchor, '''            std::fprintf(stderr, "MXM_NS %lld\\n",
+                static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now() - mxm_start).count()));
+''' + anchor))
 anchor = '            reuse_global_hash_table(res.row_index, col_index, res.global_hash_table_state);'
 add(source / "cuBool/deps/nsparse-um/include/nsparse/spgemm.h", anchor,
     anchor + '\n            std::fprintf(stderr, "PRODUCT %zu\\n", static_cast<size_t>(col_index.size()));', 1)
@@ -60,22 +74,40 @@ with TemporaryDirectory() as work:
 calls = Counter()
 products = Counter()
 empty = Counter()
+total_ns = Counter()
+empty_ns = Counter()
 pending = None
+product_empty = False
 for line in (out / "avrora.stderr").read_text().splitlines():
     if line.startswith("RULE "):
         pending = re.sub(r"_i_\d+", "_i", line[5:])
         calls[pending] += 1
+        product_empty = False
     elif line.startswith("PRODUCT "):
         if pending is None:
             raise ValueError("Unmatched CUDA product")
         products[pending] += 1
-        empty[pending] += int(line.split()[1] == "0")
+        product_empty = line.split()[1] == "0"
+        empty[pending] += product_empty
+        if not timed:
+            pending = None
+    elif line.startswith("MXM_NS "):
+        if pending is None:
+            raise ValueError("Unmatched timing")
+        elapsed = int(line.split()[1])
+        total_ns[pending] += elapsed
+        if product_empty:
+            empty_ns[pending] += elapsed
         pending = None
 if not products:
     raise ValueError("No CUDA products recorded")
 rows = [dict(rule=rule, calls=n, cuda_products=products[rule], empty=empty[rule])
         for rule, n in calls.most_common()]
+if timed:
+    for row in rows:
+        rule = row["rule"]
+        row.update(mxm_ns=total_ns[rule], empty_mxm_ns=empty_ns[rule])
 (out / "summary.json").write_text(json.dumps(rows, indent=2) + "\n")
 print(f"Calls {calls.total()}, CUDA products {products.total()}, empty {empty.total()}", flush=True)
-for row in sorted(rows, key=lambda row: -row["empty"])[:10]:
+for row in sorted(rows, key=lambda row: -row.get("empty_mxm_ns", row["empty"]))[:10]:
     print(row, flush=True)

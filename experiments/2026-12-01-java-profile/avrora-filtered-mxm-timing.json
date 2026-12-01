@@ -1,0 +1,122 @@
+[
+  {
+    "rule": "Al_store_i Al store_i",
+    "calls": 38115,
+    "cuda_products": 38115,
+    "empty": 34269,
+    "mxm_ns": 37265714945,
+    "empty_mxm_ns": 31165531378
+  },
+  {
+    "rule": "ld_r_FTh_i load_r_i FTh",
+    "calls": 33793,
+    "cuda_products": 33793,
+    "empty": 31677,
+    "mxm_ns": 30142794932,
+    "empty_mxm_ns": 27753112048
+  },
+  {
+    "rule": "Al_load_r_i Al load_r_i",
+    "calls": 32355,
+    "cuda_products": 32355,
+    "empty": 30900,
+    "mxm_ns": 30197753993,
+    "empty_mxm_ns": 27854932221
+  },
+  {
+    "rule": "Al_st_PTh_i Al st_PTh_i",
+    "calls": 27094,
+    "cuda_products": 27094,
+    "empty": 24063,
+    "mxm_ns": 26362621313,
+    "empty_mxm_ns": 21213257327
+  },
+  {
+    "rule": "Al_ld_r_FTh_i Al ld_r_FTh_i",
+    "calls": 22651,
+    "cuda_products": 22651,
+    "empty": 21577,
+    "mxm_ns": 21392147802,
+    "empty_mxm_ns": 19471299768
+  },
+  {
+    "rule": "PTh load_i Al_store_i",
+    "calls": 3440,
+    "cuda_products": 3440,
+    "empty": 3108,
+    "mxm_ns": 8691188220,
+    "empty_mxm_ns": 7616051784
+  },
+  {
+    "rule": "st_PTh_i store_i PTh",
+    "calls": 3036,
+    "cuda_products": 3036,
+    "empty": 285,
+    "mxm_ns": 3254306080,
+    "empty_mxm_ns": 119778353
+  },
+  {
+    "rule": "PTh load_i Al_st_PTh_i",
+    "calls": 2391,
+    "cuda_products": 2391,
+    "empty": 2178,
+    "mxm_ns": 6157118898,
+    "empty_mxm_ns": 5478110850
+  },
+  {
+    "rule": "FTh store_r_i Al_load_r_i",
+    "calls": 1453,
+    "cuda_products": 1453,
+    "empty": 1133,
+    "mxm_ns": 3674758387,
+    "empty_mxm_ns": 2623210118
+  },
+  {
+    "rule": "FTh store_r_i Al_ld_r_FTh_i",
+    "calls": 953,
+    "cuda_products": 953,
+    "empty": 589,
+    "mxm_ns": 2580951345,
+    "empty_mxm_ns": 1391046560
+  },
+  {
+    "rule": "Al PT FT",
+    "calls": 80,
+    "cuda_products": 80,
+    "empty": 0,
+    "mxm_ns": 232644161,
+    "empty_mxm_ns": 0
+  },
+  {
+    "rule": "PTh assign PTh",
+    "calls": 58,
+    "cuda_products": 58,
+    "empty": 2,
+    "mxm_ns": 169507416,
+    "empty_mxm_ns": 1741548
+  },
+  {
+    "rule": "PT PTh alloc",
+    "calls": 57,
+    "cuda_products": 57,
+    "empty": 13,
+    "mxm_ns": 99147539,
+    "empty_mxm_ns": 11701255
+  },
+  {
+    "rule": "FT alloc_r FTh",
+    "calls": 47,
+    "cuda_products": 47,
+    "empty": 11,
+    "mxm_ns": 76191886,
+    "empty_mxm_ns": 10699336
+  },
+  {
+    "rule": "FTh assign_r FTh",
+    "calls": 47,
+    "cuda_products": 47,
+    "empty": 4,
+    "mxm_ns": 88901407,
+    "empty_mxm_ns": 3530760
+  }
+]
