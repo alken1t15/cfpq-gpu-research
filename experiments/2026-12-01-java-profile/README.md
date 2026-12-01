@@ -110,3 +110,5 @@ flock -n data/flpq-all/overnight-count-host-bins.lock bash experiments/2026-12-0
 ```bash
 flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/check-relations.py data/flpq-all/pack-count-relations-retry
 ```
+
+Проверка полных множеств завершилась с кодом 0. Исходная и экспериментальная CUDA-сборки дали одинаковые множества без дубликатов: luindex 9 677, avrora 21 532, xz 358 834 и jsonpath 59 764 пар. Сырые результаты сохранены в data/flpq-all/pack-count-relations-retry.
