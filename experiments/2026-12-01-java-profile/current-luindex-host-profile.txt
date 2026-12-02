@@ -1,0 +1,27 @@
+CUBOOL;cuBool_MxM;34569;34923130557
+CUBOOL;cuBool_Matrix_EWiseAdd;8467;8151922670
+CUBOOL;cuBool_Matrix_EWiseMulInverted;8484;6512898435
+CUBOOL;cuBool_Matrix_ExtractPairs;116;40785111
+CUBOOL;cuBool_Matrix_New;50572;112398610
+CUBOOL;cuBool_Matrix_Free;52312;506438565
+CUBOOL;cuBool_Matrix_Duplicate;1740;161995755
+CUBOOL;cuBool_Matrix_Build;1744;579858853
+CUBOOL;cuBool_Matrix_Nvals;59779;15600077
+CUBOOL;cuBool_Matrix_SetElement;0;0
+51697403910;ns;duration_time;51697403910;100.00;;
+178771267354;;cycles;50821269700;100.00;;
+138660717124;;instructions;50821269700;100.00;0.78;insn per cycle
+688394921;;cache-references;50821269700;100.00;;
+157428388;;cache-misses;50821269700;100.00;22.869;of all cache refs
+42969913478;;L1-dcache-loads;50821269700;100.00;;
+1546970700;;L1-dcache-load-misses;50821269700;100.00;3.60;of all L1-dcache accesses
+CUBOOL;cuBool_MxM;0;0
+CUBOOL;cuBool_Matrix_EWiseAdd;0;0
+CUBOOL;cuBool_Matrix_EWiseMulInverted;0;0
+CUBOOL;cuBool_Matrix_ExtractPairs;0;0
+CUBOOL;cuBool_Matrix_New;0;0
+CUBOOL;cuBool_Matrix_Free;0;0
+CUBOOL;cuBool_Matrix_Duplicate;0;0
+CUBOOL;cuBool_Matrix_Build;0;0
+CUBOOL;cuBool_Matrix_Nvals;0;0
+CUBOOL;cuBool_Matrix_SetElement;0;0
