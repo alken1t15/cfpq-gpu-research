@@ -78,18 +78,23 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     }
 
     // Keep input-label supports only when no rule can add pairs to the label.
-    std::unordered_map<std::string, std::vector<cuBool_Index>> store_columns;
+    std::unordered_map<std::string, std::vector<cuBool_Index>> left_operand_columns;
     std::unordered_map<std::string, std::vector<cuBool_Index>> right_operand_rows;
+    bool has_fth_filter = false;
     for (const auto& [a, b, c] : grammar.complex_rules()) {
         if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
-            store_columns.try_emplace(b);
+            left_operand_columns.try_emplace(b);
+        if (a.starts_with("ld_r_FTh_i_") && b.starts_with("load_r_i_") && c == "FTh") {
+            left_operand_columns.try_emplace(b);
+            has_fth_filter = true;
+        }
         if (b == "Al" && ((a.starts_with("Al_store_i_") && c.starts_with("store_i_")) ||
                           (a.starts_with("Al_load_r_i_") && c.starts_with("load_r_i_"))))
             right_operand_rows.try_emplace(c);
     }
-    if (!store_columns.empty() || !right_operand_rows.empty()) {
+    if (!left_operand_columns.empty() || !right_operand_rows.empty()) {
         const auto erase_mutable = [&](const std::string& symbol) {
-            store_columns.erase(symbol);
+            left_operand_columns.erase(symbol);
             right_operand_rows.erase(symbol);
         };
         for (const auto& a : grammar.epsilon_rules()) erase_mutable(a);
@@ -106,10 +111,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                 indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
             }
         };
-        fill_support(store_columns, [](const auto& edge) { return edge.dst; });
+        fill_support(left_operand_columns, [](const auto& edge) { return edge.dst; });
         fill_support(right_operand_rows, [](const auto& edge) { return edge.src; });
     }
-    std::vector<unsigned char> active_rows(store_columns.empty() ? 0 : n);
+    std::vector<unsigned char> active_rows(left_operand_columns.empty() ? 0 : n);
+    std::vector<unsigned char> fth_rows(has_fth_filter && !left_operand_columns.empty() ? n : 0);
     std::vector<unsigned char> active_columns(right_operand_rows.empty() ? 0 : n);
     std::vector<cuBool_Index> probe_rows, probe_cols;
     const auto mark_support = [&](cuBool_Matrix matrix, cuBool_Index count,
@@ -128,6 +134,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
         MatrixStore tmp(n);
         bool rows_ready = false;
+        bool fth_ready = false;
 
         for (auto& [a, b, c] : grammar.complex_rules()) {
             if (M.is_empty(b) || DM.is_empty(c)) continue;
@@ -136,16 +143,20 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix dmc = DM.get(c);
             if (!mb || !dmc) continue;
 
-            if (c == "PTh" && a.starts_with("st_PTh_i_")) {
-                const auto store = store_columns.find(b);
-                if (store != store_columns.end() && !store->second.empty()) {
-                    if (!rows_ready) {
-                        mark_support(dmc, DM.nvals_of(c), probe_rows, active_rows);
-                        rows_ready = true;
+            const bool filter_fth = c == "FTh" && a.starts_with("ld_r_FTh_i_") &&
+                                    b.starts_with("load_r_i_");
+            if (filter_fth || (c == "PTh" && a.starts_with("st_PTh_i_") && b.starts_with("store_i_"))) {
+                const auto support = left_operand_columns.find(b);
+                if (support != left_operand_columns.end() && !support->second.empty()) {
+                    auto& active = filter_fth ? fth_rows : active_rows;
+                    auto& ready = filter_fth ? fth_ready : rows_ready;
+                    if (!ready) {
+                        mark_support(dmc, DM.nvals_of(c), probe_rows, active);
+                        ready = true;
                     }
                     // A boolean product has no witnesses when the supports are disjoint.
-                    if (std::none_of(store->second.begin(), store->second.end(),
-                                     [&](cuBool_Index row) { return active_rows[row]; }))
+                    if (std::none_of(support->second.begin(), support->second.end(),
+                                     [&](cuBool_Index row) { return active[row]; }))
                         continue;
                 }
             }

@@ -224,6 +224,8 @@ def main():
                             help="Use the integrated left and right store filters")
     candidates.add_argument("--load-filter", action="store_true",
                             help="Use the integrated store and right load filters")
+    candidates.add_argument("--all-filters", action="store_true",
+                            help="Use all four integrated support filters")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
@@ -233,7 +235,9 @@ def main():
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.load_filter:
+    if args.all_filters:
+        build = ROOT / "build/gpu-cfra-all-filters"
+    elif args.load_filter:
         build = ROOT / "build/gpu-cfra-load-filter"
     elif args.both_store_filters:
         build = ROOT / "build/gpu-cfra-both-store-filters"
@@ -254,7 +258,8 @@ def main():
         manifest_dir = ("gpu-pack-count-meta-head-build"
                         if args.pack_count_meta in ("baseline", "trial") else build.name)
         manifest = ROOT / "data/flpq-all" / manifest_dir / "manifest.json"
-        integrated_filter = args.store_filter or args.both_store_filters or args.load_filter
+        integrated_filter = (args.store_filter or args.both_store_filters or args.load_filter
+                             or args.all_filters)
         build_label = "integrated" if integrated_filter else args.pack_count_meta or "trial"
         hashes = json.loads(manifest.read_text())["builds"][build_label]
         verify_hashes(hashes)

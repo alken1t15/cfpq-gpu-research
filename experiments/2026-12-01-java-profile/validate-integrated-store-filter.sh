@@ -4,7 +4,11 @@ set -euo pipefail
 name=gpu-cfra-store-filter
 relation_flag=--integrated-store-filter
 catalog_flag=--store-filter
-if [[ ${1:-} == --load ]]; then
+if [[ ${1:-} == --all ]]; then
+    name=gpu-cfra-all-filters
+    relation_flag=--integrated-all-filters
+    catalog_flag=--all-filters
+elif [[ ${1:-} == --load ]]; then
     name=gpu-cfra-load-filter
     relation_flag=--integrated-load-filter
     catalog_flag=--load-filter
@@ -35,3 +39,9 @@ python3 "$experiment/check-store-filter-mutability.py" "$build/cfra"
 python3 "$experiment/check-relations.py" "$out/relations" "$relation_flag"
 python3 scripts/check-gpu-flpq-data.py "$catalog_flag" --algo incremental \
     --timeout 1200 --case-list "$experiment/store-filter-cases.csv" --out "$out/catalog"
+if [[ ${1:-} == --all ]]; then
+    bash scripts/wsl-cpu-smoke.sh > "$out/cpu-smoke.log" 2>&1
+    python3 "$experiment/check-store-filter-mutability.py" src/cfra/build-cpu-gcc13/cfra \
+        | tee "$out/cpu-mutability.log"
+    python3 "$experiment/check-relations.py" "$out/benchmark" --benchmark-all-filters
+fi

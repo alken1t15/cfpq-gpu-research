@@ -24,8 +24,11 @@ stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 load_filter = "--integrated-load-filter" in sys.argv[2:]
+all_filters = "--integrated-all-filters" in sys.argv[2:]
+total_filters = "--benchmark-all-filters" in sys.argv[2:]
 both_store_filters = "--integrated-both-store-filters" in sys.argv[2:]
-store_filter = "--integrated-store-filter" in sys.argv[2:] or both_store_filters or load_filter
+store_filter = ("--integrated-store-filter" in sys.argv[2:] or both_store_filters or load_filter
+                or all_filters or total_filters)
 right_load_graph = next((graph for graph in ("avrora", "luindex")
                          if f"--{graph}-right-load" in sys.argv[2:]), None)
 right_load = right_load_graph is not None
@@ -35,6 +38,8 @@ left_load = left_load_graph is not None
 filter_build_name = "gpu-cfra-both-store-filters" if both_store_filters or right_load else "gpu-cfra-store-filter"
 if load_filter or left_load:
     filter_build_name = "gpu-cfra-load-filter"
+if all_filters or total_filters:
+    filter_build_name = "gpu-cfra-all-filters"
 right_store_graph = next((graph for graph in ("avrora", "luindex")
                           if f"--{graph}-right-store" in sys.argv[2:]), None)
 right_store = right_store_graph is not None
@@ -118,8 +123,13 @@ with TemporaryDirectory() as work:
                 code = "#include <iostream>\n" + code
         if (store_filter and variant == "baseline") or right_load:
             relative_source = source.relative_to(root).as_posix()
-            baseline = "367827c" if load_filter or right_load else (
-                "24716f1" if both_store_filters else "fd55c07")
+            baseline = "fd55c07"
+            if all_filters:
+                baseline = "198601c"
+            elif load_filter or right_load:
+                baseline = "367827c"
+            elif both_store_filters:
+                baseline = "24716f1"
             code = subprocess.check_output(
                 ["git", "show", f"{baseline}:{relative_source}"], cwd=root, text=True)
         if right_load and variant == "trial":
@@ -226,7 +236,7 @@ with TemporaryDirectory() as work:
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
-        repeated = filter_trial or stream_trial or right_store or right_load or left_load
+        repeated = filter_trial or stream_trial or right_store or right_load or left_load or total_filters
         schedule = [(graph, query, pair) for pair in range(3 if repeated else 1)
                     for graph, query in cases.items()]
         for graph, query, pair in schedule:

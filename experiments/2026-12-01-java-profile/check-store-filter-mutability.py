@@ -16,6 +16,9 @@ with TemporaryDirectory() as work:
          "Al flow\nAl_store_i_0 Al store_i_0\n", "Al_store_i_0", "store_i_0"),
         ("right-load", "1 4 load_r_i_0\n2 5 write\n0 2 flow\n",
          "Al flow\nAl_load_r_i_0 Al load_r_i_0\n", "Al_load_r_i_0", "load_r_i_0"),
+        ("left-load", "0 2 load_r_i_0\n1 3 write\n3 5 a\n5 4 b\n",
+         "FTh X Y\nX a\nY b\nld_r_FTh_i_0 load_r_i_0 FTh\n",
+         "ld_r_FTh_i_0", "load_r_i_0"),
     )
     for operand, edges, rules, start, label in cases:
         graph.write_text(edges)
