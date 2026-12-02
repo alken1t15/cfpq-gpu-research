@@ -27,3 +27,24 @@ CUDA Release прошла 8/8 целевых, 864/864 MxM, 24/24 проверо�
 | CUDA-ядра | 765 569 | 751 292 |
 
 Убрано 166 170 чтений по 4 байта (77,3%). Число запусков merge_path_count и merge_path_fill совпало, по 20 127. Число новых 24-байтовых чтений выросло на 14 277. Это согласуется с исходником: шесть проверок размеров и четыре дополнительных чтения размера и смещения на каждую непустую корзину дают 6 × 14 277 + 4 × 20 127 = 166 170. Число синхронизаций упало на те же 166 170, их сумма времени изменилась с 23,67 до 23,03 с. Время CUDA API и прогона под профилировщиком не используется как парный benchmark. [CUDA-агрегаты](merge-metadata-cuda-profile.json).
+## Повтор на avrora
+
+Используются те же два бинарника, что на luindex. Три парных запуска с чередующимся порядком, без отдельного прогрева или профилировщика. Сверяем полные множества и эталонные 21 532 пары. Две отдельные трассы Nsight используются для сопоставления передач и ожиданий.
+
+```bash
+flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/check-relations.py data/flpq-all/merge-metadata-avrora-relations --merge-metadata-avrora
+flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/profile-current-luindex.py --avrora
+flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/profile-current-luindex.py --avrora --merge-trace
+```
+
+Все шесть процессов завершились кодом 0, полные множества из 21 532 пар совпали без дублей. Исходные времена 100,322 / 101,712 / 108,078 с. Времена кандидата 95,787 / 83,307 / 94,818 с. Медиана 101,712 → 94,818 с (−6,8%), быстрее 3/3. [Сырые данные](merge-metadata-avrora-results.jsonl).
+
+| Метрика трассы | Baseline | Кандидат |
+|---|---:|---:|
+| D2H 4 байта | 347 954 | 89 684 |
+| Все D2H | 461 794 | 224 231 |
+| cudaStreamSynchronize | 1 443 691 | 1 185 421 |
+| Сумма времени cudaStreamSynchronize, с | 39,58 | 44,57 |
+| Сумма времени cudaMemcpyAsync, с | 25,09 | 12,72 |
+
+Убрано 258 270 чтений по 4 байта (74,2%) и столько же вызовов синхронизации. По 33 507 запусков ядер подсчёта и заполнения слияния в обеих версиях. Новых 24-байтовых чтений 20 707. Как и на luindex, выбывшие чтения равны 6 × 20 707 + 4 × 33 507. Суммарная длительность оставшихся синхронизаций выросла в этой диагностической паре. Парные времена без профилировщика измерялись отдельно. [Baseline CUDA](merge-metadata-avrora-baseline-trace.json) · [Кандидат CUDA](merge-metadata-avrora-trial-trace.json).

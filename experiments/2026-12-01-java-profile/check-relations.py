@@ -23,7 +23,8 @@ filter_trial = filter_graph is not None
 stream_trial = "--lazy-streams" in sys.argv[2:]
 large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
-merge_metadata = "--merge-metadata" in sys.argv[2:]
+merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
+merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
 load_filter = "--integrated-load-filter" in sys.argv[2:]
 all_filters = "--integrated-all-filters" in sys.argv[2:]
 total_filters = "--benchmark-all-filters" in sys.argv[2:]
@@ -72,7 +73,8 @@ elif count_safety or merge_metadata:
         str(path.relative_to(root)): runner["sha256"](path)
         for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
     } for variant, build in builds.items()}}
-    cases = {"luindex": cases["luindex"]}
+    selected_graph = "avrora" if merge_avrora else "luindex"
+    cases = {selected_graph: cases[selected_graph]}
 elif store_filter or right_store or right_load or left_load:
     hashes = json.loads((data / filter_build_name / "manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
