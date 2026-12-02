@@ -29,15 +29,19 @@ store_filter = "--integrated-store-filter" in sys.argv[2:] or both_store_filters
 right_load_graph = next((graph for graph in ("avrora", "luindex")
                          if f"--{graph}-right-load" in sys.argv[2:]), None)
 right_load = right_load_graph is not None
+left_load_graph = next((graph for graph in ("avrora", "luindex")
+                        if f"--{graph}-left-load" in sys.argv[2:]), None)
+left_load = left_load_graph is not None
 filter_build_name = "gpu-cfra-both-store-filters" if both_store_filters or right_load else "gpu-cfra-store-filter"
-if load_filter:
+if load_filter or left_load:
     filter_build_name = "gpu-cfra-load-filter"
 right_store_graph = next((graph for graph in ("avrora", "luindex")
                           if f"--{graph}-right-store" in sys.argv[2:]), None)
 right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if sum((stream_trial, filter_trial, large_row_fix, count_safety, store_filter, right_store, right_load)) > 1:
+if sum((stream_trial, filter_trial, large_row_fix, count_safety, store_filter, right_store,
+        right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -62,11 +66,11 @@ elif count_safety:
         for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
     } for variant, build in builds.items()}}
     cases = {"luindex": cases["luindex"]}
-elif store_filter or right_store or right_load:
+elif store_filter or right_store or right_load or left_load:
     hashes = json.loads((data / filter_build_name / "manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": hashes}}
-    selected_graphs = (right_store_graph or right_load_graph,) if right_store or right_load else (
-        "luindex", "avrora")
+    selected_graph = right_store_graph or right_load_graph or left_load_graph
+    selected_graphs = (selected_graph,) if selected_graph else ("luindex", "avrora")
     cases = {graph: cases[graph] for graph in selected_graphs}
 else:
     manifest = json.loads((data / "gpu-pack-count-meta-head-build/manifest.json").read_text())
@@ -88,13 +92,30 @@ with TemporaryDirectory() as work:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
         if count_safety:
             build = builds[variant]
-        if store_filter or right_store or right_load:
+        if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
-        uses_working_source = filter_trial or count_safety or store_filter or right_store or right_load or (
+        uses_working_source = filter_trial or count_safety or store_filter or right_store or right_load or left_load or (
             large_row_fix and variant == "trial")
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
+        if left_load:
+            relative_source = source.relative_to(root).as_posix()
+            code = subprocess.check_output(
+                ["git", "show", f"198601c:{relative_source}"], cwd=root, text=True)
+            if variant == "trial":
+                setup = Path(__file__).with_name("avrora-left-load-setup.inc").read_text()
+                check = Path(__file__).with_name("avrora-left-load-check.inc").read_text()
+                for anchor, prefix in (
+                    ("    int iter = 0;", setup),
+                    ("        bool rows_ready = false;", "        bool fth_ready = false;\n"),
+                    ("            CB_CHECK(cuBool_MxM(tmp.get_ensure(a), mb, dmc, CUBOOL_HINT_ACCUMULATE));", check),
+                    ("    return result;", '    std::cerr << "Filtered " << skipped << " / " << checked << "\\n";\n'),
+                ):
+                    if code.count(anchor) != 1:
+                        raise ValueError(f"Unexpected left load filter anchor: {anchor}")
+                    code = code.replace(anchor, prefix + anchor)
+                code = "#include <iostream>\n" + code
         if (store_filter and variant == "baseline") or right_load:
             relative_source = source.relative_to(root).as_posix()
             baseline = "367827c" if load_filter or right_load else (
@@ -205,7 +226,7 @@ with TemporaryDirectory() as work:
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
-        repeated = filter_trial or stream_trial or right_store or right_load
+        repeated = filter_trial or stream_trial or right_store or right_load or left_load
         schedule = [(graph, query, pair) for pair in range(3 if repeated else 1)
                     for graph, query in cases.items()]
         for graph, query, pair in schedule:
@@ -240,7 +261,7 @@ with TemporaryDirectory() as work:
                 else:
                     row["variants"][variant] = dict(exit=rc)
                 row["variants"][variant]["wall_seconds"] = elapsed
-                if (filter_trial or right_store or right_load) and variant == "trial":
+                if (filter_trial or right_store or right_load or left_load) and variant == "trial":
                     match = re.search(r"^Filtered (\d+) / (\d+)$",
                                       stem.with_suffix(".stderr").read_text(), re.MULTILINE)
                     if match:

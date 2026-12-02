@@ -12,10 +12,12 @@ from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[2]
 data = root / "data/flpq-all"
-by_phase = "--by-phase" in sys.argv[1:]
+after_load_filter = "--after-load-filter" in sys.argv[1:]
+by_phase = after_load_filter or "--by-phase" in sys.argv[1:]
 timed = by_phase or "--timed" in sys.argv[1:]
-name = "avrora-both-filters-mxm-timing" if by_phase else (
-    "avrora-filtered-mxm-timing" if timed else "avrora-empty-mxm")
+name = "avrora-after-load-filter-mxm-timing" if after_load_filter else (
+    "avrora-both-filters-mxm-timing" if by_phase else (
+        "avrora-filtered-mxm-timing" if timed else "avrora-empty-mxm"))
 out = data / name
 source = root / "build" / f"{name}-src"
 build = root / "build" / name
