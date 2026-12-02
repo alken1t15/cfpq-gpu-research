@@ -1,0 +1,286 @@
+{
+  "activity": {
+    "kernels": {
+      "calls": 751292,
+      "ns": 10053588962
+    },
+    "copies": {
+      "calls": 164662,
+      "ns": 409039641
+    },
+    "memset": {
+      "calls": 93823,
+      "ns": 158342890
+    }
+  },
+  "device_union_ns": 10618687970,
+  "kernel_union_ns": 10051305439,
+  "api": [
+    {
+      "name": "cudaStreamSynchronize_v3020",
+      "calls": 686381,
+      "ns": 23029969760
+    },
+    {
+      "name": "cudaLaunchKernel_v7000",
+      "calls": 751292,
+      "ns": 8519882413
+    },
+    {
+      "name": "cudaMemcpyAsync_v3020",
+      "calls": 164662,
+      "ns": 6948698108
+    },
+    {
+      "name": "cudaFree_v3020",
+      "calls": 414483,
+      "ns": 4180841963
+    },
+    {
+      "name": "cudaMalloc_v3020",
+      "calls": 414483,
+      "ns": 4113154778
+    },
+    {
+      "name": "cudaMemsetAsync_v3020",
+      "calls": 93823,
+      "ns": 947541259
+    },
+    {
+      "name": "cudaDeviceSynchronize_v3020",
+      "calls": 34569,
+      "ns": 799167142
+    },
+    {
+      "name": "cudaStreamCreate_v3020",
+      "calls": 478,
+      "ns": 3372945
+    },
+    {
+      "name": "cudaStreamDestroy_v5050",
+      "calls": 478,
+      "ns": 1720937
+    },
+    {
+      "name": "cuModuleGetLoadingMode",
+      "calls": 1,
+      "ns": 4653
+    },
+    {
+      "name": "cudaGetDeviceProperties_v12000",
+      "calls": 1,
+      "ns": 3928
+    }
+  ],
+  "kernels": [
+    {
+      "name": "_kernel_agent",
+      "calls": 422103,
+      "ns": 3542833036
+    },
+    {
+      "name": "kernel_call_impl",
+      "calls": 34569,
+      "ns": 2840973673
+    },
+    {
+      "name": "DeviceScanKernel",
+      "calls": 116584,
+      "ns": 1401159812
+    },
+    {
+      "name": "fill_nz_pwarp_row",
+      "calls": 10185,
+      "ns": 586472673
+    },
+    {
+      "name": "DeviceScanInitKernel",
+      "calls": 116584,
+      "ns": 574335884
+    },
+    {
+      "name": "count_nz_pwarp_row",
+      "calls": 10151,
+      "ns": 363249624
+    },
+    {
+      "name": "merge_path_fill",
+      "calls": 20127,
+      "ns": 319173332
+    },
+    {
+      "name": "merge_path_count",
+      "calls": 20127,
+      "ns": 303287365
+    },
+    {
+      "name": "fill_nz_block_row",
+      "calls": 384,
+      "ns": 62417106
+    },
+    {
+      "name": "count_nz_block_row",
+      "calls": 478,
+      "ns": 59686457
+    }
+  ],
+  "copies": [
+    {
+      "direction": "Device-to-Host",
+      "calls": 127224,
+      "bytes": 13463476,
+      "ns": 328519855
+    },
+    {
+      "direction": "Host-to-Device",
+      "calls": 31244,
+      "bytes": 129752664,
+      "ns": 55013785
+    },
+    {
+      "direction": "Device-to-Device",
+      "calls": 6194,
+      "bytes": 230073168,
+      "ns": 25506001
+    }
+  ],
+  "copy_api": [
+    {
+      "direction": "Device-to-Host",
+      "calls": 127224,
+      "ns": 6494265528
+    },
+    {
+      "direction": "Host-to-Device",
+      "calls": 31244,
+      "ns": 360358397
+    },
+    {
+      "direction": "Device-to-Device",
+      "calls": 6194,
+      "ns": 94074183
+    }
+  ],
+  "common_copy_sizes": [
+    {
+      "direction": "Device-to-Host",
+      "bytes": 4,
+      "calls": 48849,
+      "ns": 103125341
+    },
+    {
+      "direction": "Device-to-Host",
+      "bytes": 72,
+      "calls": 34569,
+      "ns": 118901740
+    },
+    {
+      "direction": "Host-to-Device",
+      "bytes": 8,
+      "calls": 28022,
+      "ns": 26725019
+    },
+    {
+      "direction": "Device-to-Host",
+      "bytes": 32,
+      "calls": 20817,
+      "ns": 41828006
+    },
+    {
+      "direction": "Device-to-Host",
+      "bytes": 24,
+      "calls": 14278,
+      "ns": 30679901
+    },
+    {
+      "direction": "Device-to-Host",
+      "bytes": 8,
+      "calls": 8486,
+      "ns": 23417351
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 74132,
+      "calls": 3097,
+      "ns": 16545341
+    },
+    {
+      "direction": "Host-to-Device",
+      "bytes": 74132,
+      "calls": 1744,
+      "ns": 27514718
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 4,
+      "calls": 969,
+      "ns": 1571523
+    },
+    {
+      "direction": "Host-to-Device",
+      "bytes": 4,
+      "calls": 722,
+      "ns": 364448
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 8,
+      "calls": 366,
+      "ns": 615104
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 12,
+      "calls": 312,
+      "ns": 748803
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 20,
+      "calls": 154,
+      "ns": 404800
+    },
+    {
+      "direction": "Host-to-Device",
+      "bytes": 12,
+      "calls": 152,
+      "ns": 74848
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 16,
+      "calls": 144,
+      "ns": 301824
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 24,
+      "calls": 129,
+      "ns": 333120
+    },
+    {
+      "direction": "Device-to-Host",
+      "bytes": 74132,
+      "calls": 116,
+      "ns": 9359513
+    },
+    {
+      "direction": "Host-to-Device",
+      "bytes": 16,
+      "calls": 84,
+      "ns": 41600
+    },
+    {
+      "direction": "Host-to-Device",
+      "bytes": 20,
+      "calls": 84,
+      "ns": 41632
+    },
+    {
+      "direction": "Device-to-Device",
+      "bytes": 32,
+      "calls": 82,
+      "ns": 218337
+    }
+  ]
+}

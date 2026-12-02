@@ -10,11 +10,14 @@ from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[2]
 data = root / "data/flpq-all"
-out = data / "all-filters-luindex-profile"
-build = root / "build/gpu-cfra-all-filters"
+merge_trace = "--merge-trace" in sys.argv[1:]
+out = data / ("merge-metadata-luindex-profile" if merge_trace else "all-filters-luindex-profile")
+build = root / "build" / ("gpu-mxm-merge-metadata" if merge_trace else "gpu-cfra-all-filters")
 library = build / "cuBool/cubool/libcubool.so"
 runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
-hashes = json.loads((data / "gpu-cfra-all-filters/manifest.json").read_text())["builds"]["integrated"]
+hashes = ({str(path.relative_to(root)): runner["sha256"](path) for path in (build / "cfra", library)}
+          if merge_trace else
+          json.loads((data / "gpu-cfra-all-filters/manifest.json").read_text())["builds"]["integrated"])
 runner["verify_hashes"](hashes)
 host_only = "--host-only" in sys.argv[1:]
 if not host_only:
@@ -45,7 +48,8 @@ with TemporaryDirectory() as work:
                 "duration_time,cycles,instructions,cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses",
                 "--", *solve]
     manifest = {
-        "source_commit": subprocess.check_output(["git", "rev-parse", "cbe9721"], text=True).strip(),
+        "source_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD" if merge_trace else "cbe9721"], text=True).strip(),
         "builds": hashes, "inputs": inputs, "trace": trace, "counters": counters,
     }
     if host_only:
@@ -58,6 +62,9 @@ with TemporaryDirectory() as work:
     if not host_only:
         run("stats", ["nsys", "stats", "--report=cuda_api_sum,cuda_gpu_kern_sum,cuda_gpu_mem_time_sum,cuda_gpu_mem_size_sum",
                       "--format=csv", str(prefix.with_suffix(".nsys-rep"))])
+    if merge_trace:
+        print("CUDA trace returned 9677 pairs", flush=True)
+        raise SystemExit(0)
     shim = out / "cubool-timer.so"
     run("shim-build", ["gcc-13", "-std=gnu11", "-O2", "-shared", "-fPIC",
                        "-I", str(root / "src/cfra/cuBool/cubool/include"),

@@ -6,6 +6,7 @@
 
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
+#include <thrust/host_vector.h>
 #include <nsparse/unified_allocator.h>
 
 namespace nsparse {
@@ -20,8 +21,8 @@ struct unique_merge_functor_t {
                         const container_t<index_type>& rpt_b, const container_t<index_type>& col_b,
                         container_t<index_type>& rpt_c,
                         const container_t<index_type>& permutation_buffer,
-                        const container_t<index_type>& bin_offset,
-                        const container_t<index_type>& bin_size, std::tuple<Borders...>) {
+                        const index_type* bin_offset,
+                        const index_type* bin_size, std::tuple<Borders...>) {
     EXPAND_SIDE_EFFECTS(
         (bin_size[Borders::bin_index] > 0
              ? merge_path_count<index_type, Borders::config_t::block_size>
@@ -36,8 +37,8 @@ struct unique_merge_functor_t {
                        const container_t<index_type>& rpt_b, const container_t<index_type>& col_b,
                        const container_t<index_type>& rpt_c, container_t<index_type>& col_c,
                        const container_t<index_type>& permutation_buffer,
-                       const container_t<index_type>& bin_offset,
-                       const container_t<index_type>& bin_size, std::tuple<Borders...>) {
+                       const index_type* bin_offset,
+                       const index_type* bin_size, std::tuple<Borders...>) {
     EXPAND_SIDE_EFFECTS(
         (bin_size[Borders::bin_index] > 0
              ? merge_path_fill<index_type, Borders::config_t::block_size>
@@ -61,13 +62,16 @@ struct unique_merge_functor_t {
 
     auto rows = rpt_a.size() - 1;
 
-    util::resize_and_fill_zeros(bin_size, bin_count);
+    bin_metadata.resize(2 * bin_count);
+    auto bin_size = bin_metadata.data();
+    auto bin_offset = bin_size + bin_count;
+    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     permutation_buffer.resize(rows);
 
     thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(rows),
                      [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(),
-                      row_per_bin = bin_size.data()] __device__(index_type rid) {
+                      row_per_bin = bin_size] __device__(index_type rid) {
                        index_type items = rpt_a[rid + 1] - rpt_a[rid] + rpt_b[rid + 1] - rpt_b[rid];
 
                        size_t bin = meta::select_bin<Borders...>(items, unused_bin);
@@ -75,16 +79,15 @@ struct unique_merge_functor_t {
                          atomicAdd(row_per_bin.get() + bin, 1);
                      });
 
-    container_t<index_type> bin_offset(bin_count);
-    thrust::exclusive_scan(bin_size.begin(), bin_size.end(), bin_offset.begin());
+    thrust::exclusive_scan(bin_size, bin_size + bin_count, bin_offset);
 
-    thrust::fill(bin_size.begin(), bin_size.end(), 0);
+    thrust::fill(bin_size, bin_size + bin_count, 0);
 
     thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(rows),
-                     [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(), bin_size = bin_size.data(),
+                     [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(), bin_size,
                       rows_in_bins = permutation_buffer.data(),
-                      bin_offset = bin_offset.data()] __device__(index_type rid) {
+                      bin_offset] __device__(index_type rid) {
                        index_type items = rpt_a[rid + 1] - rpt_a[rid] + rpt_b[rid + 1] - rpt_b[rid];
 
                        size_t bin = meta::select_bin<Borders...>(items, unused_bin);
@@ -96,23 +99,27 @@ struct unique_merge_functor_t {
                        rows_in_bins[bin_offset[bin] + curr_bin_size] = rid;
                      });
 
+    // Both launch phases use the same metadata after row permutation.
+    const thrust::host_vector<index_type> host_metadata = bin_metadata;
+    const auto host_sizes = host_metadata.data();
+    const auto host_offsets = host_sizes + bin_count;
     container_t<index_type> rpt_c(rows + 1, 0);
 
-    exec_merge_count(rpt_a, col_a, rpt_b, col_b, rpt_c, permutation_buffer, bin_offset, bin_size,
+    exec_merge_count(rpt_a, col_a, rpt_b, col_b, rpt_c, permutation_buffer, host_offsets, host_sizes,
                      std::tuple<Borders...>{});
 
     thrust::exclusive_scan(rpt_c.begin(), rpt_c.end(), rpt_c.begin());
 
     container_t<index_type> col_c(rpt_c.back());
 
-    exec_merge_fill(rpt_a, col_a, rpt_b, col_b, rpt_c, col_c, permutation_buffer, bin_offset,
-                    bin_size, std::tuple<Borders...>{});
+    exec_merge_fill(rpt_a, col_a, rpt_b, col_b, rpt_c, col_c, permutation_buffer, host_offsets,
+                    host_sizes, std::tuple<Borders...>{});
 
     return {std::move(rpt_c), std::move(col_c)};
   }
 
  private:
-  container_t<index_type> bin_size;
+  container_t<index_type> bin_metadata;
   container_t<index_type> permutation_buffer;
 };
 
