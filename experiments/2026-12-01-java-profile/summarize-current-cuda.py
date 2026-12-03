@@ -62,4 +62,27 @@ with sqlite3.connect(trace.as_uri() + "?mode=ro", uri=True) as db:
             GROUP BY c.copyKind, c.bytes ORDER BY calls DESC LIMIT 20
         """)],
     }
+    if "--waits" in sys.argv[2:]:
+        waits = """
+            WITH ordered_api AS (
+                SELECT s.value AS name, end-start AS ns,
+                       lag(s.value) OVER thread_order AS previous_name,
+                       lag(correlationId) OVER thread_order AS previous_id
+                FROM CUPTI_ACTIVITY_KIND_RUNTIME r JOIN StringIds s ON s.id=r.nameId
+                WINDOW thread_order AS (PARTITION BY globalTid ORDER BY start, end)
+            )
+        """
+        summary["sync_by_previous_api"] = [dict(row) for row in db.execute(waits + """
+            SELECT previous_name AS name, count(*) AS calls, sum(ns) AS ns
+            FROM ordered_api WHERE name LIKE 'cudaStreamSynchronize%'
+            GROUP BY previous_name ORDER BY ns DESC
+        """)]
+        summary["sync_by_previous_kernel"] = [dict(row) for row in db.execute(waits + """
+            SELECT s.value AS name, count(*) AS calls, sum(a.ns) AS ns
+            FROM ordered_api a
+            JOIN CUPTI_ACTIVITY_KIND_KERNEL k ON k.correlationId=a.previous_id
+            JOIN StringIds s ON s.id=k.shortName
+            WHERE a.name LIKE 'cudaStreamSynchronize%'
+            GROUP BY k.shortName ORDER BY ns DESC
+        """)]
 print(json.dumps(summary, indent=2))

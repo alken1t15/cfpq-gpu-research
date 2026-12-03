@@ -4,7 +4,10 @@ set -euo pipefail
 name=gpu-cfra-store-filter
 relation_flag=--integrated-store-filter
 catalog_flag=--store-filter
-if [[ ${1:-} == --all ]]; then
+if [[ ${1:-} == --merge-metadata ]]; then
+    name=gpu-cfra-integrated-merge-metadata
+    catalog_flag=--integrated-merge-metadata
+elif [[ ${1:-} == --all ]]; then
     name=gpu-cfra-all-filters
     relation_flag=--integrated-all-filters
     catalog_flag=--all-filters
@@ -36,7 +39,15 @@ hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in 
 (Path(out) / "manifest.json").write_text(json.dumps({"builds": {"integrated": hashes}}, indent=2))
 PY
 python3 "$experiment/check-store-filter-mutability.py" "$build/cfra"
-python3 "$experiment/check-relations.py" "$out/relations" "$relation_flag"
+if [[ ${1:-} == --merge-metadata ]]; then
+    library="$build/cuBool/cubool/libcubool.so"
+    python3 "$experiment/check-large-mxm-duplicates.py" "$library" "$out/large-rows.json"
+    python3 scripts/check-cubool-mxm-pairs.py "$library" --gpu > "$out/mxm.log"
+    python3 scripts/probe-matrix-primitives.py "$library" --gpu > "$out/primitives.log"
+    python3 scripts/check-gpu-mxm-boundaries.py "$library" "$out/boundaries.json" > "$out/boundaries.log"
+else
+    python3 "$experiment/check-relations.py" "$out/relations" "$relation_flag"
+fi
 python3 scripts/check-gpu-flpq-data.py "$catalog_flag" --algo incremental \
     --timeout 1200 --case-list "$experiment/store-filter-cases.csv" --out "$out/catalog"
 if [[ ${1:-} == --all ]]; then
