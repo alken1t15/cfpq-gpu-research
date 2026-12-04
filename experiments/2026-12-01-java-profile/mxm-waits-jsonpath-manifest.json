@@ -1,0 +1,46 @@
+{
+  "source_commit": "3b354ca986fd2945bc349cb28bbcde44d13c9896",
+  "archive_sha256": "2beef7d2fc7e524c067a5984bbf50bca588b2a1897ab0a4a170978e23fe6527e",
+  "configure": [
+    "cmake",
+    "-S",
+    "/mnt/d/semen_task_avtomat/build/gpu-mxm-wait-breakdown-src/src/cfra",
+    "-B",
+    "/mnt/d/semen_task_avtomat/build/gpu-mxm-wait-breakdown",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_C_COMPILER=gcc-13",
+    "-DCMAKE_CXX_COMPILER=g++-13",
+    "-DCMAKE_CUDA_COMPILER=/usr/local/cuda-12.4/bin/nvcc",
+    "-DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-11",
+    "-DCMAKE_CUDA_ARCHITECTURES=86",
+    "-DCMAKE_CUDA_FLAGS=-I/opt/nvidia/nsight-systems/2026.1.3/target-linux-x64/nvtx/include",
+    "-DCUBOOL_WITH_CUDA=ON",
+    "-DCUBOOL_WITH_SEQUENTIAL=OFF",
+    "-DCUBOOL_BUILD_TESTS=OFF",
+    "-DCUBOOL_COPY_TO_PY_PACKAGE=OFF"
+  ],
+  "builds": {
+    "build/gpu-mxm-wait-breakdown/cfra": "458f7c33543d7044e2500af733df6f356b745d8f55d9f7511cbc701f36f0c00c",
+    "build/gpu-mxm-wait-breakdown/cuBool/cubool/libcubool.so": "b7bafaa9770cca53a9039fcc7a3d9fb92874b26bd81ce2390439916c63bcde6b"
+  },
+  "trace": [
+    "nsys",
+    "profile",
+    "--trace=cuda,nvtx",
+    "--sample=none",
+    "--cpuctxsw=none",
+    "--output=/mnt/d/semen_task_avtomat/data/flpq-all/mxm-wait-breakdown/jsonpath/cuda",
+    "/mnt/d/semen_task_avtomat/build/gpu-mxm-wait-breakdown/cfra",
+    "--graph",
+    "/tmp/tmpwjio9y92/graph.txt",
+    "--grammar",
+    "/tmp/tmpwjio9y92/name_resolution.cnf",
+    "--algo",
+    "incremental"
+  ],
+  "expected": 59764,
+  "inputs": {
+    "graph.txt": "a9401fa8215d8c1d67fe19464a537c0012a7a346735e028214b434bd161a5ab1",
+    "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+  }
+}
