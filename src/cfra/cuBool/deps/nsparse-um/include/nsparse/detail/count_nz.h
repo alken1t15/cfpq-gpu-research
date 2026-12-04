@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
+#include <thrust/allocate_unique.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
@@ -23,6 +24,9 @@ template <typename index_type, typename alloc_type>
 struct count_nz_functor_t {
   template <typename T>
   using container_t = thrust::device_vector<T, typename alloc_type::template rebind<T>::other>;
+
+  using permutation_t = decltype(thrust::uninitialized_allocate_unique_n<index_type>(
+      std::declval<alloc_type>(), size_t{}));
 
   ~count_nz_functor_t() {
     for (auto stream : streams)
@@ -39,7 +43,7 @@ struct count_nz_functor_t {
   struct row_index_res_t {
     container_t<index_type> row_index;
     global_hash_table_state_t global_hash_table_state;
-    container_t<index_type> permutation;
+    permutation_t permutation;
     thrust::host_vector<index_type> bin_sizes;
     thrust::host_vector<index_type> bin_offsets;
   };
@@ -49,7 +53,7 @@ struct count_nz_functor_t {
       const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
-      const container_t<index_type>& permutation_buffer, const thrust::host_vector<index_type>& bin_offset,
+      thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
       const thrust::host_vector<index_type>& bin_size, container_t<index_type>& row_idx,
       std::tuple<Borders...>) {
     constexpr size_t pwarp = 4;
@@ -62,7 +66,7 @@ struct count_nz_functor_t {
                 Borders::config_t::block_size>>>(
                  c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
-                 permutation_buffer.data() + bin_offset[Borders::bin_index], row_idx.data(),
+                 permutation + bin_offset[Borders::bin_index], row_idx.data(),
                  bin_size[Borders::bin_index])
              : void()));
   }
@@ -72,7 +76,7 @@ struct count_nz_functor_t {
       const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
-      const container_t<index_type>& permutation_buffer, const thrust::host_vector<index_type>& bin_offset,
+      thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
       const thrust::host_vector<index_type>& bin_size, container_t<index_type>& row_idx,
       std::tuple<Borders...>) {
     static_assert(meta::all_of<(Borders::config_t::block_size % 32 == 0)...>);
@@ -82,7 +86,7 @@ struct count_nz_functor_t {
              <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size, 0, stream_for_bin(Borders::bin_index)>>>(
                  c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
-                 permutation_buffer.data() + bin_offset[Borders::bin_index], row_idx.data())
+                 permutation + bin_offset[Borders::bin_index], row_idx.data())
                                           : void()));
   }
 
@@ -91,7 +95,7 @@ struct count_nz_functor_t {
       index_type n_cols, const container_t<index_type>& c_col_idx,
       const container_t<index_type>& c_row_idx, const container_t<index_type>& a_col_idx,
       const container_t<index_type>& a_row_idx, const container_t<index_type>& b_col_idx,
-      const container_t<index_type>& b_row_idx, const container_t<index_type>& permutation_buffer,
+      const container_t<index_type>& b_row_idx, thrust::device_ptr<const index_type> permutation,
       const thrust::host_vector<index_type>& bin_offset, const thrust::host_vector<index_type>& bin_size,
       container_t<index_type>& row_idx, std::tuple<Border>) {
     index_type size = bin_size[Border::bin_index];
@@ -100,8 +104,8 @@ struct count_nz_functor_t {
       return {};
 
     container_t<index_type> aka_fail_stat(
-        permutation_buffer.begin() + bin_offset[Border::bin_index],
-        permutation_buffer.begin() + bin_offset[Border::bin_index] + size);
+        permutation + bin_offset[Border::bin_index],
+        permutation + bin_offset[Border::bin_index] + size);
 
     container_t<index_type> hash_table_offsets(size + 1);
 
@@ -171,7 +175,11 @@ struct count_nz_functor_t {
     auto bin_size = bin_metadata.data();
     auto bin_offset = bin_size + bin_count;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
-    container_t<index_type> permutation_buffer(n_rows);
+    // Every slot consumed by a bin is written during the permutation pass.
+    auto permutation_buffer = n_rows != 0
+        ? thrust::uninitialized_allocate_unique_n<index_type>(alloc_type{}, n_rows)
+        : permutation_t(thrust::device_ptr<index_type>{},
+                        typename permutation_t::deleter_type(alloc_type{}, 0));
 
     constexpr unsigned lanes_per_warp = 32;
     constexpr unsigned warps_per_block = 4;
@@ -221,7 +229,7 @@ struct count_nz_functor_t {
     thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(n_rows),
                      [prod_per_row = products_per_row.data(), bin_offset, bin_size,
-                      rows_in_bins = permutation_buffer.data()] __device__(index_type tid) {
+                      rows_in_bins = permutation_buffer.get()] __device__(index_type tid) {
                        auto prod = prod_per_row[tid];
 
                        int bin = meta::select_bin<Borders...>(prod, unused_bin);
@@ -241,16 +249,16 @@ struct count_nz_functor_t {
         host_metadata.begin() + bin_count, host_metadata.end());
 
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
+                   permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::pwarp_row, Borders...>);
 
     exec_block_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
+                   permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::block_row, Borders...>);
 
     auto global_hash_table_state =
         exec_global_row(n_cols, c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                        permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
+                        permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
     cudaDeviceSynchronize();
     thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),

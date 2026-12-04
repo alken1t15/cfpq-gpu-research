@@ -22,7 +22,7 @@ struct fill_nz_functor_t {
       const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
-      const container_t<index_type>& permutation_buffer, const thrust::host_vector<index_type>& bin_offset,
+      thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
       const thrust::host_vector<index_type>& bin_size, container_t<index_type>& col_idx,
       const container_t<index_type>& row_idx, std::tuple<Borders...>) {
     constexpr index_type pwarp = 4;
@@ -32,7 +32,7 @@ struct fill_nz_functor_t {
              <<<util::div(bin_size[Borders::bin_index] * pwarp, (uint)Borders::config_t::block_size), Borders::config_t::block_size>>>(
                  c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
-                 permutation_buffer.data() + bin_offset[Borders::bin_index], col_idx.data(),
+                 permutation + bin_offset[Borders::bin_index], col_idx.data(),
                  row_idx.data(), bin_size[Borders::bin_index])
              : void()));
   }
@@ -42,7 +42,7 @@ struct fill_nz_functor_t {
       const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
-      const container_t<index_type>& permutation_buffer, const thrust::host_vector<index_type>& bin_offset,
+      thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
       const thrust::host_vector<index_type>& bin_size, container_t<index_type>& col_idx,
       const container_t<index_type>& row_idx, std::tuple<Borders...>) {
     static_assert(meta::all_of<(Borders::config_t::block_size % 32 == 0)...>);
@@ -52,7 +52,7 @@ struct fill_nz_functor_t {
              <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size>>>(
                  c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
-                 permutation_buffer.data() + bin_offset[Borders::bin_index], col_idx.data(),
+                 permutation + bin_offset[Borders::bin_index], col_idx.data(),
                  row_idx.data())
                                           : void()));
   }
@@ -75,11 +75,11 @@ struct fill_nz_functor_t {
     // The candidate count bounds the number of unique columns in each row.
     // Reuse the count phase's bins. Global rows are copied from its sorted buffer.
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   count.permutation, count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
+                   count.permutation.get(), count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::pwarp_row, Borders...>);
 
     exec_block_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   count.permutation, count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
+                   count.permutation.get(), count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::block_row, Borders...>);
 
     return col_idx;
