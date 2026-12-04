@@ -23,6 +23,8 @@
 /**********************************************************************************/
 
 #include <cassert>
+#include <cub/device/device_scan.cuh>
+#include <limits>
 #include <core/error.hpp>
 #include <cstring>
 #include <cuda/cuda_instance.hpp>
@@ -38,6 +40,8 @@ namespace cubool {
     }
 
     CudaInstance::~CudaInstance() {
+        if (mScanWorkspace != nullptr)
+            deallocateOnGpu(mScanWorkspace);
         assert(mHostAllocCount == 0);
         assert(mDeviceAllocCount == 0);
 
@@ -75,6 +79,50 @@ namespace cubool {
         }
 
         mDeviceAllocCount--;
+    }
+
+    bool CudaInstance::scanCsrOffsets(cuBool_Index* offsets, size_t count) {
+        constexpr size_t workspaceLimit = 8 * 1024 * 1024;
+        if (count > static_cast<size_t>(std::numeric_limits<int>::max()))
+            return false;
+
+        int device = -1;
+        auto status = cudaGetDevice(&device);
+        if (status != cudaSuccess)
+            RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+
+        std::lock_guard<std::mutex> guard(mScanMutex);
+        if (mScanDevice != -1 && mScanDevice != device)
+            return false;
+
+        const auto items = static_cast<int>(count);
+        size_t needed = 0;
+        status = cub::DeviceScan::ExclusiveSum(nullptr, needed, offsets, offsets, items);
+        if (status != cudaSuccess)
+            RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+        if (needed == 0 || needed > workspaceLimit)
+            return false;
+
+        if (mScanWorkspaceBytes < needed) {
+            if (mScanWorkspace != nullptr) {
+                deallocateOnGpu(mScanWorkspace);
+                mScanWorkspace = nullptr;
+                mScanWorkspaceBytes = 0;
+            }
+            allocateOnGpu(mScanWorkspace, needed);
+            mScanWorkspaceBytes = needed;
+            mScanDevice = device;
+        }
+
+        auto bytes = mScanWorkspaceBytes;
+        status = cub::DeviceScan::ExclusiveSum(mScanWorkspace, bytes, offsets, offsets, items);
+        // Keep ownership of the workspace until this scan has finished.
+        const auto syncStatus = cudaStreamSynchronize(0);
+        if (status != cudaSuccess)
+            RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+        if (syncStatus != cudaSuccess)
+            RAISE_ERROR(DeviceError, cudaGetErrorString(syncStatus));
+        return true;
     }
 
     void CudaInstance::syncHostDevice() const {

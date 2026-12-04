@@ -65,7 +65,10 @@ namespace cubool {
 
         // Call backend r = c + a * b implementation, as C this is passed
         nsparse::spgemm_functor_t<bool, index, DeviceAlloc<index>> spgemmFunctor;
-        auto                                                       result = spgemmFunctor(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
+        auto result = spgemmFunctor(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl,
+                                   [](index* offsets, size_t count) {
+                                       return CudaInstance::getInstanceRef().scanCsrOffsets(offsets, count);
+                                   });
 
         // Assign result to this
         this->mMatrixImpl = std::move(result);

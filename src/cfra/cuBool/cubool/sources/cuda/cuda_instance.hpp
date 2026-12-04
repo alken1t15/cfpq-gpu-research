@@ -26,6 +26,7 @@
 #define CUBOOL_CUDA_INSTANCE_HPP
 
 #include <core/config.hpp>
+#include <mutex>
 #include <unordered_set>
 
 namespace cubool {
@@ -52,6 +53,7 @@ namespace cubool {
         void deallocateOnGpu(void* ptr) const;
         void queryDeviceCapabilities(cuBool_DeviceCaps& deviceCaps) const;
 
+        bool scanCsrOffsets(cuBool_Index* offsets, size_t count);
         void    syncHostDevice() const;
         MemType getMemoryType() const;
 
@@ -64,6 +66,11 @@ namespace cubool {
         MemType        mMemoryType       = Default;
         mutable size_t mHostAllocCount   = 0;
         mutable size_t mDeviceAllocCount = 0;
+
+        std::mutex mScanMutex;
+        void* mScanWorkspace = nullptr;
+        size_t mScanWorkspaceBytes = 0;
+        int mScanDevice = -1;
 
         static volatile CudaInstance* gInstance;
     };

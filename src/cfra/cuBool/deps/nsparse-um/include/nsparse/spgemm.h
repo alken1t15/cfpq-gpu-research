@@ -25,7 +25,8 @@ namespace nsparse {
          */
         matrix<bool, index_type, alloc_type> operator()(const matrix<bool, index_type, alloc_type> &c,
                                                         const matrix<bool, index_type, alloc_type> &a,
-                                                        const matrix<bool, index_type, alloc_type> &b) {
+                                                        const matrix<bool, index_type, alloc_type> &b,
+                                                        typename count_nz_functor_t<index_type, alloc_type>::csr_scan_t scan_csr = nullptr) {
             assert(a.m_cols == b.m_rows);
             assert(c.m_rows == a.m_rows);
             assert(c.m_cols == b.m_cols);
@@ -48,7 +49,7 @@ namespace nsparse {
 
             typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
                     count_nz_functor(rows, cols, c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
-                                     b.m_col_index, b.m_row_index, config_find_nz);
+                                     b.m_col_index, b.m_row_index, config_find_nz, scan_csr);
 
             auto col_index = fill_nz_functor(c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
                                              b.m_col_index, b.m_row_index, res, config_find_nz);

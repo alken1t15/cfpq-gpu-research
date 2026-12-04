@@ -25,6 +25,7 @@ struct count_nz_functor_t {
   template <typename T>
   using container_t = thrust::device_vector<T, typename alloc_type::template rebind<T>::other>;
 
+  using csr_scan_t = bool (*)(index_type*, size_t);
   using permutation_t = decltype(thrust::uninitialized_allocate_unique_n<index_type>(
       std::declval<alloc_type>(), size_t{}));
 
@@ -166,7 +167,8 @@ struct count_nz_functor_t {
                              const container_t<index_type>& a_col_idx,
                              const container_t<index_type>& a_row_idx,
                              const container_t<index_type>& b_col_idx,
-                             const container_t<index_type>& b_row_idx, std::tuple<Borders...>) {
+                             const container_t<index_type>& b_row_idx, std::tuple<Borders...>,
+                             csr_scan_t scan_csr = nullptr) {
     constexpr size_t bin_count = sizeof...(Borders);
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
 
@@ -261,8 +263,11 @@ struct count_nz_functor_t {
                         permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
     cudaDeviceSynchronize();
-    thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
-                           products_per_row.begin());
+    if (scan_csr == nullptr ||
+        !scan_csr(thrust::raw_pointer_cast(products_per_row.data()), products_per_row.size())) {
+      thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
+                             products_per_row.begin());
+    }
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
             std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset)};
