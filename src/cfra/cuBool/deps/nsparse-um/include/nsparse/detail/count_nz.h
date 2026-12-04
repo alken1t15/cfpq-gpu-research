@@ -39,6 +39,9 @@ struct count_nz_functor_t {
   struct row_index_res_t {
     container_t<index_type> row_index;
     global_hash_table_state_t global_hash_table_state;
+    container_t<index_type> permutation;
+    thrust::host_vector<index_type> bin_sizes;
+    thrust::host_vector<index_type> bin_offsets;
   };
 
   template <typename... Borders>
@@ -168,7 +171,7 @@ struct count_nz_functor_t {
     auto bin_size = bin_metadata.data();
     auto bin_offset = bin_size + bin_count;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
-    permutation_buffer.resize(n_rows);
+    container_t<index_type> permutation_buffer(n_rows);
 
     constexpr unsigned lanes_per_warp = 32;
     constexpr unsigned warps_per_block = 4;
@@ -232,9 +235,9 @@ struct count_nz_functor_t {
 
     // All launch paths use the same metadata produced by the permutation pass.
     const thrust::host_vector<index_type> host_metadata = bin_metadata;
-    const thrust::host_vector<index_type> host_bin_size(
+    thrust::host_vector<index_type> host_bin_size(
         host_metadata.begin(), host_metadata.begin() + bin_count);
-    const thrust::host_vector<index_type> host_bin_offset(
+    thrust::host_vector<index_type> host_bin_offset(
         host_metadata.begin() + bin_count, host_metadata.end());
 
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
@@ -253,7 +256,8 @@ struct count_nz_functor_t {
     thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
                            products_per_row.begin());
 
-    return {std::move(products_per_row), std::move(global_hash_table_state)};
+    return {std::move(products_per_row), std::move(global_hash_table_state),
+            std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset)};
   }
 
  private:
@@ -271,7 +275,6 @@ struct count_nz_functor_t {
 
   cudaStream_t streams[9]{};
   container_t<index_type> bin_metadata;
-  container_t<index_type> permutation_buffer;
   container_t<index_type> bucket_count;
   container_t<util::bucket_info_t<index_type>> bucket_info;
   container_t<index_type> hash_table;

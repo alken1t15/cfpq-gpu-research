@@ -50,18 +50,8 @@ namespace nsparse {
                     count_nz_functor(rows, cols, c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
                                      b.m_col_index, b.m_row_index, config_find_nz);
 
-            constexpr auto config_fill_nz = make_bin_seq<bin_info_t<nz_conf_t<block_row, 512>, 2048, 4096>,
-                    bin_info_t<nz_conf_t<block_row, 256>, 1024, 2048>,
-                    bin_info_t<nz_conf_t<block_row, 128>, 512, 1024>,
-                    bin_info_t<nz_conf_t<block_row, 128>, 256, 512>,
-                    bin_info_t<nz_conf_t<block_row, 128>, 128, 256>,
-                    bin_info_t<nz_conf_t<block_row, 64>, 64, 128>,
-                    bin_info_t<nz_conf_t<block_row, 32>, 32, 64>,
-                    bin_info_t<nz_conf_t<pwarp_row, 256>, 0, 32>>;
-
-            thrust::device_vector<index_type, alloc_type> col_index =
-                    fill_nz_functor(rows, c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
-                                    b.m_col_index, b.m_row_index, res.row_index, config_fill_nz);
+            auto col_index = fill_nz_functor(c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
+                                             b.m_col_index, b.m_row_index, res, config_find_nz);
 
             reuse_global_hash_table(res.row_index, col_index, res.global_hash_table_state);
 
