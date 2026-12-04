@@ -164,6 +164,23 @@ __global__ void fill_nz_block_row(
   }
 }
 
+template <typename T, unsigned lanes_per_row, unsigned columns_per_slot>
+__global__ void copy_small_row_columns(thrust::device_ptr<const T> sorted,
+                                       thrust::device_ptr<const T> rows_in_bins,
+                                       thrust::device_ptr<const T> offsets,
+                                       thrust::device_ptr<T> columns, T n_rows) {
+  const size_t tid = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  const size_t slot = tid / lanes_per_row;
+  if (slot >= n_rows)
+    return;
+
+  const T row = rows_in_bins[slot];
+  const T begin = offsets[row];
+  const T length = offsets[row + 1] - begin;
+  for (T j = tid % lanes_per_row; j < length; j += lanes_per_row)
+    columns[begin + j] = sorted[slot * columns_per_slot + j];
+}
+
 template <typename T, T pwarp, T block_sz, T max_per_row>
 __global__ void fill_nz_pwarp_row(
     thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,

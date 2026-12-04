@@ -144,7 +144,8 @@ __global__ void count_nz_pwarp_row(
     thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
-    thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> nz_per_row, T n_rows) {
+    thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> nz_per_row,
+    T n_rows, thrust::device_ptr<T> small_columns) {
   constexpr T hash_invalidated = std::numeric_limits<T>::max();
 
   static_assert(block_sz % pwarp == 0);
@@ -163,10 +164,14 @@ __global__ void count_nz_pwarp_row(
 
   __syncwarp();
 
+  const auto tile =
+      cooperative_groups::tiled_partition<pwarp>(cooperative_groups::this_thread_block());
+
   if (rid >= n_rows)
     return;
 
-  rid = rows_in_bins[rid];  // permutation
+  const auto slot = rid;
+  rid = rows_in_bins[slot];
   T nz = 0;
 
   for (T j = rpt_a[rid] + i; j < rpt_a[rid + 1]; j += pwarp) {
@@ -206,6 +211,13 @@ __global__ void count_nz_pwarp_row(
 
   if (i == 0) {
     nz_per_row[rid] = nz;
+  }
+
+  if (small_columns.get() != nullptr) {
+    auto* row = hash_table + local_rid * max_per_row;
+    bitonic_sort_shared<T, max_per_row>(tile, row);
+    for (T j = i; j < nz; j += pwarp)
+      small_columns[size_t(slot) * max_per_row + j] = row[j];
   }
 }
 }  // namespace nsparse

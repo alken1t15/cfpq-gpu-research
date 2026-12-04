@@ -25,6 +25,7 @@ large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
+cache_small_rows = "--cache-small-rows" in sys.argv[2:]
 reuse_mxm_bins = "--reuse-mxm-bins" in sys.argv[2:]
 small_bin_scan = "--small-bin-scan" in sys.argv[2:]
 load_filter = "--integrated-load-filter" in sys.argv[2:]
@@ -50,7 +51,7 @@ right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
-        reuse_mxm_bins, store_filter, right_store, right_load, left_load)) > 1:
+        reuse_mxm_bins, cache_small_rows, store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -67,10 +68,15 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
-elif reuse_mxm_bins:
-    builds = {"baseline": root / "build/gpu-mxm-small-bin-scan",
-              "trial": root / "build/gpu-mxm-reuse-bins"}
-    hashes = json.loads((data / "gpu-mxm-small-bin-scan/manifest.json").read_text())["builds"]["integrated"]
+elif reuse_mxm_bins or cache_small_rows:
+    baseline_build = "gpu-mxm-reuse-bins" if cache_small_rows else "gpu-mxm-small-bin-scan"
+    trial_build = "gpu-mxm-cache-small-rows" if cache_small_rows else "gpu-mxm-reuse-bins"
+    builds = {"baseline": root / "build" / baseline_build,
+              "trial": root / "build" / trial_build}
+    if cache_small_rows:
+        hashes = json.loads((data / "mxm-reuse-bins-relations/manifest.json").read_text())["builds"]["trial"]
+    else:
+        hashes = json.loads((data / "gpu-mxm-small-bin-scan/manifest.json").read_text())["builds"]["integrated"]
     manifest = {"builds": {"baseline": hashes, "trial": {
         str(path.relative_to(root)): runner["sha256"](path)
         for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
@@ -118,12 +124,12 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins:
+        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or cache_small_rows:
             build = builds[variant]
         if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
         uses_working_source = (filter_trial or count_safety or merge_metadata or small_bin_scan
-                               or reuse_mxm_bins or store_filter or right_store or right_load or left_load
+                               or reuse_mxm_bins or cache_small_rows or store_filter or right_store or right_load or left_load
                                or (large_row_fix and variant == "trial"))
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"

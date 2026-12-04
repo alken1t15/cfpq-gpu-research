@@ -42,29 +42,35 @@ struct count_nz_functor_t {
     container_t<index_type> permutation;
     thrust::host_vector<index_type> bin_sizes;
     thrust::host_vector<index_type> bin_offsets;
+    container_t<index_type> small_columns;
   };
 
-  template <typename... Borders>
+  template <typename Border>
   void exec_pwarp_row(
       const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       const container_t<index_type>& permutation_buffer, const thrust::host_vector<index_type>& bin_offset,
       const thrust::host_vector<index_type>& bin_size, container_t<index_type>& row_idx,
-      std::tuple<Borders...>) {
+      container_t<index_type>& small_columns, std::tuple<Border>) {
+    constexpr size_t max_cache_bytes = 8 * 1024 * 1024;
     constexpr size_t pwarp = 4;
 
-    EXPAND_SIDE_EFFECTS(
-        (bin_size[Borders::bin_index] > 0
-             ? count_nz_pwarp_row<index_type, pwarp, Borders::config_t::block_size,
-                                  Borders::max_border>
-             <<<util::div(bin_size[Borders::bin_index] * pwarp, Borders::config_t::block_size),
-                Borders::config_t::block_size>>>(
-                 c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
-                 b_row_idx.data(), b_col_idx.data(),
-                 permutation_buffer.data() + bin_offset[Borders::bin_index], row_idx.data(),
-                 bin_size[Borders::bin_index])
-             : void()));
+    const size_t slots = bin_size[Border::bin_index];
+    const size_t columns_per_slot = Border::max_border;
+    if (slots <= max_cache_bytes / sizeof(index_type) / columns_per_slot)
+      small_columns.resize(slots * columns_per_slot);
+
+    if (slots == 0)
+      return;
+
+    constexpr index_type block_size = Border::config_t::block_size;
+    const auto rows = bin_size[Border::bin_index];
+    const auto blocks = util::div(rows * pwarp, size_t{block_size});
+    count_nz_pwarp_row<index_type, pwarp, block_size, Border::max_border><<<blocks, block_size>>>(
+        c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
+        b_row_idx.data(), b_col_idx.data(), permutation_buffer.data() + bin_offset[Border::bin_index],
+        row_idx.data(), rows, small_columns.data());
   }
 
   template <typename... Borders>
@@ -240,9 +246,10 @@ struct count_nz_functor_t {
     thrust::host_vector<index_type> host_bin_offset(
         host_metadata.begin() + bin_count, host_metadata.end());
 
+    container_t<index_type> small_columns;
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
-                   meta::filter<meta::pwarp_row, Borders...>);
+                   small_columns, meta::filter<meta::pwarp_row, Borders...>);
 
     exec_block_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
@@ -257,7 +264,8 @@ struct count_nz_functor_t {
                            products_per_row.begin());
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
-            std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset)};
+            std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset),
+            std::move(small_columns)};
   }
 
  private:
