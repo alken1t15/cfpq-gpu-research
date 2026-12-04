@@ -25,7 +25,8 @@ large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
-permutation_no_init = "--permutation-no-init" in sys.argv[2:]
+permutation_jsonpath = "--permutation-jsonpath" in sys.argv[2:]
+permutation_no_init = "--permutation-no-init" in sys.argv[2:] or permutation_jsonpath
 reuse_mxm_bins = "--reuse-mxm-bins" in sys.argv[2:]
 small_bin_scan = "--small-bin-scan" in sys.argv[2:]
 load_filter = "--integrated-load-filter" in sys.argv[2:]
@@ -81,7 +82,9 @@ elif reuse_mxm_bins or permutation_no_init:
         str(path.relative_to(root)): runner["sha256"](path)
         for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
     }}}
-    selected = ("avrora", "luindex") if permutation_no_init else ("luindex", "avrora", "jsonpath")
+    selected = ("luindex", "avrora", "jsonpath")
+    if permutation_no_init:
+        selected = ("jsonpath",) if permutation_jsonpath else ("avrora", "luindex")
     cases = {graph: cases[graph] for graph in selected}
 elif small_bin_scan:
     builds = {"baseline": root / "build/gpu-cfra-integrated-merge-metadata",
@@ -268,7 +271,7 @@ with TemporaryDirectory() as work:
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
         repeated = (filter_trial or stream_trial or right_store or right_load or left_load
-                    or total_filters or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init)
+                    or total_filters or merge_metadata or small_bin_scan or reuse_mxm_bins or (permutation_no_init and not permutation_jsonpath))
         schedule = [(graph, query, pair) for pair in range(3 if repeated else 1)
                     for graph, query in cases.items()
                     if not (reuse_mxm_bins and graph == "jsonpath")]
