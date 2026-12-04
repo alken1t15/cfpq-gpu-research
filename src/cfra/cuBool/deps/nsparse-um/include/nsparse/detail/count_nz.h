@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
+#include <thrust/system/cuda/execution_policy.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
@@ -252,9 +253,10 @@ struct count_nz_functor_t {
         exec_global_row(n_cols, c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                         permutation_buffer, host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
-    cudaDeviceSynchronize();
-    thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
-                           products_per_row.begin());
+    // The per-bin streams are blocking. The legacy stream waits for their
+    // writes to the row counts before scanning, without a device-wide host wait.
+    thrust::exclusive_scan(thrust::cuda::par.on(cudaStreamLegacy), products_per_row.begin(),
+                           products_per_row.end(), products_per_row.begin());
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
             std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset)};
