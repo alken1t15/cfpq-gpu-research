@@ -156,10 +156,12 @@ def prepare(archive, graph, grammars, directory):
     return graph_path, grammar_paths
 
 
-def run_case(command, expected, timeout, stdout_path, stderr_path, build=BUILD):
+def run_case(command, expected, timeout, stdout_path, stderr_path, build=BUILD, matrix_timer=None):
     start = time.monotonic()
     env = dict(os.environ, LD_LIBRARY_PATH=str(build / "cuBool/cubool"))
     env.pop("LD_PRELOAD", None)
+    if matrix_timer:
+        env["LD_PRELOAD"] = str(matrix_timer)
     with stdout_path.open("wb") as stdout, stderr_path.open("wb") as stderr:
         try:
             code = subprocess.run(command, env=env, stdout=stdout, stderr=stderr,
@@ -198,13 +200,13 @@ def grammar_error(path):
     return None
 
 
-def execute_case(command, expected, timeout, raw, sequence, allowed, error, build):
+def execute_case(command, expected, timeout, raw, sequence, allowed, error, build, matrix_timer):
     if not allowed:
         return "skipped", "Correctness check did not pass", None, None, None, None
     if error is not None:
         return "input_error", error, None, None, None, None
     stdout, stderr = raw / f"{sequence:04d}.stdout", raw / f"{sequence:04d}.stderr"
-    return (*run_case(command, expected, timeout, stdout, stderr, build), stdout, stderr)
+    return (*run_case(command, expected, timeout, stdout, stderr, build, matrix_timer), stdout, stderr)
 
 
 def main():
@@ -217,6 +219,7 @@ def main():
     parser.add_argument("--algo", choices=ALGORITHMS, action="append", help="Default: all three")
     parser.add_argument("--timeout", type=int, default=900, help="Seconds per solver invocation")
     parser.add_argument("--benchmark", action="store_true", help="Check, warm up, and measure five repeats")
+    parser.add_argument("--matrix-timer", type=Path, help="Preload a cuBool timer for diagnostic runs")
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument("--store-filter", action="store_true",
                             help="Use the integrated incremental store support filter build")
@@ -228,16 +231,24 @@ def main():
                             help="Use all four integrated support filters")
     candidates.add_argument("--integrated-merge-metadata", action="store_true",
                             help="Use the integration build with packed cuBool merge metadata")
+    candidates.add_argument("--small-bin-scan", action="store_true",
+                            help="Use the experimental CUDA count-bin scan build")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
     candidates.add_argument("--pack-count-meta", choices=("baseline", "trial", "integrated"),
                             help="Use a packed count metadata experiment or integration build")
     args = parser.parse_args()
+    if args.matrix_timer:
+        args.matrix_timer = args.matrix_timer.resolve()
+        if not args.matrix_timer.is_file() or args.benchmark:
+            parser.error("--matrix-timer requires an existing library and a diagnostic run")
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.integrated_merge_metadata:
+    if args.small_bin_scan:
+        build = ROOT / "build/gpu-mxm-small-bin-scan"
+    elif args.integrated_merge_metadata:
         build = ROOT / "build/gpu-cfra-integrated-merge-metadata"
     elif args.all_filters:
         build = ROOT / "build/gpu-cfra-all-filters"
@@ -263,7 +274,7 @@ def main():
                         if args.pack_count_meta in ("baseline", "trial") else build.name)
         manifest = ROOT / "data/flpq-all" / manifest_dir / "manifest.json"
         integrated_filter = (args.store_filter or args.both_store_filters or args.load_filter
-                             or args.all_filters or args.integrated_merge_metadata)
+                             or args.all_filters or args.integrated_merge_metadata or args.small_bin_scan)
         build_label = "integrated" if integrated_filter else args.pack_count_meta or "trial"
         hashes = json.loads(manifest.read_text())["builds"][build_label]
         verify_hashes(hashes)
@@ -361,7 +372,15 @@ def main():
                             log(f"START {graph}/{grammar}/{algo} {phase}")
                             status, reason, actual, seconds, stdout, stderr = execute_case(
                                 command, expected, args.timeout, raw, sum(counts.values()) + 1,
-                                check_passed or phase == "check", error, build)
+                                check_passed or phase == "check", error, build, args.matrix_timer)
+                            timers = {}
+                            if args.matrix_timer and stderr:
+                                for line in stderr.read_text(errors="replace").splitlines():
+                                    if line.startswith("CUBOOL;"):
+                                        _, name, calls, ns = line.split(";")
+                                        timers[name] = {"calls": int(calls), "ns": int(ns)}
+                                if status == "pass" and not timers:
+                                    status, reason = "missing_timers", "cuBool timer report missing"
                             if phase == "check":
                                 check_passed = status == "pass"
                             if phase == "measure" and status == "pass":
@@ -373,6 +392,8 @@ def main():
                                           stderr=str(stderr.relative_to(args.out)) if stderr else None)
                             if args.benchmark:
                                 result.update(phase=phase, repeat=attempt - 1 if phase == "measure" else None)
+                            if args.matrix_timer:
+                                result["matrix_timing"] = timers
                             print(json.dumps(result), file=results)
                             outcome = reason or f"{actual} pairs"
                             duration = f" ({seconds:.2f}s)" if seconds is not None else ""

@@ -204,7 +204,14 @@ struct count_nz_functor_t {
           }
         });
 
-    thrust::exclusive_scan(bin_size, bin_size + bin_count, bin_offset);
+    // The number of bins is fixed and small. One thread builds their offsets.
+    util::kernel_call(1, 1, [bin_size, bin_offset] __device__() {
+      index_type offset = 0;
+      for (size_t bin = 0; bin < bin_count; ++bin) {
+        bin_offset[bin] = offset;
+        offset += bin_size[bin];
+      }
+    });
 
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
 

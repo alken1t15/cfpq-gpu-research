@@ -1,0 +1,200 @@
+[
+  {
+    "site": "unmarked",
+    "statement": null,
+    "calls": 478337,
+    "ns": 12095628625
+  },
+  {
+    "site": "count_nz.h:207",
+    "statement": "thrust::exclusive_scan(bin_size, bin_size + bin_count, bin_offset);",
+    "calls": 68967,
+    "ns": 9631676447
+  },
+  {
+    "site": "count_nz.h:171",
+    "statement": "permutation_buffer.resize(n_rows);",
+    "calls": 68967,
+    "ns": 2740714079
+  },
+  {
+    "site": "count_nz.h:246",
+    "statement": "thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(), products_per_row.begin());",
+    "calls": 68967,
+    "ns": 2682934775
+  },
+  {
+    "site": "count_nz.h:166",
+    "statement": "container_t<index_type> products_per_row(n_rows + 1, 0);",
+    "calls": 68967,
+    "ns": 2459032685
+  },
+  {
+    "site": "count_nz.h:167",
+    "statement": "bin_metadata.resize(2 * bin_count);",
+    "calls": 68967,
+    "ns": 2098361551
+  },
+  {
+    "site": "merge.h:111",
+    "statement": "thrust::exclusive_scan(rpt_c.begin(), rpt_c.end(), rpt_c.begin());",
+    "calls": 20707,
+    "ns": 1400044441
+  },
+  {
+    "site": "merge.h:82",
+    "statement": "thrust::exclusive_scan(bin_size, bin_size + bin_count, bin_offset);",
+    "calls": 20707,
+    "ns": 801296220
+  },
+  {
+    "site": "merge.h:69",
+    "statement": "permutation_buffer.resize(rows);",
+    "calls": 20707,
+    "ns": 748433416
+  },
+  {
+    "site": "merge.h:106",
+    "statement": "container_t<index_type> rpt_c(rows + 1, 0);",
+    "calls": 20707,
+    "ns": 661995434
+  },
+  {
+    "site": "merge.h:65",
+    "statement": "bin_metadata.resize(2 * bin_count);",
+    "calls": 20707,
+    "ns": 633250586
+  },
+  {
+    "site": "merge.h:113",
+    "statement": "container_t<index_type> col_c(rpt_c.back());",
+    "calls": 41414,
+    "ns": 631468268
+  },
+  {
+    "site": "fill_nz.h:115",
+    "statement": "thrust::exclusive_scan(bin_size.begin(), bin_size.end(), bin_offset.begin());",
+    "calls": 15761,
+    "ns": 555777282
+  },
+  {
+    "site": "spewisemultinverted.cuh:82",
+    "statement": "thrust::fill(rowOffsetTmp.begin(), rowOffsetTmp.end(), 0);",
+    "calls": 13063,
+    "ns": 540215584
+  },
+  {
+    "site": "spewisemultinverted.cuh:95",
+    "statement": "thrust::exclusive_scan(rowOffsetTmp.begin(), rowOffsetTmp.end(), rowOffset.begin(), 0, thrust::plus<index>());",
+    "calls": 13063,
+    "ns": 530497996
+  },
+  {
+    "site": "merge.h:84",
+    "statement": "thrust::fill(bin_size, bin_size + bin_count, 0);",
+    "calls": 20707,
+    "ns": 528928948
+  },
+  {
+    "site": "fill_nz.h:102",
+    "statement": "permutation_buffer.resize(n_rows);",
+    "calls": 15761,
+    "ns": 516957262
+  },
+  {
+    "site": "fill_nz.h:101",
+    "statement": "bin_offset.resize(bin_count);",
+    "calls": 15761,
+    "ns": 496057913
+  },
+  {
+    "site": "spewisemultinverted.cuh:94",
+    "statement": "ContainerType<index> rowOffset(a.m_rows + 1);",
+    "calls": 13063,
+    "ns": 482359934
+  },
+  {
+    "site": "fill_nz.h:134",
+    "statement": "container_t<index_type> col_idx(values_count, std::numeric_limits<index_type>::max());",
+    "calls": 15761,
+    "ns": 459577338
+  },
+  {
+    "site": "fill_nz.h:100",
+    "statement": "util::resize_and_fill_zeros(bin_size, bin_count);",
+    "calls": 15761,
+    "ns": 438446328
+  },
+  {
+    "site": "spewisemultinverted.cuh:70",
+    "statement": "ContainerType<LargeIndexType> intersected(worst);",
+    "calls": 13063,
+    "ns": 412369597
+  },
+  {
+    "site": "spewisemultinverted.cuh:80",
+    "statement": "ContainerType<index> colIndex(nvals);",
+    "calls": 13048,
+    "ns": 400533927
+  },
+  {
+    "site": "fill_nz.h:117",
+    "statement": "thrust::fill(bin_size.begin(), bin_size.end(), 0);",
+    "calls": 15761,
+    "ns": 398722937
+  },
+  {
+    "site": "spewisemultinverted.cuh:79",
+    "statement": "ContainerType<index> rowOffsetTmp(a.m_rows + 1);",
+    "calls": 13063,
+    "ns": 388930452
+  },
+  {
+    "site": "spewisemultinverted.cuh:65",
+    "statement": "ContainerType<LargeIndexType> inputB(bNvals);",
+    "calls": 10589,
+    "ns": 359683769
+  },
+  {
+    "site": "spewisemultinverted.cuh:64",
+    "statement": "ContainerType<LargeIndexType> inputA(aNvals);",
+    "calls": 13063,
+    "ns": 353949254
+  },
+  {
+    "site": "count_nz.h:99",
+    "statement": "container_t<index_type> aka_fail_stat( permutation_buffer.begin() + bin_offset[Border::bin_index], permutation_buffer.begin() + bin_offset[Border::bin_index] + size);",
+    "calls": 2,
+    "ns": 520139
+  },
+  {
+    "site": "count_nz.h:129",
+    "statement": "container_t<index_type> sorted_hash_table(hash_table.size());",
+    "calls": 2,
+    "ns": 143033
+  },
+  {
+    "site": "count_nz.h:117",
+    "statement": "thrust::exclusive_scan(hash_table_offsets.begin(), hash_table_offsets.end(), hash_table_offsets.begin());",
+    "calls": 2,
+    "ns": 91051
+  },
+  {
+    "site": "count_nz.h:138",
+    "statement": "storage.resize(temp_storage_bytes);",
+    "calls": 2,
+    "ns": 68992
+  },
+  {
+    "site": "count_nz.h:103",
+    "statement": "container_t<index_type> hash_table_offsets(size + 1);",
+    "calls": 2,
+    "ns": 55806
+  },
+  {
+    "site": "count_nz.h:122",
+    "statement": "util::resize_and_fill_max(hash_table, candidate_count);",
+    "calls": 2,
+    "ns": 31042
+  }
+]

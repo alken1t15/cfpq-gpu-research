@@ -25,6 +25,7 @@ large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
+small_bin_scan = "--small-bin-scan" in sys.argv[2:]
 load_filter = "--integrated-load-filter" in sys.argv[2:]
 all_filters = "--integrated-all-filters" in sys.argv[2:]
 total_filters = "--benchmark-all-filters" in sys.argv[2:]
@@ -47,7 +48,7 @@ right_store_graph = next((graph for graph in ("avrora", "luindex")
 right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
-if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, store_filter, right_store,
+if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan, store_filter, right_store,
         right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
@@ -65,6 +66,14 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
+elif small_bin_scan:
+    builds = {"baseline": root / "build/gpu-cfra-integrated-merge-metadata",
+              "trial": root / "build/gpu-mxm-small-bin-scan"}
+    manifest = {"builds": {variant: {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
+    } for variant, build in builds.items()}}
+    cases = {graph: cases[graph] for graph in ("luindex", "avrora")}
 elif count_safety or merge_metadata:
     baseline, trial = ("gpu-cfra-all-filters", "gpu-mxm-merge-metadata") if merge_metadata else (
         "gpu-mxm-fill-tile", "gpu-mxm-count-safety")
@@ -99,11 +108,11 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety or merge_metadata:
+        if count_safety or merge_metadata or small_bin_scan:
             build = builds[variant]
         if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
-        uses_working_source = filter_trial or count_safety or merge_metadata or store_filter or right_store or right_load or left_load or (
+        uses_working_source = filter_trial or count_safety or merge_metadata or small_bin_scan or store_filter or right_store or right_load or left_load or (
             large_row_fix and variant == "trial")
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
@@ -241,7 +250,7 @@ with TemporaryDirectory() as work:
     with (out / "results.jsonl").open("w", buffering=1) as summary:
         failed = False
         repeated = (filter_trial or stream_trial or right_store or right_load or left_load
-                    or total_filters or merge_metadata)
+                    or total_filters or merge_metadata or small_bin_scan)
         schedule = [(graph, query, pair) for pair in range(3 if repeated else 1)
                     for graph, query in cases.items()]
         for graph, query, pair in schedule:
