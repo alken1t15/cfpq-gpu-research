@@ -1,0 +1,182 @@
+[
+  {
+    "site": "program.total",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 974605,
+    "ns": 31105064837
+  },
+  {
+    "site": "mxm.total",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 610011,
+    "ns": 20216395675
+  },
+  {
+    "site": "mxm.other",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 180448,
+    "ns": 10930534471
+  },
+  {
+    "site": "program.total",
+    "api": "cudaMemcpyAsync_v3020",
+    "calls": 269574,
+    "ns": 9610889711
+  },
+  {
+    "site": "mxm.total",
+    "api": "cudaMemcpyAsync_v3020",
+    "calls": 158204,
+    "ns": 7061709720
+  },
+  {
+    "site": "program.total",
+    "api": "cudaFree_v3020",
+    "calls": 594763,
+    "ns": 6518440695
+  },
+  {
+    "site": "program.total",
+    "api": "cudaMalloc_v3020",
+    "calls": 594763,
+    "ns": 6359758606
+  },
+  {
+    "site": "mxm.total",
+    "api": "cudaFree_v3020",
+    "calls": 339378,
+    "ns": 4000845986
+  },
+  {
+    "site": "mxm.total",
+    "api": "cudaMalloc_v3020",
+    "calls": 352441,
+    "ns": 3876455925
+  },
+  {
+    "site": "mxm.count.bin_metadata",
+    "api": "cudaMemcpyAsync_v3020",
+    "calls": 68967,
+    "ns": 3625968949
+  },
+  {
+    "site": "mxm.other",
+    "api": "cudaFree_v3020",
+    "calls": 270411,
+    "ns": 3514547539
+  },
+  {
+    "site": "mxm.count.permutation_buffer",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 68967,
+    "ns": 2514065917
+  },
+  {
+    "site": "mxm.fill.read_size",
+    "api": "cudaMemcpyAsync_v3020",
+    "calls": 68967,
+    "ns": 2448164037
+  },
+  {
+    "site": "mxm.count.csr_scan",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 68967,
+    "ns": 2149401483
+  },
+  {
+    "site": "mxm.count.counters",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 68967,
+    "ns": 2121499778
+  },
+  {
+    "site": "mxm.count.metadata_buffer",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 68967,
+    "ns": 1952362558
+  },
+  {
+    "site": "mxm.count.permutation_buffer",
+    "api": "cudaMalloc_v3020",
+    "calls": 68967,
+    "ns": 1028554025
+  },
+  {
+    "site": "mxm.other",
+    "api": "cudaMemcpyAsync_v3020",
+    "calls": 20270,
+    "ns": 987576734
+  },
+  {
+    "site": "program.total",
+    "api": "cudaDeviceSynchronize_v3020",
+    "calls": 68967,
+    "ns": 920107381
+  },
+  {
+    "site": "mxm.total",
+    "api": "cudaDeviceSynchronize_v3020",
+    "calls": 68967,
+    "ns": 920107381
+  },
+  {
+    "site": "mxm.count.device_barrier",
+    "api": "cudaDeviceSynchronize_v3020",
+    "calls": 68967,
+    "ns": 920107381
+  },
+  {
+    "site": "mxm.count.counters",
+    "api": "cudaMalloc_v3020",
+    "calls": 68967,
+    "ns": 798466375
+  },
+  {
+    "site": "mxm.count.metadata_buffer",
+    "api": "cudaMalloc_v3020",
+    "calls": 68967,
+    "ns": 687243471
+  },
+  {
+    "site": "mxm.count.csr_scan",
+    "api": "cudaMalloc_v3020",
+    "calls": 68967,
+    "ns": 680546850
+  },
+  {
+    "site": "mxm.other",
+    "api": "cudaMalloc_v3020",
+    "calls": 60812,
+    "ns": 544582375
+  },
+  {
+    "site": "mxm.count.csr_scan",
+    "api": "cudaFree_v3020",
+    "calls": 68967,
+    "ns": 486298447
+  },
+  {
+    "site": "mxm.fill.output_buffer",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 15761,
+    "ns": 404436797
+  },
+  {
+    "site": "mxm.fill.output_buffer",
+    "api": "cudaMalloc_v3020",
+    "calls": 15761,
+    "ns": 137062829
+  },
+  {
+    "site": "mxm.count.bin_metadata",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 68967,
+    "ns": 73152197
+  },
+  {
+    "site": "mxm.fill.read_size",
+    "api": "cudaStreamSynchronize_v3020",
+    "calls": 68967,
+    "ns": 70942474
+  }
+]
