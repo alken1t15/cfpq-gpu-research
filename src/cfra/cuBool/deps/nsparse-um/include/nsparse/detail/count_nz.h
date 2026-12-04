@@ -181,30 +181,35 @@ struct count_nz_functor_t {
         : permutation_t(thrust::device_ptr<index_type>{},
                         typename permutation_t::deleter_type(alloc_type{}, 0));
 
-    constexpr unsigned lanes_per_warp = 32;
-    constexpr unsigned warps_per_block = 4;
-    const auto blocks = n_rows / warps_per_block + (n_rows % warps_per_block != 0);
+    constexpr unsigned lanes_per_row = 4;
+    constexpr unsigned threads_per_block = 128;
+    constexpr unsigned rows_per_block = threads_per_block / lanes_per_row;
+    const auto blocks = n_rows / rows_per_block + (n_rows % rows_per_block != 0);
     util::kernel_call(
-        blocks, lanes_per_warp * warps_per_block,
+        blocks, threads_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
          n_rows, row_per_bin = bin_size,
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
-          const auto rid = blockIdx.x * warps_per_block + threadIdx.x / lanes_per_warp;
+          const auto rid = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
           if (rid >= n_rows)
             return;
-          const auto lane = threadIdx.x % lanes_per_warp;
+          const auto lane = threadIdx.x % lanes_per_row;
 
           index_type prod = 0;
 
           index_type a_begin = rpt_a[rid];
           index_type a_end = rpt_a[rid + 1];
 
-          for (size_t j = size_t(a_begin) + lane; j < a_end; j += lanes_per_warp) {
+          for (size_t j = size_t(a_begin) + lane; j < a_end; j += lanes_per_row) {
             index_type val_a = col_a[j];
             prod += rpt_b[val_a + 1] - rpt_b[val_a];
           }
 
-          prod = util::warpReduceSum(prod);
+          // A row owns an aligned four-lane tile, including the last partial block.
+          const unsigned tile_start = (threadIdx.x % 32) / lanes_per_row * lanes_per_row;
+          const unsigned mask = ((1u << lanes_per_row) - 1) << tile_start;
+          for (unsigned delta = lanes_per_row / 2; delta > 0; delta /= 2)
+            prod += __shfl_xor_sync(mask, prod, delta, lanes_per_row);
           prod = min(max_c_cols, prod);
 
           if (lane == 0) {
