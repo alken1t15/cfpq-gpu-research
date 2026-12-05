@@ -253,6 +253,14 @@ struct count_nz_functor_t {
     thrust::host_vector<index_type> host_bin_offset(
         host_metadata.begin() + bin_count, host_metadata.end());
 
+    // Zero-size bins mean every row estimate is zero. The row counts already
+    // form the CSR offsets for an empty product, including the zero sentinel.
+    if (std::all_of(host_bin_size.begin(), host_bin_size.end(),
+                    [](index_type size) { return size == 0; })) {
+      return {std::move(products_per_row), {}, std::move(permutation_buffer),
+              std::move(host_bin_size), std::move(host_bin_offset)};
+    }
+
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::pwarp_row, Borders...>);

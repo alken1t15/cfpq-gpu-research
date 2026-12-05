@@ -25,6 +25,7 @@ large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
+empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
 estimate_subwarp = "--estimate-subwarp" in sys.argv[2:]
 permutation_jsonpath = "--permutation-jsonpath" in sys.argv[2:]
@@ -54,7 +55,7 @@ right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
-        reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, store_filter, right_store, right_load, left_load)) > 1:
+        reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -71,6 +72,15 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
+elif empty_csr_scan:
+    builds = {"baseline": root / "build/gpu-mxm-empty-product",
+              "trial": root / "build/gpu-mxm-empty-csr-scan"}
+    hashes = json.loads((data / "mxm-empty-product-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
+    }}}
+    cases = {graph: cases[graph] for graph in ("avrora", "luindex", "jsonpath")}
 elif estimate_subwarp or empty_product:
     baseline_build = "gpu-mxm-estimate-subwarp" if empty_product else "gpu-mxm-permutation-no-init"
     trial_build = "gpu-mxm-empty-product" if empty_product else "gpu-mxm-estimate-subwarp"
@@ -142,12 +152,12 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product:
+        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan:
             build = builds[variant]
         if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
         uses_working_source = (filter_trial or count_safety or merge_metadata or small_bin_scan
-                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or store_filter or right_store or right_load or left_load
+                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or store_filter or right_store or right_load or left_load
                                or (large_row_fix and variant == "trial"))
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
