@@ -1,0 +1,21 @@
+{
+  "jiaozi": {
+    "classes": {
+      "with_large_rows": 3330,
+      "short_rows_only": 10372,
+      "empty": 74345
+    },
+    "kernel_calls": {
+      "estimate": 88047,
+      "permutation": 3330,
+      "short": 12858,
+      "large": 5063
+    },
+    "kernel_ns": {
+      "estimate": 2198888936,
+      "permutation": 122068590,
+      "short": 235039602,
+      "large": 199942019
+    }
+  }
+}
