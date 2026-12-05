@@ -33,17 +33,23 @@ def main():
     counts.invert_yaxis()
 
     ratios = []
+    pair_ratios = []
     for name in names:
         variants = [row["variants"] for row in rows if row["graph"] == name]
         before = median(data["baseline"]["analysis_seconds"] for data in variants)
         after = median(data["trial"]["analysis_seconds"] for data in variants)
         ratios.append(before / after)
+        pair_ratios.append([data["baseline"]["analysis_seconds"] / data["trial"]["analysis_seconds"]
+                            for data in variants])
     speed.barh(names, ratios, color="#326b83", height=0.46)
     speed.axvline(1, color="#414b58", linestyle="--", linewidth=1)
-    for y, ratio in enumerate(ratios):
-        speed.text(ratio + 0.02, y, f"{ratio:.2f}×".replace(".", ","), va="center")
+    for y, (ratio, pairs) in enumerate(zip(ratios, pair_ratios)):
+        speed.scatter(pairs, [y] * len(pairs), s=25, color="white", edgecolor="#263b4b", zorder=3,
+                      label="Отдельные пары" if y == 0 else None)
+        speed.text(max(ratio, *pairs) + 0.025, y, f"{ratio:.2f}×".replace(".", ","), va="center")
     speed.set(title="Парные замеры без профилировщика", xlabel="Отношение медиан времени анализа",
-              xlim=(0, max(1.25, max(ratios) + 0.19)))
+              xlim=(0, max(1.25, max(map(max, pair_ratios)) + 0.19)))
+    speed.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), frameon=False)
     speed.invert_yaxis()
     for axis in (counts, speed):
         axis.spines[["top", "right", "left"]].set_visible(False)
