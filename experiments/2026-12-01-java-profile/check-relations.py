@@ -29,7 +29,8 @@ merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
 csr_difference = "--csr-difference" in sys.argv[2:]
 disjoint_union = "--disjoint-union" in sys.argv[2:]
 direct_small_bin = "--direct-small-bin" in sys.argv[2:]
-streamed_export = csr_difference or disjoint_union or direct_small_bin
+large_row_counter = "--large-row-counter" in sys.argv[2:]
+streamed_export = csr_difference or disjoint_union or direct_small_bin or large_row_counter
 empty_size_read = "--empty-size-read" in sys.argv[2:]
 empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
@@ -62,7 +63,8 @@ cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
         reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read,
-        csr_difference, disjoint_union, direct_small_bin, store_filter, right_store, right_load, left_load)) > 1:
+        csr_difference, disjoint_union, direct_small_bin, large_row_counter,
+        store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -107,6 +109,14 @@ elif direct_small_bin:
     }}}
     cases = {"jiaozi": "name_resolution.cnf", "avrora": cases["avrora"],
              "luindex": cases["luindex"], "jsonpath": cases["jsonpath"]}
+elif large_row_counter:
+    builds = {"baseline": root / "build/gpu-mxm-direct-small-bin", "trial": root / "build/gpu-mxm-large-row-counter"}
+    hashes = json.loads((data / "mxm-direct-small-bin-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
+    }}}
+    cases = {"unigraph_3": "unigraph_3.cnf", "xz": cases["xz"], "leela": "aa.cnf"}
 elif empty_csr_scan or empty_size_read:
     baseline_build = "gpu-mxm-empty-csr-scan" if empty_size_read else "gpu-mxm-empty-product"
     trial_build = "gpu-mxm-empty-size-read" if empty_size_read else "gpu-mxm-empty-csr-scan"

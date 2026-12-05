@@ -34,11 +34,11 @@ __global__ void count_nz_block_row_large(
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<const T> global_table_offsets,
-    thrust::device_ptr<T> global_table, thrust::device_ptr<T> row_idx) {
-  __shared__ T nz;
+    thrust::device_ptr<T> global_table) {
+  __shared__ T next_slot;
 
   if (threadIdx.x == 0) {
-    nz = 0;
+    next_slot = 0;
   }
 
   __syncthreads();
@@ -64,21 +64,12 @@ __global__ void count_nz_block_row_large(
       T b_col = col_b[k];
 
       if (table_sz == n_cols) {
-        constexpr T hash_invalidate = std::numeric_limits<T>::max();
-        if (atomicCAS(global_table.get() + offset + b_col, hash_invalidate, b_col) ==
-            hash_invalidate) {
-          atomicAdd(&nz, 1);
-        }
+        // The column gives its slot directly. The later unique count sets the CSR row size.
+        atomicCAS(global_table.get() + offset + b_col, std::numeric_limits<T>::max(), b_col);
       } else {
-        global_table[atomicAdd(&nz, 1) + offset] = b_col;
+        global_table[offset + atomicAdd(&next_slot, 1)] = b_col;
       }
     }
-  }
-
-  __syncthreads();
-
-  if (threadIdx.x == 0) {
-    row_idx[rid] = nz;
   }
 }
 

@@ -137,7 +137,7 @@ struct count_nz_functor_t {
     count_nz_block_row_large<index_type><<<size, Border::config_t::block_size>>>(
         n_cols, c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
         b_row_idx.data(), b_col_idx.data(), aka_fail_stat.data(), hash_table_offsets.data(),
-        hash_table.data(), row_idx.data());
+        hash_table.data());
 
     container_t<index_type> sorted_hash_table(hash_table.size());
 
