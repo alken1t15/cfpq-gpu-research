@@ -231,8 +231,6 @@ struct count_nz_functor_t {
       }
     });
 
-    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
-
     thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(n_rows),
                      [prod_per_row = products_per_row.data(), bin_offset, bin_size,
