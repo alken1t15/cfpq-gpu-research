@@ -282,7 +282,8 @@ with TemporaryDirectory() as work:
         failed = False
         repeated = (filter_trial or stream_trial or right_store or right_load or left_load
                     or total_filters or merge_metadata or small_bin_scan or reuse_mxm_bins or (permutation_no_init and not permutation_jsonpath))
-        schedule = [(graph, query, pair) for pair in range(3 if repeated else 1)
+        reverse_trial = estimate_subwarp and "--reverse-order" in sys.argv[2:]
+        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial else 3 if repeated else 1)
                     for graph, query in cases.items()
                     if not (reuse_mxm_bins and graph == "jsonpath")]
         if reuse_mxm_bins:
@@ -294,10 +295,10 @@ with TemporaryDirectory() as work:
             relations = {}
             row = dict(graph=graph, expected=expected[graph, query], graph_sha256=runner["sha256"](path),
                        grammar_sha256=runner["sha256"](grammars[query]), variants={}, pair=pair + 1)
-            order = tuple(binaries) if pair % 2 == 0 else tuple(reversed(binaries))
+            order = tuple(binaries) if (pair + reverse_trial) % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
-                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated or reverse_trial
                               else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
