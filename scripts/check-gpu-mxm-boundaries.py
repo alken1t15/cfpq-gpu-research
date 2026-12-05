@@ -19,6 +19,10 @@ def cases():
         yield f'cols-{n}', (3,2,n), {(0,0),(1,0),(1,1),(2,1)}, {(v,w) for v in range(2) for w in range(n)}
     # Both matrices contain entries, but their inner indices are disjoint.
     yield 'nonempty-operands-empty-product', (65, 2, 33), {(0, 0), (64, 0)}, {(1, 0), (1, 32)}
+    # Every row is active, so the two ends of the packed permutation meet exactly.
+    yield 'mixed-bins-no-gap', (33, 3, 129), {(row, row % 3) for row in range(33)}, {
+        (inner, col) for inner, length in enumerate((4, 33, 129)) for col in range(length)
+    }
     for i in range(24):
         m,k,n = (rng.choice((1,3,7,17,33,65)) for _ in range(3))
         a = {(u,v) for u in range(m) for v in range(k) if rng.random() < .12}

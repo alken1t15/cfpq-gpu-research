@@ -28,7 +28,8 @@ merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
 csr_difference = "--csr-difference" in sys.argv[2:]
 disjoint_union = "--disjoint-union" in sys.argv[2:]
-set_ops = csr_difference or disjoint_union
+direct_small_bin = "--direct-small-bin" in sys.argv[2:]
+streamed_export = csr_difference or disjoint_union or direct_small_bin
 empty_size_read = "--empty-size-read" in sys.argv[2:]
 empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
@@ -61,7 +62,7 @@ cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
         reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read,
-        csr_difference, disjoint_union, store_filter, right_store, right_load, left_load)) > 1:
+        csr_difference, disjoint_union, direct_small_bin, store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -96,6 +97,16 @@ elif disjoint_union:
         for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
     }}}
     cases = {"arch": "c_alias.cnf", "apache": "c_alias.cnf"}
+elif direct_small_bin:
+    builds = {"baseline": root / "build/gpu-mxm-disjoint-union",
+              "trial": root / "build/gpu-mxm-direct-small-bin"}
+    hashes = json.loads((data / "mxm-disjoint-union-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
+    }}}
+    cases = {"jiaozi": "name_resolution.cnf", "avrora": cases["avrora"],
+             "luindex": cases["luindex"], "jsonpath": cases["jsonpath"]}
 elif empty_csr_scan or empty_size_read:
     baseline_build = "gpu-mxm-empty-csr-scan" if empty_size_read else "gpu-mxm-empty-product"
     trial_build = "gpu-mxm-empty-size-read" if empty_size_read else "gpu-mxm-empty-csr-scan"
@@ -179,12 +190,12 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or set_ops:
+        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or streamed_export:
             build = builds[variant]
         if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
         uses_working_source = (filter_trial or count_safety or merge_metadata or small_bin_scan
-                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or set_ops or store_filter or right_store or right_load or left_load
+                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or streamed_export or store_filter or right_store or right_load or left_load
                                or (large_row_fix and variant == "trial"))
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
@@ -304,7 +315,7 @@ with TemporaryDirectory() as work:
             throw std::runtime_error("Failed to write relation");
     }
 """)
-        if set_ops:
+        if streamed_export:
             code = code.replace(
                 "            pairs.write(reinterpret_cast<const char*>(&rows[i])",
                 """            if (i > 0 && (rows[i] < rows[i - 1] ||
@@ -336,9 +347,11 @@ with TemporaryDirectory() as work:
         repeated = (filter_trial or stream_trial or right_store or right_load or left_load
                     or total_filters or merge_metadata or small_bin_scan or reuse_mxm_bins or (permutation_no_init and not permutation_jsonpath))
         reverse_trial = estimate_subwarp and "--reverse-order" in sys.argv[2:]
-        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial or set_ops else 3 if repeated else 1)
+        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial or streamed_export else 3 if repeated else 1)
                     for graph, query in cases.items()
-                    if not (reuse_mxm_bins and graph == "jsonpath")]
+                    if not ((reuse_mxm_bins or direct_small_bin) and graph == "jsonpath")]
+        if direct_small_bin:
+            schedule.append(("jsonpath", cases["jsonpath"], 0))
         if reuse_mxm_bins:
             schedule.append(("jsonpath", cases["jsonpath"], 0))
         for graph, query, pair in schedule:
@@ -351,7 +364,7 @@ with TemporaryDirectory() as work:
             order = tuple(binaries) if (pair + reverse_trial) % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
-                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated or reverse_trial or set_ops
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated or reverse_trial or streamed_export
                               else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
@@ -366,7 +379,7 @@ with TemporaryDirectory() as work:
                     except subprocess.TimeoutExpired:
                         rc = "timeout"
                 elapsed = time.monotonic() - started
-                if set_ops and rc == 0 and pairs.is_file():
+                if streamed_export and rc == 0 and pairs.is_file():
                     size = pairs.stat().st_size
                     records = size // 8
                     if size % 8:
@@ -392,7 +405,7 @@ with TemporaryDirectory() as work:
                         skipped, checked = map(int, match.groups())
                         row["variants"][variant].update(skipped=skipped, checked=checked)
             row["equal"] = (len(relations) == 2 and (
-                            filecmp.cmp(relations["baseline"], relations["trial"], shallow=False) if set_ops
+                            filecmp.cmp(relations["baseline"], relations["trial"], shallow=False) if streamed_export
                             else relations["baseline"] == relations["trial"])
                             and all(r.get("records") == r.get("unique") == row["expected"]
                                     for r in row["variants"].values()))

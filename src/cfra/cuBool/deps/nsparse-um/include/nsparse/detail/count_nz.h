@@ -28,6 +28,11 @@ struct count_nz_functor_t {
   using permutation_t = decltype(thrust::uninitialized_allocate_unique_n<index_type>(
       std::declval<alloc_type>(), size_t{}));
 
+  template <size_t count>
+  struct bin_offsets_t {
+    index_type values[count];
+  };
+
   ~count_nz_functor_t() {
     for (auto stream : streams)
       if (stream != nullptr)
@@ -170,11 +175,13 @@ struct count_nz_functor_t {
                              const container_t<index_type>& b_row_idx, std::tuple<Borders...>) {
     constexpr size_t bin_count = sizeof...(Borders);
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
+    using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
+    static_assert(std::tuple_size<small_bins>::value == 1);
+    constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
 
     container_t<index_type> products_per_row(n_rows + 1, 0);
-    bin_metadata.resize(2 * bin_count);
+    bin_metadata.resize(bin_count);
     auto bin_size = bin_metadata.data();
-    auto bin_offset = bin_size + bin_count;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     // Every slot consumed by a bin is written during the permutation pass.
     auto permutation_buffer = n_rows != 0
@@ -189,7 +196,7 @@ struct count_nz_functor_t {
     util::kernel_call(
         blocks, threads_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         n_rows, row_per_bin = bin_size,
+         n_rows, row_per_bin = bin_size, permutation = permutation_buffer.get(),
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
           const auto rid = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
           if (rid >= n_rows)
@@ -216,50 +223,46 @@ struct count_nz_functor_t {
           if (lane == 0) {
             prod_per_row[rid] = prod;
             size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
-            if (bin != unused_bin)
-              atomicAdd(row_per_bin.get() + bin, 1);
+            if (bin != unused_bin) {
+              const auto position = atomicAdd(row_per_bin.get() + bin, 1);
+              // Compact short rows from the end. Any other bins will occupy the front.
+              if (bin == small_bin)
+                permutation[n_rows - 1 - position] = rid;
+            }
           }
         });
 
-    // The number of bins is fixed and small. One thread builds their offsets.
-    util::kernel_call(1, 1, [bin_size, bin_offset] __device__() {
-      index_type offset = 0;
-      for (size_t bin = 0; bin < bin_count; ++bin) {
-        bin_offset[bin] = offset;
-        offset += bin_size[bin];
-      }
-    });
-
-    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
-
-    thrust::for_each(thrust::counting_iterator<index_type>(0),
-                     thrust::counting_iterator<index_type>(n_rows),
-                     [prod_per_row = products_per_row.data(), bin_offset, bin_size,
-                      rows_in_bins = permutation_buffer.get()] __device__(index_type tid) {
-                       auto prod = prod_per_row[tid];
-
-                       int bin = meta::select_bin<Borders...>(prod, unused_bin);
-
-                       if (bin == unused_bin)
-                         return;
-
-                       auto curr_bin_size = atomicAdd(bin_size.get() + bin, 1);
-                       rows_in_bins[bin_offset[bin] + curr_bin_size] = tid;
-                     });
-
-    // All launch paths use the same metadata produced by the permutation pass.
-    const thrust::host_vector<index_type> host_metadata = bin_metadata;
-    thrust::host_vector<index_type> host_bin_size(
-        host_metadata.begin(), host_metadata.begin() + bin_count);
-    thrust::host_vector<index_type> host_bin_offset(
-        host_metadata.begin() + bin_count, host_metadata.end());
+    thrust::host_vector<index_type> host_bin_size = bin_metadata;
+    bin_offsets_t<bin_count> offsets{};
+    index_type larger_rows = 0;
+    for (size_t bin = 0; bin < bin_count; ++bin) {
+      if (bin == small_bin)
+        continue;
+      offsets.values[bin] = larger_rows;
+      larger_rows += host_bin_size[bin];
+    }
+    offsets.values[small_bin] = n_rows - host_bin_size[small_bin];
+    thrust::host_vector<index_type> host_bin_offset(offsets.values, offsets.values + bin_count);
 
     // Zero-size bins mean every row estimate is zero. The row counts already
     // form the CSR offsets for an empty product, including the zero sentinel.
-    if (std::all_of(host_bin_size.begin(), host_bin_size.end(),
-                    [](index_type size) { return size == 0; })) {
+    if (larger_rows == 0 && host_bin_size[small_bin] == 0) {
       return {std::move(products_per_row), {}, std::move(permutation_buffer),
               std::move(host_bin_size), std::move(host_bin_offset), true};
+    }
+
+    if (larger_rows != 0) {
+      cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
+      thrust::for_each(thrust::counting_iterator<index_type>(0),
+                       thrust::counting_iterator<index_type>(n_rows),
+                       [prod_per_row = products_per_row.data(), offsets, bin_size,
+                        rows_in_bins = permutation_buffer.get()] __device__(index_type row) {
+                         const auto bin = meta::select_bin<Borders...>(prod_per_row[row], unused_bin);
+                         if (bin == unused_bin || bin == small_bin)
+                           return;
+                         const auto position = atomicAdd(bin_size.get() + bin, 1);
+                         rows_in_bins[offsets.values[bin] + position] = row;
+                       });
     }
 
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
