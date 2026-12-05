@@ -29,19 +29,21 @@ def main():
     cases = [(set(), set()), ({(0, 1)}, set()), (set(), {(1, 2)}),
              ({(0, 1)}, {(1, 2)}), ({(0, 1), (1, 2)}, {(0, 1)}),
              ({(1, 0), (1, 1), (2, 0), (2, 2)}, {(0, 0), (1, 1), (2, 1), (2, 2)})]
-    fixtures = [(3, a, b, operations) for a, b in cases]
+    fixtures = [(3, a, b, operations, 2) for a, b in cases]
     if args.difference_boundaries:
         difference = ("cuBool_Matrix_EWiseMulInverted",)
         a = {(row, col) for row in (0, 3, 4, 31, 32, 127, 128)
              for col in range(2 * row + 1)}
         b = {(row, col) for row in (0, 4, 32, 127)
              for col in range(0, 1025, 3)}
-        fixtures.extend((1025, left, right, difference)
+        fixtures.extend((1025, left, right, difference, 2)
                         for left, right in ((a, b), (b, a), (a, a), (a, set())))
+        fixtures.extend((1025, a, mask, difference, alias)
+                        for mask in (b, set()) for alias in (0, 1))
     call('cuBool_Initialize', 0 if args.gpu else 1)
     results = []
     try:
-        for size, a, b, selected in fixtures:
+        for size, a, b, selected, output in fixtures:
             if selected == operations:
                 expected = [a | b, a & b, a - b, {(u, w) for u, v in a for x, w in b if v == x}]
             else:
@@ -58,13 +60,13 @@ def main():
                             rows = (ix * len(items))(*(p[0] for p in items))
                             cols = (ix * len(items))(*(p[1] for p in items))
                             call('cuBool_Matrix_Build', matrix, rows, cols, len(items), 0)
-                    call(name, matrices[2], matrices[0], matrices[1], 0)
+                    call(name, matrices[output], matrices[0], matrices[1], 0)
                     n = ix()
-                    call('cuBool_Matrix_Nvals', matrices[2], C.byref(n))
+                    call('cuBool_Matrix_Nvals', matrices[output], C.byref(n))
                     rows, cols = (ix * n.value)(), (ix * n.value)()
-                    call('cuBool_Matrix_ExtractPairs', matrices[2], rows, cols, C.byref(n))
+                    call('cuBool_Matrix_ExtractPairs', matrices[output], rows, cols, C.byref(n))
                     actual = set(zip(rows, cols))
-                    results.append(dict(operation=name, a=sorted(a), b=sorted(b),
+                    results.append(dict(operation=name, output=output, a=sorted(a), b=sorted(b),
                                         expected=sorted(wanted), actual=sorted(actual), passed=actual == wanted and n.value == len(wanted)))
                 finally:
                     for matrix in matrices:

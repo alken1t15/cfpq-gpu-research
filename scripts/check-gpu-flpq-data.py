@@ -233,6 +233,7 @@ def main():
                             help="Use the integration build with packed cuBool merge metadata")
     candidates.add_argument("--small-bin-scan", action="store_true",
                             help="Use the experimental CUDA count-bin scan build")
+    candidates.add_argument("--csr-difference", action="store_true", help="Use the verified CUDA CSR difference build")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
@@ -246,7 +247,9 @@ def main():
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.small_bin_scan:
+    if args.csr_difference:
+        build = ROOT / "build/gpu-mxm-csr-difference"
+    elif args.small_bin_scan:
         build = ROOT / "build/gpu-mxm-small-bin-scan"
     elif args.integrated_merge_metadata:
         build = ROOT / "build/gpu-cfra-integrated-merge-metadata"
@@ -270,8 +273,11 @@ def main():
         build = EMPTY_FILL_BUILD
     candidate = build != BUILD
     if candidate:
-        manifest_dir = ("gpu-pack-count-meta-head-build"
-                        if args.pack_count_meta in ("baseline", "trial") else build.name)
+        manifest_dir = build.name
+        if args.csr_difference:
+            manifest_dir = "mxm-csr-difference-relations"
+        elif args.pack_count_meta in ("baseline", "trial"):
+            manifest_dir = "gpu-pack-count-meta-head-build"
         manifest = ROOT / "data/flpq-all" / manifest_dir / "manifest.json"
         integrated_filter = (args.store_filter or args.both_store_filters or args.load_filter
                              or args.all_filters or args.integrated_merge_metadata or args.small_bin_scan)
