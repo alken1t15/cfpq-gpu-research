@@ -13,9 +13,14 @@ out = Path(sys.argv[1]).resolve()
 timer = data / "matrix-timing-night/cubool-timer.so"
 runner = runpy.run_path(str(root / "scripts/check-gpu-flpq-data.py"))
 after_difference = "--csr-difference" in sys.argv[2:]
-build = root / "build" / ("gpu-mxm-csr-difference" if after_difference else "gpu-mxm-empty-size-read")
-report_dir = "mxm-csr-difference-relations" if after_difference else "mxm-empty-size-read-relations"
-hashes = json.loads((data / report_dir / "manifest.json").read_text())["builds"]["trial"]
+after_union = "--disjoint-union" in sys.argv[2:]
+if after_difference and after_union:
+    raise SystemExit("Select only one build")
+experiment = ("disjoint-union" if after_union else
+              "csr-difference" if after_difference else "empty-size-read")
+build = root / "build" / f"gpu-mxm-{experiment}"
+manifest = json.loads((data / f"mxm-{experiment}-relations/manifest.json").read_text())
+hashes = manifest["builds"]["trial"]
 runner["verify_hashes"](hashes)
 out.mkdir(parents=True)
 grammar = "c_alias.cnf"
@@ -24,9 +29,12 @@ report = {"builds": hashes, "timer_sha256": hashlib.sha256(timer.read_bytes()).h
 
 def build_union_probe(work):
     source = root / "src/cfra/src/incremental_algo/incremental_algo.cpp"
-    code = source.read_text()
+    code = subprocess.check_output(
+        ["git", "-C", str(root), "show", f"{manifest['source_commit']}:{source.relative_to(root)}"],
+        text=True)
     for label, inputs in (("commit_delta", "ma, dm"), ("simple_rule", "ta, dmb")):
-        anchor = f"CB_CHECK(cuBool_Matrix_EWiseAdd(merged, {inputs}, CUBOOL_HINT_NO));"
+        hints = "hints" if label == "commit_delta" and after_union else "CUBOOL_HINT_NO"
+        anchor = f"CB_CHECK(cuBool_Matrix_EWiseAdd(merged, {inputs}, {hints}));"
         if code.count(anchor) != 1:
             raise ValueError(f"Missing unique union site {label}")
         left, right = inputs.split(", ")
@@ -61,7 +69,7 @@ for name, expected in (("arch", 5339563), ("apache", 92806768)):
     with tempfile.TemporaryDirectory() as working:
         graph, grammars = runner["prepare"](data / f"6.0.0/graph/{name}.tar.gz", name, {grammar}, Path(working))
         stdout, stderr = out / f"{name}.stdout", out / f"{name}.stderr"
-        binary = build_union_probe(Path(working)) if after_difference and name == "arch" else build / "cfra"
+        binary = build_union_probe(Path(working)) if (after_difference or after_union) and name == "arch" else build / "cfra"
         result = runner["run_case"](
             [str(binary), "--graph", str(graph), "--grammar", str(grammars[grammar]), "--algo", "incremental"],
             expected, 1200, stdout, stderr, build, timer)
