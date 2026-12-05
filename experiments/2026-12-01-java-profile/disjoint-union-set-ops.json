@@ -1,0 +1,159 @@
+{
+  "builds": {
+    "build/gpu-mxm-disjoint-union/cfra": "96f63610895b453b2929c3c01d27ceb033c2283b9e4cedd672e564582762aaf0",
+    "build/gpu-mxm-disjoint-union/cuBool/cubool/libcubool.so": "0a168bdd966a82ee6f2192379884b3fcb97f61b0045cfc8f8ca8d306748b12d6"
+  },
+  "timer_sha256": "8da21315dcd54705e39bb755d9d93547cbe47d75839eb29a9c973a8b7bd89522",
+  "graphs": [
+    {
+      "graph": "arch",
+      "grammar": "c_alias.cnf",
+      "status": "pass",
+      "reason": "",
+      "expected": 5339563,
+      "actual": 5339563,
+      "seconds": 6.888622984999984,
+      "inputs": {
+        "graph.txt": "0aeadf4976ec43ae802d40f0723c062e5f13bb04ce0f94e21fc1a1688bc21a75",
+        "c_alias.cnf": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8"
+      },
+      "matrix_timing": {
+        "cuBool_MxM": {
+          "calls": 547,
+          "ns": 2081758402
+        },
+        "cuBool_Matrix_EWiseAdd": {
+          "calls": 476,
+          "ns": 908199095
+        },
+        "cuBool_Matrix_EWiseMulInverted": {
+          "calls": 425,
+          "ns": 528428196
+        },
+        "cuBool_Matrix_ExtractPairs": {
+          "calls": 0,
+          "ns": 0
+        },
+        "cuBool_Matrix_New": {
+          "calls": 1396,
+          "ns": 4795336
+        },
+        "cuBool_Matrix_Free": {
+          "calls": 1400,
+          "ns": 521510945
+        },
+        "cuBool_Matrix_Duplicate": {
+          "calls": 4,
+          "ns": 8973264
+        },
+        "cuBool_Matrix_Build": {
+          "calls": 4,
+          "ns": 609998517
+        },
+        "cuBool_Matrix_Nvals": {
+          "calls": 3196,
+          "ns": 209761141
+        },
+        "cuBool_Matrix_SetElement": {
+          "calls": 10345266,
+          "ns": 231748619
+        }
+      },
+      "union_sites": {
+        "commit_delta": {
+          "first_iteration": {
+            "calls": 3,
+            "ns": 6732940,
+            "disjoint": 3,
+            "disjoint_ns": 6732940,
+            "nonempty_disjoint": 0,
+            "nonempty_disjoint_ns": 0,
+            "left_nvals": 0,
+            "right_nvals": 10345266,
+            "result_nvals": 10345266
+          },
+          "later_iterations": {
+            "calls": 422,
+            "ns": 858885523,
+            "disjoint": 422,
+            "disjoint_ns": 858885523,
+            "nonempty_disjoint": 416,
+            "nonempty_disjoint_ns": 848398339,
+            "left_nvals": 3048677837,
+            "right_nvals": 54226500,
+            "result_nvals": 3102904337
+          }
+        },
+        "simple_rule": {
+          "later_iterations": {
+            "calls": 51,
+            "ns": 42857055,
+            "disjoint": 51,
+            "disjoint_ns": 42857055,
+            "nonempty_disjoint": 0,
+            "nonempty_disjoint_ns": 0,
+            "left_nvals": 0,
+            "right_nvals": 5339563,
+            "result_nvals": 5339563
+          }
+        }
+      }
+    },
+    {
+      "graph": "apache",
+      "grammar": "c_alias.cnf",
+      "status": "pass",
+      "reason": "",
+      "expected": 92806768,
+      "actual": 92806768,
+      "seconds": 26.2039656879997,
+      "inputs": {
+        "graph.txt": "3a93d75a5bac8d84674ec381681fea2f3a507604ec1454490efb8821786e7b5f",
+        "c_alias.cnf": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8"
+      },
+      "matrix_timing": {
+        "cuBool_MxM": {
+          "calls": 680,
+          "ns": 4363722552
+        },
+        "cuBool_Matrix_EWiseAdd": {
+          "calls": 617,
+          "ns": 8083402768
+        },
+        "cuBool_Matrix_EWiseMulInverted": {
+          "calls": 542,
+          "ns": 1680602674
+        },
+        "cuBool_Matrix_ExtractPairs": {
+          "calls": 0,
+          "ns": 0
+        },
+        "cuBool_Matrix_New": {
+          "calls": 1821,
+          "ns": 9957202
+        },
+        "cuBool_Matrix_Free": {
+          "calls": 1825,
+          "ns": 10489823602
+        },
+        "cuBool_Matrix_Duplicate": {
+          "calls": 4,
+          "ns": 6530751
+        },
+        "cuBool_Matrix_Build": {
+          "calls": 4,
+          "ns": 344763359
+        },
+        "cuBool_Matrix_Nvals": {
+          "calls": 2290,
+          "ns": 105095829
+        },
+        "cuBool_Matrix_SetElement": {
+          "calls": 5164254,
+          "ns": 116360902
+        }
+      }
+    }
+  ],
+  "union_probe_sha256": "580b5e5c6722a909184e2275af07e581f6b821f72bff021294cba73cfcccd250"
+}
