@@ -20,12 +20,25 @@ namespace nsparse {
 
     template<typename index_type, typename alloc_type>
     struct spgemm_functor_t<bool, index_type, alloc_type> {
-        /*
-         * returns c + a * b
-         */
-        matrix<bool, index_type, alloc_type> operator()(const matrix<bool, index_type, alloc_type> &c,
-                                                        const matrix<bool, index_type, alloc_type> &a,
-                                                        const matrix<bool, index_type, alloc_type> &b) {
+        using matrix_t = matrix<bool, index_type, alloc_type>;
+
+        matrix_t operator()(const matrix_t& c, const matrix_t& a, const matrix_t& b) {
+            bool unchanged = false;
+            auto result = compute(c, a, b, unchanged);
+            if (unchanged)
+                return c;
+            return result;
+        }
+
+        void accumulate(matrix_t& c, const matrix_t& a, const matrix_t& b) {
+            bool unchanged = false;
+            auto result = compute(c, a, b, unchanged);
+            if (!unchanged)
+                c = std::move(result);
+        }
+
+    private:
+        matrix_t compute(const matrix_t& c, const matrix_t& a, const matrix_t& b, bool& unchanged) {
             assert(a.m_cols == b.m_rows);
             assert(c.m_rows == a.m_rows);
             assert(c.m_cols == b.m_cols);
@@ -52,6 +65,11 @@ namespace nsparse {
 
             auto col_index = fill_nz_functor(c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
                                              b.m_col_index, b.m_row_index, res, config_find_nz);
+
+            if (col_index.empty() && c.m_vals != 0) {
+                unchanged = true;
+                return {};
+            }
 
             reuse_global_hash_table(res.row_index, col_index, res.global_hash_table_state);
 
@@ -81,7 +99,6 @@ namespace nsparse {
             return {std::move(col_result), std::move(rpt_result), rows, cols, vals};
         }
 
-    private:
         count_nz_functor_t<index_type, alloc_type> count_nz_functor{};
         fill_nz_functor_t<index_type, alloc_type> fill_nz_functor{};
         unique_merge_functor_t<index_type, alloc_type> unique_merge_functor{};

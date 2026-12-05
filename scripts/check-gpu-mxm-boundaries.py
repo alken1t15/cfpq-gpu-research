@@ -17,6 +17,8 @@ def cases():
     for n in (1,2,3,7,8,9,31,32,33,63,64,65,127,128,129,255,256,257,
               511,512,513,1023,1024,1025,2047,2048,2049,4095,4096,4097):
         yield f'cols-{n}', (3,2,n), {(0,0),(1,0),(1,1),(2,1)}, {(v,w) for v in range(2) for w in range(n)}
+    # Both matrices contain entries, but their inner indices are disjoint.
+    yield 'nonempty-operands-empty-product', (65, 2, 33), {(0, 0), (64, 0)}, {(1, 0), (1, 32)}
     for i in range(24):
         m,k,n = (rng.choice((1,3,7,17,33,65)) for _ in range(3))
         a = {(u,v) for u in range(m) for v in range(k) if rng.random() < .12}

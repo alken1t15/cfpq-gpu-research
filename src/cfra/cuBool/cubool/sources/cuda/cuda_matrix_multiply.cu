@@ -65,10 +65,7 @@ namespace cubool {
 
         // Call backend r = c + a * b implementation, as C this is passed
         nsparse::spgemm_functor_t<bool, index, DeviceAlloc<index>> spgemmFunctor;
-        auto                                                       result = spgemmFunctor(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
-
-        // Assign result to this
-        this->mMatrixImpl = std::move(result);
+        spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
     }
 
 }// namespace cubool
