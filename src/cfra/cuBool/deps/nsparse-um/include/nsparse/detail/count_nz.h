@@ -46,6 +46,7 @@ struct count_nz_functor_t {
     permutation_t permutation;
     thrust::host_vector<index_type> bin_sizes;
     thrust::host_vector<index_type> bin_offsets;
+    bool known_empty;
   };
 
   template <typename... Borders>
@@ -258,7 +259,7 @@ struct count_nz_functor_t {
     if (std::all_of(host_bin_size.begin(), host_bin_size.end(),
                     [](index_type size) { return size == 0; })) {
       return {std::move(products_per_row), {}, std::move(permutation_buffer),
-              std::move(host_bin_size), std::move(host_bin_offset)};
+              std::move(host_bin_size), std::move(host_bin_offset), true};
     }
 
     exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
@@ -278,7 +279,7 @@ struct count_nz_functor_t {
                            products_per_row.begin());
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
-            std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset)};
+            std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset), false};
   }
 
  private:

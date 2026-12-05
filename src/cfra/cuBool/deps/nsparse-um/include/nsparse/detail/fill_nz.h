@@ -66,6 +66,9 @@ struct fill_nz_functor_t {
                                      const container_t<index_type>& b_row_idx,
                                      const typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t& count,
                                      std::tuple<Borders...>) {
+    if (count.known_empty)
+      return {};
+
     const index_type values_count = count.row_index.back();
     if (values_count == 0)
       return {};
