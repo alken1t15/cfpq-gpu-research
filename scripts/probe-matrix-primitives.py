@@ -8,6 +8,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('library')
     parser.add_argument('--gpu', action='store_true')
+    parser.add_argument('--difference-boundaries', action='store_true')
     args = parser.parse_args()
     lib = C.CDLL(args.library)
     h, ix = C.c_void_p, C.c_uint
@@ -28,17 +29,29 @@ def main():
     cases = [(set(), set()), ({(0, 1)}, set()), (set(), {(1, 2)}),
              ({(0, 1)}, {(1, 2)}), ({(0, 1), (1, 2)}, {(0, 1)}),
              ({(1, 0), (1, 1), (2, 0), (2, 2)}, {(0, 0), (1, 1), (2, 1), (2, 2)})]
+    fixtures = [(3, a, b, operations) for a, b in cases]
+    if args.difference_boundaries:
+        difference = ("cuBool_Matrix_EWiseMulInverted",)
+        a = {(row, col) for row in (0, 3, 4, 31, 32, 127, 128)
+             for col in range(2 * row + 1)}
+        b = {(row, col) for row in (0, 4, 32, 127)
+             for col in range(0, 1025, 3)}
+        fixtures.extend((1025, left, right, difference)
+                        for left, right in ((a, b), (b, a), (a, a), (a, set())))
     call('cuBool_Initialize', 0 if args.gpu else 1)
     results = []
     try:
-        for a, b in cases:
-            expected = [a | b, a & b, a - b, {(u, w) for u, v in a for x, w in b if v == x}]
-            for name, wanted in zip(operations, expected):
+        for size, a, b, selected in fixtures:
+            if selected == operations:
+                expected = [a | b, a & b, a - b, {(u, w) for u, v in a for x, w in b if v == x}]
+            else:
+                expected = [a - b]
+            for name, wanted in zip(selected, expected):
                 matrices = []
                 try:
                     for pairs in (a, b, set()):
                         matrix = h()
-                        call('cuBool_Matrix_New', C.byref(matrix), 3, 3)
+                        call('cuBool_Matrix_New', C.byref(matrix), size, size)
                         matrices.append(matrix)
                         if pairs:
                             items = sorted(pairs)
@@ -52,7 +65,7 @@ def main():
                     call('cuBool_Matrix_ExtractPairs', matrices[2], rows, cols, C.byref(n))
                     actual = set(zip(rows, cols))
                     results.append(dict(operation=name, a=sorted(a), b=sorted(b),
-                                        expected=sorted(wanted), actual=sorted(actual), passed=actual == wanted))
+                                        expected=sorted(wanted), actual=sorted(actual), passed=actual == wanted and n.value == len(wanted)))
                 finally:
                     for matrix in matrices:
                         call('cuBool_Matrix_Free', matrix)
