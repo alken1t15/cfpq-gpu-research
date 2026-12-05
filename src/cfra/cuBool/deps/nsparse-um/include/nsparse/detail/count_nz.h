@@ -172,7 +172,7 @@ struct count_nz_functor_t {
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
 
     container_t<index_type> products_per_row(n_rows + 1, 0);
-    bin_metadata.resize(2 * bin_count);
+    bin_metadata.resize(2 * bin_count + 1);
     auto bin_size = bin_metadata.data();
     auto bin_offset = bin_size + bin_count;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
@@ -228,6 +228,7 @@ struct count_nz_functor_t {
         bin_offset[bin] = offset;
         offset += bin_size[bin];
       }
+      bin_offset[bin_count] = offset;
     });
 
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
@@ -236,6 +237,9 @@ struct count_nz_functor_t {
                      thrust::counting_iterator<index_type>(n_rows),
                      [prod_per_row = products_per_row.data(), bin_offset, bin_size,
                       rows_in_bins = permutation_buffer.get()] __device__(index_type tid) {
+                       // The final offset is the total number of rows assigned to bins.
+                       if (bin_offset[bin_count] == 0)
+                         return;
                        auto prod = prod_per_row[tid];
 
                        int bin = meta::select_bin<Borders...>(prod, unused_bin);
@@ -252,7 +256,7 @@ struct count_nz_functor_t {
     thrust::host_vector<index_type> host_bin_size(
         host_metadata.begin(), host_metadata.begin() + bin_count);
     thrust::host_vector<index_type> host_bin_offset(
-        host_metadata.begin() + bin_count, host_metadata.end());
+        host_metadata.begin() + bin_count, host_metadata.begin() + 2 * bin_count);
 
     // Zero-size bins mean every row estimate is zero. The row counts already
     // form the CSR offsets for an empty product, including the zero sentinel.
