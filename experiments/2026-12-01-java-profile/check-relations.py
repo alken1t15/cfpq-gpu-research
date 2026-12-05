@@ -310,8 +310,8 @@ with TemporaryDirectory() as work:
         failed = False
         repeated = (filter_trial or stream_trial or right_store or right_load or left_load
                     or total_filters or merge_metadata or small_bin_scan or reuse_mxm_bins or (permutation_no_init and not permutation_jsonpath))
-        reverse_trial = estimate_subwarp and "--reverse-order" in sys.argv[2:]
-        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial else 3 if repeated else 1)
+        reverse_trial = (estimate_subwarp or empty_permutation) and "--reverse-order" in sys.argv[2:]
+        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial and estimate_subwarp else 3 if repeated else 1)
                     for graph, query in cases.items()
                     if not (reuse_mxm_bins and graph == "jsonpath")]
         if reuse_mxm_bins:
