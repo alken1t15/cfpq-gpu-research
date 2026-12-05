@@ -109,7 +109,7 @@ namespace cubool {
                         for (size_t base = begin; base < end; base += lanesPerRow) {
                             const auto j = base + lane;
                             const bool keep = j < end && !contains(bCols, bBegin, bEnd, aCols[j]);
-                            const unsigned keepMask = __ballot_sync(mask, keep) >> tileShift;
+                            const unsigned keepMask = (__ballot_sync(mask, keep) & mask) >> tileShift;
                             if (keep)
                                 columns[out + __popc(keepMask & ((1u << lane) - 1))] = aCols[j];
                             out += __popc(keepMask);

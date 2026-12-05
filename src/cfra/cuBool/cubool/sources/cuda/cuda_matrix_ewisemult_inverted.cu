@@ -49,9 +49,11 @@ namespace cubool {
             return;
         }
 
-        // Ensure csr proper csr format even if empty
-        a->resizeStorageToDim();
-        b->resizeStorageToDim();
+        if (b->isMatrixEmpty()) {
+            if (this != a)
+                this->clone(aBase);
+            return;
+        }
 
         kernels::SpVectorEWiseMultInverted<index, DeviceAlloc<index>> spFunctor;
         auto                                                          result = spFunctor(a->mMatrixImpl, b->mMatrixImpl);
