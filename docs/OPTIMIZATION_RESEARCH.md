@@ -147,3 +147,5 @@
 Команды: validate-large-row-fix.sh gpu-mxm-fused-bin-reset, check-relations.py data/flpq-all/mxm-fused-bin-reset-relations --fused-bin-reset. Одна пара на каждый из avrora, luindex, jsonpath, без профилировщика. Сборка и замеры начинаются после предыдущей серии.
 
 В старой трассе второй 36-байтный сброс внутри каждого mxm.total найден по корреляции CUDA Runtime и GPU memset. Avrora: 68 967 вызовов, 0,417 с внутри API, 0,129 с GPU. Jsonpath: 148 844, 1,091 с внутри API, 0,140 с GPU. Это диагностика старой сборки и не прогноз полного выигрыша.
+
+Обратный порядок перестановки: avrora 53,053 → 51,551 с (−2,8%), luindex 25,479 → 25,335 с (−0,6%), jsonpath 367,305 → 360,065 с (−2,0%). Полные отношения 3/3. Вместе с прямым порядком jsonpath быстрее 2/2 (−4,7% и −2,0%), luindex 2/2, avrora 1/2. [Обратный порядок](../experiments/2026-12-01-java-profile/mxm-empty-permutation-reverse-results.jsonl).
