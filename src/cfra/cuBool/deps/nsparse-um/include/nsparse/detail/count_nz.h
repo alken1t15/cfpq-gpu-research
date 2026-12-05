@@ -227,6 +227,7 @@ struct count_nz_functor_t {
       for (size_t bin = 0; bin < bin_count; ++bin) {
         bin_offset[bin] = offset;
         offset += bin_size[bin];
+        bin_size[bin] = 0;
       }
     });
 

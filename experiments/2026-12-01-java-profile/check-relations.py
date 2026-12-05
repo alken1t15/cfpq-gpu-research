@@ -25,6 +25,7 @@ large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
+fused_bin_reset = "--fused-bin-reset" in sys.argv[2:]
 empty_size_read = "--empty-size-read" in sys.argv[2:]
 empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
@@ -56,7 +57,7 @@ right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
-        reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read, store_filter, right_store, right_load, left_load)) > 1:
+        reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read, fused_bin_reset, store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -73,6 +74,15 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
+elif fused_bin_reset:
+    builds = {"baseline": root / "build/gpu-mxm-empty-size-read",
+              "trial": root / "build/gpu-mxm-fused-bin-reset"}
+    hashes = json.loads((data / "mxm-empty-size-read-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
+    }}}
+    cases = {graph: cases[graph] for graph in ("avrora", "luindex", "jsonpath")}
 elif empty_csr_scan or empty_size_read:
     baseline_build = "gpu-mxm-empty-csr-scan" if empty_size_read else "gpu-mxm-empty-product"
     trial_build = "gpu-mxm-empty-size-read" if empty_size_read else "gpu-mxm-empty-csr-scan"
@@ -156,12 +166,12 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read:
+        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or fused_bin_reset:
             build = builds[variant]
         if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
         uses_working_source = (filter_trial or count_safety or merge_metadata or small_bin_scan
-                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or store_filter or right_store or right_load or left_load
+                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or fused_bin_reset or store_filter or right_store or right_load or left_load
                                or (large_row_fix and variant == "trial"))
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
