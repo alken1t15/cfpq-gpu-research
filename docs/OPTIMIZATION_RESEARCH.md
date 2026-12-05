@@ -137,3 +137,11 @@
 Команды: validate-large-row-fix.sh gpu-mxm-empty-size-read и check-relations.py data/flpq-all/mxm-empty-size-read-relations --empty-size-read. Одна пара на каждый из avrora, luindex и jsonpath, сравнение полных отношений.
 
 Одна пара на граф без профилировщика. avrora 55,83 → 50,21 с (−10,1%), luindex 29,66 → 27,90 с (−5,9%), jsonpath 381,94 → 374,13 с (−2,0%). Полные отношения 3/3, матричные проверки 864/864, граничные 140/140 и длинные 8/8. Устойчивость ещё не измерялась. [Замеры](../experiments/2026-12-01-java-profile/mxm-empty-size-read-results.jsonl).
+
+## Ранний возврат из перестановки строк на GPU
+
+Кандидат 93806a8 относительно ed6885e. Малое ядро расчёта смещений групп записывает последнее смещение, равное общему числу строк в группах. Если оно нулевое, kernel перестановки выходит до чтения оценок по строкам. Сам запуск kernel, временный массив перестановки и одно пакетное чтение метаданных сохранены. Метаданные увеличены на одно смещение. Запись смещения и проверка идут в прежнем порядке одного CUDA-потока.
+
+В старой трассе суммарная длительность GPU kernel перестановки для пустых произведений: jsonpath 115 156 запусков и 13,162 с, avrora 53 206 и 0,341 с. Классификация по отсутствию mxm.fill.output_buffer, привязка запусков через CUDA correlationId к mxm.total. Это диагностика старой сборки, не прогноз полного выигрыша.
+
+Команды: validate-large-row-fix.sh gpu-mxm-empty-permutation, check-relations.py data/flpq-all/mxm-empty-permutation-relations --empty-permutation. По одной паре для avrora, luindex, jsonpath, сравнение полных отношений. База gpu-mxm-empty-size-read.
