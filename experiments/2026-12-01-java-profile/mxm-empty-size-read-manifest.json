@@ -1,0 +1,17 @@
+{
+  "builds": {
+    "baseline": {
+      "build/gpu-mxm-empty-csr-scan/cfra": "37a42f7092e1e14a62243828436d427f8984eb700ec78da9168396d1d29e0214",
+      "build/gpu-mxm-empty-csr-scan/cuBool/cubool/libcubool.so": "688e524b2766ad1379dc3905967b135b2248c48666675ba78baa76f5b981d47d"
+    },
+    "trial": {
+      "build/gpu-mxm-empty-size-read/cfra": "a98111dfef7990819c28ea2d20c161c655d194b7cf3518a91dc16894b9896d50",
+      "build/gpu-mxm-empty-size-read/cuBool/cubool/libcubool.so": "948e6cec762e5f937de1f90dbe79c529e4f5b3ec129caba23cc404afc2cd76d4"
+    }
+  },
+  "executables": {
+    "baseline": "dbd838ebe42252338d4a9e34bb345325f3a831e8b41b6a5d7a4eb2f421d6c03a",
+    "trial": "4a8fb367a5e73deeecfbf312d96753b215c83297faafe614d91c2c42e5d7172e"
+  },
+  "source_commit": "5dbd3749874db90ebc8a747fde2bcc142d2c7fcb"
+}

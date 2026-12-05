@@ -135,3 +135,5 @@
 Анализ старой NVTX-трассы через analyze-empty-product-merges.py показывает 6,246 с диапазона чтения размера пустого произведения на jsonpath и 2,040 с на avrora. Длительности CPU под профилировщиком получены на старой сборке и не оценивают итоговый выигрыш.
 
 Команды: validate-large-row-fix.sh gpu-mxm-empty-size-read и check-relations.py data/flpq-all/mxm-empty-size-read-relations --empty-size-read. Одна пара на каждый из avrora, luindex и jsonpath, сравнение полных отношений.
+
+Одна пара на граф без профилировщика. avrora 55,83 → 50,21 с (−10,1%), luindex 29,66 → 27,90 с (−5,9%), jsonpath 381,94 → 374,13 с (−2,0%). Полные отношения 3/3, матричные проверки 864/864, граничные 140/140 и длинные 8/8. Устойчивость ещё не измерялась. [Замеры](../experiments/2026-12-01-java-profile/mxm-empty-size-read-results.jsonl).
