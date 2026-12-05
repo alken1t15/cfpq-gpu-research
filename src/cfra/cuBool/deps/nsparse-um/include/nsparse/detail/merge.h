@@ -16,6 +16,10 @@ struct unique_merge_functor_t {
   template <typename T>
   using container_t = thrust::device_vector<T, typename alloc_type::template rebind<T>::other>;
 
+  static __device__ bool copy_short_row(index_type size_a, index_type size_b) {
+    return (size_a == 0 || size_b == 0) && size_a <= 32 && size_b <= 32;
+  }
+
   template <typename... Borders>
   void exec_merge_count(const container_t<index_type>& rpt_a, const container_t<index_type>& col_a,
                         const container_t<index_type>& rpt_b, const container_t<index_type>& col_b,
@@ -67,12 +71,19 @@ struct unique_merge_functor_t {
     auto bin_offset = bin_size + bin_count;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     permutation_buffer.resize(rows);
+    container_t<index_type> rpt_c(rows + 1, 0);
 
     thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(rows),
                      [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(),
-                      row_per_bin = bin_size] __device__(index_type rid) {
-                       index_type items = rpt_a[rid + 1] - rpt_a[rid] + rpt_b[rid + 1] - rpt_b[rid];
+                      row_per_bin = bin_size, counts = rpt_c.data()] __device__(index_type rid) {
+                       const index_type size_a = rpt_a[rid + 1] - rpt_a[rid];
+                       const index_type size_b = rpt_b[rid + 1] - rpt_b[rid];
+                       if (copy_short_row(size_a, size_b)) {
+                         counts[rid] = size_a + size_b;
+                         return;
+                       }
+                       const index_type items = size_a + size_b;
 
                        size_t bin = meta::select_bin<Borders...>(items, unused_bin);
                        if (bin != unused_bin)
@@ -88,7 +99,11 @@ struct unique_merge_functor_t {
                      [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(), bin_size,
                       rows_in_bins = permutation_buffer.data(),
                       bin_offset] __device__(index_type rid) {
-                       index_type items = rpt_a[rid + 1] - rpt_a[rid] + rpt_b[rid + 1] - rpt_b[rid];
+                       const index_type size_a = rpt_a[rid + 1] - rpt_a[rid];
+                       const index_type size_b = rpt_b[rid + 1] - rpt_b[rid];
+                       if (copy_short_row(size_a, size_b))
+                         return;
+                       const index_type items = size_a + size_b;
 
                        size_t bin = meta::select_bin<Borders...>(items, unused_bin);
 
@@ -103,7 +118,6 @@ struct unique_merge_functor_t {
     const thrust::host_vector<index_type> host_metadata = bin_metadata;
     const auto host_sizes = host_metadata.data();
     const auto host_offsets = host_sizes + bin_count;
-    container_t<index_type> rpt_c(rows + 1, 0);
 
     exec_merge_count(rpt_a, col_a, rpt_b, col_b, rpt_c, permutation_buffer, host_offsets, host_sizes,
                      std::tuple<Borders...>{});
@@ -114,6 +128,28 @@ struct unique_merge_functor_t {
 
     exec_merge_fill(rpt_a, col_a, rpt_b, col_b, rpt_c, col_c, permutation_buffer, host_offsets,
                     host_sizes, std::tuple<Borders...>{});
+
+    constexpr unsigned block_size = 128;
+    const auto blocks = rows / block_size + (rows % block_size != 0);
+    if (blocks != 0 && !col_c.empty()) {
+      util::kernel_call(blocks, block_size,
+          [rows, rpt_a = rpt_a.data(), rpt_b = rpt_b.data(), rpt_c = rpt_c.data(),
+           col_a = col_a.data(), col_b = col_b.data(), col_c = col_c.data()] __device__() {
+            const size_t row = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+            if (row >= rows)
+              return;
+            const index_type begin_a = rpt_a[row];
+            const index_type begin_b = rpt_b[row];
+            const index_type size_a = rpt_a[row + 1] - begin_a;
+            const index_type size_b = rpt_b[row + 1] - begin_b;
+            if (!copy_short_row(size_a, size_b) || (size_a == 0 && size_b == 0))
+              return;
+            const auto source = size_a != 0 ? col_a + begin_a : col_b + begin_b;
+            const auto target = col_c + rpt_c[row];
+            for (index_type i = 0; i < size_a + size_b; ++i)
+              target[i] = source[i];
+          });
+    }
 
     return {std::move(rpt_c), std::move(col_c)};
   }
