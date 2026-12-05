@@ -1,0 +1,63 @@
+{
+  "wait_calls": 397554,
+  "wait_ns": 156394613734,
+  "kernel_overlap_ns": 145193597921,
+  "without_kernel_overlap_ns": 11201015813,
+  "kernels": [
+    {
+      "kernel": "count_nz candidate estimate",
+      "ns": 84624925428,
+      "calls": 148718
+    },
+    {
+      "kernel": "accumulation row binning",
+      "ns": 24374898445,
+      "calls": 44965
+    },
+    {
+      "kernel": "count_nz row permutation",
+      "ns": 16865221635,
+      "calls": 108321
+    },
+    {
+      "kernel": "Thrust vector initialization",
+      "ns": 8734376392,
+      "calls": 64282
+    },
+    {
+      "kernel": "DeviceScanKernel",
+      "ns": 8649787949,
+      "calls": 29459
+    },
+    {
+      "kernel": "merge_path_count",
+      "ns": 1439125521,
+      "calls": 19287
+    },
+    {
+      "kernel": "count_nz bin offsets",
+      "ns": 277384971,
+      "calls": 108540
+    },
+    {
+      "kernel": "fill_nz_pwarp_row",
+      "ns": 127839780,
+      "calls": 5373
+    },
+    {
+      "kernel": "DeviceScanInitKernel",
+      "ns": 45544477,
+      "calls": 24480
+    },
+    {
+      "kernel": "fill_nz_block_row",
+      "ns": 27578291,
+      "calls": 220
+    },
+    {
+      "kernel": "_kernel_agent",
+      "ns": 26915032,
+      "calls": 15313
+    }
+  ]
+}
