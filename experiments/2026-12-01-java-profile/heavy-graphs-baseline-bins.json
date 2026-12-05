@@ -1,0 +1,86 @@
+{
+  "jsonpath": {
+    "classes": {
+      "with_large_rows": 12119,
+      "short_rows_only": 21569,
+      "empty": 115156
+    },
+    "kernel_calls": {
+      "estimate": 148844,
+      "offset": 148844,
+      "permutation": 148844,
+      "short": 30416,
+      "large": 21060
+    },
+    "kernel_ns": {
+      "estimate": 26402922107,
+      "offset": 311570498,
+      "permutation": 21574234306,
+      "short": 414911060,
+      "large": 1018961643
+    }
+  },
+  "jiaozi": {
+    "classes": {
+      "with_large_rows": 3330,
+      "short_rows_only": 10372,
+      "empty": 74345
+    },
+    "kernel_calls": {
+      "estimate": 88047,
+      "offset": 88047,
+      "permutation": 88047,
+      "short": 12858,
+      "large": 5063
+    },
+    "kernel_ns": {
+      "estimate": 2490436280,
+      "offset": 320485605,
+      "permutation": 432451092,
+      "short": 245716264,
+      "large": 209224991
+    }
+  },
+  "avrora": {
+    "classes": {
+      "with_large_rows": 379,
+      "short_rows_only": 15382,
+      "empty": 53206
+    },
+    "kernel_calls": {
+      "estimate": 68967,
+      "offset": 68967,
+      "permutation": 68967,
+      "short": 15515,
+      "large": 547
+    },
+    "kernel_ns": {
+      "estimate": 2130662697,
+      "offset": 403390786,
+      "permutation": 517791137,
+      "short": 259573079,
+      "large": 41823782
+    }
+  },
+  "luindex": {
+    "classes": {
+      "with_large_rows": 401,
+      "short_rows_only": 10007,
+      "empty": 24161
+    },
+    "kernel_calls": {
+      "estimate": 34569,
+      "offset": 34569,
+      "permutation": 34569,
+      "short": 10151,
+      "large": 478
+    },
+    "kernel_ns": {
+      "estimate": 444670657,
+      "offset": 105747084,
+      "permutation": 137714030,
+      "short": 131277616,
+      "large": 21472437
+    }
+  }
+}
