@@ -51,6 +51,9 @@ def main():
         fixtures.extend((1025, left, right, union, alias, disjoint_hint)
                         for left, right in ((a, b), (a, set()), (set(), b), (set(), set()))
                         for alias in (0, 1, 2))
+        sparse_a = {(0, 2 * col) for col in range(63)} | {(128, 7)}
+        sparse_b = {(0, 2 * col + 1) for col in range(64)} | {(127, 2)}
+        fixtures.extend((129, sparse_a, sparse_b, union, alias, disjoint_hint) for alias in (0, 1, 2))
     call('cuBool_Initialize', 0 if args.gpu else 1)
     results = []
     try:

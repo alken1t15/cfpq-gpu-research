@@ -236,6 +236,7 @@ def main():
     candidates.add_argument("--csr-difference", action="store_true", help="Use the verified CUDA CSR difference build")
     candidates.add_argument("--disjoint-union", action="store_true", help="Use the verified CUDA disjoint union build")
     candidates.add_argument("--direct-small-bin", action="store_true", help="Use the CUDA direct small-bin build")
+    candidates.add_argument("--sparse-merge-lanes", action="store_true", help="Use the CUDA sparse merge build")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
@@ -249,7 +250,9 @@ def main():
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.direct_small_bin:
+    if args.sparse_merge_lanes:
+        build = ROOT / "build/gpu-mxm-sparse-merge-lanes"
+    elif args.direct_small_bin:
         build = ROOT / "build/gpu-mxm-direct-small-bin"
     elif args.disjoint_union:
         build = ROOT / "build/gpu-mxm-disjoint-union"
@@ -280,7 +283,9 @@ def main():
     candidate = build != BUILD
     if candidate:
         manifest_dir = build.name
-        if args.direct_small_bin:
+        if args.sparse_merge_lanes:
+            manifest_dir = "mxm-sparse-merge-lanes-relations"
+        elif args.direct_small_bin:
             manifest_dir = "mxm-direct-small-bin-relations"
         elif args.disjoint_union:
             manifest_dir = "mxm-disjoint-union-relations"

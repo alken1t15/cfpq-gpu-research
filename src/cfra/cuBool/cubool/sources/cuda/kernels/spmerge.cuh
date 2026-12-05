@@ -39,9 +39,9 @@ namespace cubool {
         struct SpDisjointMergeFunctor {
             using MatrixType = nsparse::matrix<bool, IndexType, AllocType>;
             using ContainerType = thrust::device_vector<IndexType, AllocType>;
-            static constexpr unsigned lanesPerRow = 4;
             static constexpr unsigned blockSize = 128;
 
+            template <unsigned lanesPerRow>
             static __device__ void scatter(const IndexType* cols, IndexType begin, IndexType end,
                                            const IndexType* other, IndexType otherBegin, IndexType otherEnd,
                                            IndexType* output, unsigned lane) {
@@ -62,6 +62,13 @@ namespace cubool {
             }
 
             MatrixType operator()(const MatrixType& a, const MatrixType& b) {
+                // In sparse matrices most rows have little or no work. Keep cooperative
+                // rows for denser inputs, where the per-row loops can be longer.
+                return a.m_vals + b.m_vals <= a.m_rows ? merge<1>(a, b) : merge<4>(a, b);
+            }
+
+            template <unsigned lanesPerRow>
+            static MatrixType merge(const MatrixType& a, const MatrixType& b) {
                 const auto rows = a.m_rows;
                 const auto nvals = a.m_vals + b.m_vals;
                 ContainerType rowOffsets(size_t(rows) + 1);
@@ -90,8 +97,8 @@ namespace cubool {
                         if (row + 1 == rows)
                             outOffsets[row + 1] = nvals;
                     }
-                    scatter(aCols, aBegin, aEnd, bCols, bBegin, bEnd, outCols, lane);
-                    scatter(bCols, bBegin, bEnd, aCols, aBegin, aEnd, outCols, lane);
+                    scatter<lanesPerRow>(aCols, aBegin, aEnd, bCols, bBegin, bEnd, outCols, lane);
+                    scatter<lanesPerRow>(bCols, bBegin, bEnd, aCols, aBegin, aEnd, outCols, lane);
                 });
                 return MatrixType(std::move(columns), std::move(rowOffsets), rows, a.m_cols, nvals);
             }
