@@ -1,5 +1,6 @@
 """Compare complete start-symbol relations for matched CUDA builds."""
 import csv
+import filecmp
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,7 @@ large_row_fix = "--large-row-fix" in sys.argv[2:]
 count_safety = "--count-safety" in sys.argv[2:]
 merge_avrora = "--merge-metadata-avrora" in sys.argv[2:]
 merge_metadata = "--merge-metadata" in sys.argv[2:] or merge_avrora
+csr_difference = "--csr-difference" in sys.argv[2:]
 empty_size_read = "--empty-size-read" in sys.argv[2:]
 empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
@@ -56,7 +58,7 @@ right_store = right_store_graph is not None
 cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
-        reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read, store_filter, right_store, right_load, left_load)) > 1:
+        reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read, csr_difference, store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
     manifest = json.loads((out.parent / "lazy-streams-build/manifest.json").read_text())
@@ -73,6 +75,15 @@ elif large_row_fix:
         str(path.relative_to(root)): runner["sha256"](path) for path in fixed_paths
     }}}
     cases = {graph: cases[graph] for graph in ("xz", "luindex", "avrora")}
+elif csr_difference:
+    builds = {"baseline": root / "build/gpu-mxm-empty-size-read",
+              "trial": root / "build/gpu-mxm-csr-difference"}
+    hashes = json.loads((data / "mxm-empty-size-read-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
+    }}}
+    cases = {"apache": "c_alias.cnf", "arch": "c_alias.cnf"}
 elif empty_csr_scan or empty_size_read:
     baseline_build = "gpu-mxm-empty-csr-scan" if empty_size_read else "gpu-mxm-empty-product"
     trial_build = "gpu-mxm-empty-size-read" if empty_size_read else "gpu-mxm-empty-csr-scan"
@@ -156,12 +167,12 @@ with TemporaryDirectory() as work:
             build = root / f"build/gpu-lazy-streams-{variant}"
         if large_row_fix:
             build = fixed_build if variant == "trial" else root / "build/gpu-lazy-streams-trial"
-        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read:
+        if count_safety or merge_metadata or small_bin_scan or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or csr_difference:
             build = builds[variant]
         if store_filter or right_store or right_load or left_load:
             build = root / "build" / filter_build_name
         uses_working_source = (filter_trial or count_safety or merge_metadata or small_bin_scan
-                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or store_filter or right_store or right_load or left_load
+                               or reuse_mxm_bins or permutation_no_init or estimate_subwarp or empty_product or empty_csr_scan or empty_size_read or csr_difference or store_filter or right_store or right_load or left_load
                                or (large_row_fix and variant == "trial"))
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
@@ -277,6 +288,14 @@ with TemporaryDirectory() as work:
             throw std::runtime_error("Failed to write relation");
     }
 """)
+        if csr_difference:
+            code = code.replace(
+                "            pairs.write(reinterpret_cast<const char*>(&rows[i])",
+                """            if (i > 0 && (rows[i] < rows[i - 1] ||
+                          (rows[i] == rows[i - 1] && cols[i] <= cols[i - 1])))
+                throw std::runtime_error("Relation is not sorted and unique");
+            pairs.write(reinterpret_cast<const char*>(&rows[i])""",
+            )
         generated = work / f"{variant}.cpp"
         generated.write_text(code)
         flags = []
@@ -301,7 +320,7 @@ with TemporaryDirectory() as work:
         repeated = (filter_trial or stream_trial or right_store or right_load or left_load
                     or total_filters or merge_metadata or small_bin_scan or reuse_mxm_bins or (permutation_no_init and not permutation_jsonpath))
         reverse_trial = estimate_subwarp and "--reverse-order" in sys.argv[2:]
-        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial else 3 if repeated else 1)
+        schedule = [(graph, query, pair) for pair in range(2 if reverse_trial or csr_difference else 3 if repeated else 1)
                     for graph, query in cases.items()
                     if not (reuse_mxm_bins and graph == "jsonpath")]
         if reuse_mxm_bins:
@@ -316,7 +335,7 @@ with TemporaryDirectory() as work:
             order = tuple(binaries) if (pair + reverse_trial) % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
-                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated or reverse_trial
+                stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated or reverse_trial or csr_difference
                               else f"{graph}-{variant}")
                 pairs = stem.with_suffix(".bin")
                 env = dict(os.environ, LD_LIBRARY_PATH=str(library), CFRA_RELATION_PATH=str(pairs))
@@ -331,7 +350,19 @@ with TemporaryDirectory() as work:
                     except subprocess.TimeoutExpired:
                         rc = "timeout"
                 elapsed = time.monotonic() - started
-                if rc == 0 and pairs.is_file():
+                if csr_difference and rc == 0 and pairs.is_file():
+                    size = pairs.stat().st_size
+                    records = size // 8
+                    if size % 8:
+                        raise ValueError(f"Truncated relation {pairs}")
+                    relations[variant] = pairs
+                    analysis = re.search(r"^AnalysisTime:\s*([0-9.]+)$",
+                                         stem.with_suffix(".stdout").read_text(), re.MULTILINE)
+                    if analysis is None:
+                        raise ValueError(f"Missing AnalysisTime in {stem}")
+                    row["variants"][variant] = dict(exit=rc, records=records, unique=records,
+                                                    analysis_seconds=float(analysis[1]))
+                elif rc == 0 and pairs.is_file():
                     entries = list(struct.iter_unpack("=II", pairs.read_bytes()))
                     relations[variant] = set(entries)
                     row["variants"][variant] = dict(exit=rc, records=len(entries), unique=len(relations[variant]))
@@ -344,7 +375,9 @@ with TemporaryDirectory() as work:
                     if match:
                         skipped, checked = map(int, match.groups())
                         row["variants"][variant].update(skipped=skipped, checked=checked)
-            row["equal"] = (len(relations) == 2 and relations["baseline"] == relations["trial"]
+            row["equal"] = (len(relations) == 2 and (
+                            filecmp.cmp(relations["baseline"], relations["trial"], shallow=False) if csr_difference
+                            else relations["baseline"] == relations["trial"])
                             and all(r.get("records") == r.get("unique") == row["expected"]
                                     for r in row["variants"].values()))
             failed |= not row["equal"]
