@@ -35,6 +35,8 @@ flock data/flpq-all/overnight-count-host-bins.lock \
 
 На GPU пройдены 44/44 проверок примитивов, 864/864 сравнений умножения, 140/140 граничных и 8/8 проверок длинных строк, 27/27 проверок языка и графа. Побайтовое сравнение полных отношений прошло во всех четырёх парах.
 
+Каталог `scripts/check-gpu-flpq-data.py --disjoint-union --algo incremental --timeout 1200 --case-list experiments/2026-12-01-java-profile/store-filter-cases.csv --out data/flpq-all/disjoint-union-catalog` подтвердил 16/16 эталонных количеств. Хеши нормализованных входов совпали с каталогом версии с CSR-разностью. [Результаты каталога](disjoint-union-catalog.jsonl).
+
 ## Результаты
 
 | Граф | Полных пар | Анализ, база → кандидат, медиана | Время процесса, база → кандидат, медиана |
@@ -45,6 +47,8 @@ flock data/flpq-all/overnight-count-host-bins.lock \
 Кандидат быстрее в обеих парах на каждом графе. [Повторы и SHA входов](mxm-disjoint-union-results.jsonl), [SHA сборок и бинарников проверки](mxm-disjoint-union-manifest.json).
 
 В отдельном профиле `--disjoint-union` время API объединения на `arch` сократилось с 11,09 до 0,91 с. На `apache` время API объединения сократилось с 23,83 до 8,08 с, при этом время внутри `cuBool_Matrix_Free` выросло с 2,36 до 10,49 с. После обновления накопителя `MatrixStore::replace` вызывает `cuBool_Matrix_Free` для старой матрицы. CUDA-бэкенд освобождает память через `cudaFree`. Время API учитывает ожидание завершения асинхронных операций. [Операционные замеры](disjoint-union-set-ops.json), [CUDA Runtime API 12.4](https://docs.nvidia.com/cuda/archive/12.4.0/cuda-runtime-api/group__CUDART__MEMORY.html).
+
+В отдельной трассе `apache` через `nsys profile --trace=cuda --sample=none --cpuctxsw=none --export=sqlite` длительность интервалов `cudaFree` составила 16,35 с. Из них 12,48 с пересеклись с выполнением 535 CUDA-ядер специализированного объединения. Интервалы определены по именам CUDA-вызовов и ядер в SQLite, пересекающиеся отрезки времени объединены перед суммированием. Эти числа относятся к запуску с Nsight. Результат запроса совпал с эталоном. Файлы трассы под `data/flpq-all/disjoint-union-free-trace`. [Сводка CUDA-трассы](disjoint-union-free-trace.json).
 
 ## Вывод
 
