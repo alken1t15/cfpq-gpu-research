@@ -1,5 +1,7 @@
 """Small declared-language checks; grammar semantics are explicit per fixture."""
+import argparse
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -10,6 +12,7 @@ CASES = [
     ('chain', '0 1 a\n1 2 a\n', 'S A\nA a\n', [(0, 1), (1, 2)]),
     ('epsilon_chain', '0 1 a\n', 'S A\nA\n', [(0, 0), (1, 1)]),
     ('epsilon_product', '0 1 a\n', 'S A B\nA\nB a\n', [(0, 1)]),
+    ('epsilon_isolated_vertex', '0 2 a\n', 'S A\nA\n', [(0, 0), (1, 1), (2, 2)]),
     ('duplicates_loop', '0 0 a\n0 0 a\n0 1 a\n', 'S a\nS S S\n', [(0, 0), (0, 1)]),
     ('absent_terminal', '0 1 a\n', 'S b\n', []),
     # Same indexed language spelled explicitly and with README template syntax.
@@ -23,18 +26,25 @@ CASES = [
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--gpu-build', type=Path, help='Run the CUDA build in this directory')
+    parser.add_argument('--out', type=Path, default=OUT)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    build = args.gpu_build.resolve() if args.gpu_build else ROOT / 'src/cfra/build-cpu-gcc13'
+    env = dict(os.environ, LD_LIBRARY_PATH=str(build / 'cuBool/cubool'))
+    env.pop('LD_PRELOAD', None)
+    backend = [] if args.gpu_build else ['--cpu']
     results = []
     for name, edges, rules, pairs in CASES:
-        directory = OUT / name
+        directory = args.out / name
         directory.mkdir(exist_ok=True)
         graph, grammar = directory / 'graph.txt', directory / 'grammar.cnf'
         graph.write_text(edges)
         grammar.write_text(rules + 'Count:\nS\n')
         for algo in ('base', 'incremental', 'lazy'):
-            run = subprocess.run([str(ROOT / 'src/cfra/build-cpu-gcc13/cfra'),
-                '--graph', str(graph), '--grammar', str(grammar), '--algo', algo, '--cpu'],
-                capture_output=True, text=True, timeout=15)
+            run = subprocess.run([str(build / 'cfra'), '--graph', str(graph), '--grammar', str(grammar),
+                                  '--algo', algo, *backend], env=env, capture_output=True, text=True, timeout=15)
             match = re.search(r'#SEdges:\s*(\d+)', run.stdout)
             actual = int(match.group(1)) if match else None
             results.append({'case': name, 'algo': algo, 'expected_pairs': pairs,
@@ -42,7 +52,7 @@ def main():
                 'passed': run.returncode == 0 and actual == len(pairs),
                 'stdout': run.stdout, 'stderr': run.stderr})
             print(name, algo, len(pairs), actual, results[-1]['passed'])
-    (OUT / 'results.json').write_text(json.dumps(results, indent=2))
+    (args.out / 'results.json').write_text(json.dumps(results, indent=2))
     return 0 if all(r['passed'] for r in results) else 1
 
 
