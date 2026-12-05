@@ -32,9 +32,11 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     build = args.gpu_build.resolve() if args.gpu_build else ROOT / 'src/cfra/build-cpu-gcc13'
-    env = dict(os.environ, LD_LIBRARY_PATH=str(build / 'cuBool/cubool'))
-    env.pop('LD_PRELOAD', None)
-    backend = [] if args.gpu_build else ['--cpu']
+    env, backend = None, ['--cpu']
+    if args.gpu_build:
+        env = dict(os.environ, LD_LIBRARY_PATH=str(build / 'cuBool/cubool'))
+        env.pop('LD_PRELOAD', None)
+        backend = []
     results = []
     for name, edges, rules, pairs in CASES:
         directory = args.out / name
