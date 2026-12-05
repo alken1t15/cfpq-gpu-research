@@ -1,0 +1,439 @@
+{
+  "graph": "leela",
+  "grammar": "aa.cnf",
+  "expected": 662466,
+  "inputs": {
+    "graph.txt": "feaef10bdc99236f0e05718149619f52aad4105dc70b2770180cc7b2f2820ecb",
+    "aa.cnf": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483"
+  },
+  "builds": {
+    "build/gpu-mxm-direct-small-bin/cfra": "f4efac68310468fea34d041d97df2f074816ef801bbe4a4f0c54c04acdcc4ab8",
+    "build/gpu-mxm-direct-small-bin/cuBool/cubool/libcubool.so": "5282f052180cb3e1c5f499bb13743d5b91ffdb1d3684fc3f4614d9d066fd3b4b"
+  },
+  "profiler": "NVIDIA Nsight Systems version 2026.1.3.425-261338342291v0",
+  "timer_sha256": "8da21315dcd54705e39bb755d9d93547cbe47d75839eb29a9c973a8b7bd89522",
+  "command": [
+    "nsys",
+    "profile",
+    "--trace=cuda",
+    "--sample=none",
+    "--cpuctxsw=none",
+    "--export=sqlite",
+    "--env-var=LD_PRELOAD=/mnt/d/semen_task_avtomat/data/flpq-all/followup-mxm-trace/cubool-timer.so",
+    "--output=/mnt/d/semen_task_avtomat/data/flpq-all/followup-mxm-trace/leela/cuda",
+    "/mnt/d/semen_task_avtomat/build/gpu-mxm-direct-small-bin/cfra",
+    "--graph",
+    "/tmp/tmp63rsije4/graph.txt",
+    "--grammar",
+    "/tmp/tmp63rsije4/aa.cnf",
+    "--algo",
+    "incremental"
+  ],
+  "actual": 662466,
+  "traced_analysis_seconds": 15.6539,
+  "matrix_api": {
+    "cuBool_MxM": {
+      "calls": 33737,
+      "ns": 12758042227
+    },
+    "cuBool_Matrix_EWiseAdd": {
+      "calls": 2854,
+      "ns": 300111461
+    },
+    "cuBool_Matrix_EWiseMulInverted": {
+      "calls": 2961,
+      "ns": 627300384
+    },
+    "cuBool_Matrix_ExtractPairs": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_New": {
+      "calls": 39374,
+      "ns": 70845639
+    },
+    "cuBool_Matrix_Free": {
+      "calls": 40207,
+      "ns": 968625224
+    },
+    "cuBool_Matrix_Duplicate": {
+      "calls": 833,
+      "ns": 98539702
+    },
+    "cuBool_Matrix_Build": {
+      "calls": 1666,
+      "ns": 737348423
+    },
+    "cuBool_Matrix_Nvals": {
+      "calls": 43014,
+      "ns": 11024521
+    },
+    "cuBool_Matrix_SetElement": {
+      "calls": 47665,
+      "ns": 921553
+    }
+  },
+  "runtime_api": [
+    {
+      "name": "cudaStreamSynchronize_v3020",
+      "calls": 187148,
+      "ns": 4006501231
+    },
+    {
+      "name": "cudaMemcpyAsync_v3020",
+      "calls": 81286,
+      "ns": 3442694091
+    },
+    {
+      "name": "cudaMalloc_v3020",
+      "calls": 169177,
+      "ns": 2631698613
+    },
+    {
+      "name": "cudaFree_v3020",
+      "calls": 169177,
+      "ns": 2049939418
+    },
+    {
+      "name": "cudaLaunchKernel_v7000",
+      "calls": 169550,
+      "ns": 1624067082
+    },
+    {
+      "name": "cudaMemsetAsync_v3020",
+      "calls": 35328,
+      "ns": 296385263
+    },
+    {
+      "name": "cudaDeviceSynchronize_v3020",
+      "calls": 4465,
+      "ns": 162414145
+    },
+    {
+      "name": "cudaStreamCreate_v3020",
+      "calls": 150,
+      "ns": 933748
+    },
+    {
+      "name": "cudaStreamDestroy_v5050",
+      "calls": 150,
+      "ns": 368952
+    },
+    {
+      "name": "cuModuleGetLoadingMode",
+      "calls": 1,
+      "ns": 3778
+    },
+    {
+      "name": "cudaGetDeviceProperties_v12000",
+      "calls": 1,
+      "ns": 2849
+    }
+  ],
+  "kernels": [
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::row_index_res_t nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)2, (unsigned long)1024>, (unsigned long)4096, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)512>, (unsigned long)2048, (unsigned long)4096, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)256>, (unsigned long)1024, (unsigned long)2048, (unsigned long)2>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)512, (unsigned long)1024, (unsigned long)3>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)256, (unsigned long)512, (unsigned long)4>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)128, (unsigned long)256, (unsigned long)5>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)64>, (unsigned long)64, (unsigned long)128, (unsigned long)6>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)32>, (unsigned long)32, (unsigned long)64, (unsigned long)7>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)0, (unsigned long)256>, (unsigned long)0, (unsigned long)32, (unsigned long)8>>(unsigned int, unsigned int, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda() (instance 1)]>(T1)",
+      "calls": 33737,
+      "ns": 834693219
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::__uninitialized_fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, unsigned int>, unsigned long>, thrust::THRUST_200302_860_NS::cuda_cub::__uninitialized_fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, unsigned int>, unsigned long>(T2, T3)",
+      "calls": 91225,
+      "ns": 258139550
+    },
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<cubool::kernels::SpDisjointMergeFunctor<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()(const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &)::[lambda() (instance 1)]>(T1)",
+      "calls": 2457,
+      "ns": 164284030
+    },
+    {
+      "name": "void nsparse::fill_nz_pwarp_row<unsigned int, (unsigned int)4, (unsigned int)256, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, T1)",
+      "calls": 4460,
+      "ns": 73557455
+    },
+    {
+      "name": "void nsparse::count_nz_pwarp_row<unsigned int, (unsigned int)4, (unsigned int)256, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, T1)",
+      "calls": 4460,
+      "ns": 41215460
+    },
+    {
+      "name": "void cub::CUB_200302_860_NS::DeviceScanKernel<cub::CUB_200302_860_NS::DeviceScanPolicy<unsigned int, thrust::THRUST_200302_860_NS::plus<void>>::Policy900, thrust::THRUST_200302_860_NS::detail::normal_iterator<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>>, thrust::THRUST_200302_860_NS::detail::normal_iterator<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>>, cub::CUB_200302_860_NS::ScanTileState<unsigned int, (bool)1>, thrust::THRUST_200302_860_NS::plus<void>, cub::CUB_200302_860_NS::detail::InputValue<unsigned int, unsigned int *>, int, unsigned int>(T2, T3, T4, int, T5, T6, T7)",
+      "calls": 8534,
+      "ns": 34764116
+    },
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<void cubool::kernels::SpVectorEWiseMultInverted<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::launch<(bool)0>(const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, unsigned int *, unsigned int)::[lambda() (instance 1)]>(T1)",
+      "calls": 2565,
+      "ns": 24892951
+    },
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<void cubool::kernels::SpVectorEWiseMultInverted<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::launch<(bool)1>(const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, unsigned int *, unsigned int)::[lambda() (instance 1)]>(T1)",
+      "calls": 2457,
+      "ns": 14523062
+    },
+    {
+      "name": "void cub::CUB_200302_860_NS::DeviceScanInitKernel<cub::CUB_200302_860_NS::ScanTileState<unsigned int, (bool)1>>(T1, int)",
+      "calls": 10038,
+      "ns": 14334387
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 81,
+      "ns": 7053752
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 81,
+      "ns": 6846961
+    },
+    {
+      "name": "void nsparse::merge_path_fill<unsigned int, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 1504,
+      "ns": 5689937
+    },
+    {
+      "name": "void nsparse::merge_path_count<unsigned int, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 1504,
+      "ns": 5204373
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 2)], void>>, long>, thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 2)], void>>, long>(T2, T3)",
+      "calls": 1504,
+      "ns": 4511922
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>, thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>(T2, T3)",
+      "calls": 1504,
+      "ns": 4165422
+    },
+    {
+      "name": "void cub::CUB_200302_860_NS::DeviceScanKernel<cub::CUB_200302_860_NS::DeviceScanPolicy<unsigned int, thrust::THRUST_200302_860_NS::plus<void>>::Policy900, thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, cub::CUB_200302_860_NS::ScanTileState<unsigned int, (bool)1>, thrust::THRUST_200302_860_NS::plus<void>, cub::CUB_200302_860_NS::detail::InputValue<unsigned int, unsigned int *>, int, unsigned int>(T2, T3, T4, int, T5, T6, T7)",
+      "calls": 1504,
+      "ns": 4057648
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::__fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, int>, long>, thrust::THRUST_200302_860_NS::cuda_cub::__fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, int>, long>(T2, T3)",
+      "calls": 1504,
+      "ns": 2144198
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)128>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 33,
+      "ns": 1314912
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)128>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 33,
+      "ns": 1180512
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::row_index_res_t nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)2, (unsigned long)1024>, (unsigned long)4096, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)512>, (unsigned long)2048, (unsigned long)4096, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)256>, (unsigned long)1024, (unsigned long)2048, (unsigned long)2>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)512, (unsigned long)1024, (unsigned long)3>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)256, (unsigned long)512, (unsigned long)4>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)128, (unsigned long)256, (unsigned long)5>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)64>, (unsigned long)64, (unsigned long)128, (unsigned long)6>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)32>, (unsigned long)32, (unsigned long)64, (unsigned long)7>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)0, (unsigned long)256>, (unsigned long)0, (unsigned long)32, (unsigned long)8>>(unsigned int, unsigned int, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>, thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::row_index_res_t nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)2, (unsigned long)1024>, (unsigned long)4096, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)512>, (unsigned long)2048, (unsigned long)4096, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)256>, (unsigned long)1024, (unsigned long)2048, (unsigned long)2>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)512, (unsigned long)1024, (unsigned long)3>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)256, (unsigned long)512, (unsigned long)4>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)128, (unsigned long)256, (unsigned long)5>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)64>, (unsigned long)64, (unsigned long)128, (unsigned long)6>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)32>, (unsigned long)32, (unsigned long)64, (unsigned long)7>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)0, (unsigned long)256>, (unsigned long)0, (unsigned long)32, (unsigned long)8>>(unsigned int, unsigned int, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>(T2, T3)",
+      "calls": 87,
+      "ns": 1088034
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)256>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 29,
+      "ns": 821988
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)256>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 29,
+      "ns": 753251
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)512>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 4,
+      "ns": 305761
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)512>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 4,
+      "ns": 292417
+    },
+    {
+      "name": "void nsparse::merge_path_fill<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 74,
+      "ns": 263329
+    }
+  ],
+  "activity": {
+    "kernel": {
+      "calls": 169550,
+      "sum_ns": 1507813053,
+      "union_ns": 1506201564
+    },
+    "memcpy": {
+      "calls": 81286,
+      "sum_ns": 272358159,
+      "union_ns": 272358159
+    },
+    "memset": {
+      "calls": 35328,
+      "sum_ns": 49982648,
+      "union_ns": 49982648
+    }
+  },
+  "copies": [
+    {
+      "kind": 2,
+      "label": "Device-to-Host",
+      "transfer_bytes": 36,
+      "calls": 33737,
+      "ns": 163953368
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 190664,
+      "calls": 1667,
+      "ns": 59470545
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 8,
+      "calls": 31199,
+      "ns": 28636381
+    },
+    {
+      "kind": 2,
+      "label": "Device-to-Host",
+      "transfer_bytes": 4,
+      "calls": 8534,
+      "ns": 10747014
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 190664,
+      "calls": 1626,
+      "ns": 4200459
+    },
+    {
+      "kind": 2,
+      "label": "Device-to-Host",
+      "transfer_bytes": 24,
+      "calls": 1504,
+      "ns": 1867528
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 4,
+      "calls": 661,
+      "ns": 1087750
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 8,
+      "calls": 187,
+      "ns": 308707
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 16,
+      "calls": 177,
+      "ns": 285697
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 4,
+      "calls": 538,
+      "ns": 267905
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 12,
+      "calls": 129,
+      "ns": 209568
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 28,
+      "calls": 60,
+      "ns": 96416
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 233328,
+      "calls": 2,
+      "ns": 91105
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 16,
+      "calls": 174,
+      "ns": 86209
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 36,
+      "calls": 51,
+      "ns": 82400
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 20,
+      "calls": 51,
+      "ns": 81504
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 12,
+      "calls": 158,
+      "ns": 78176
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 24,
+      "calls": 42,
+      "ns": 69856
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 32,
+      "calls": 41,
+      "ns": 66113
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 40,
+      "calls": 29,
+      "ns": 46752
+    }
+  ],
+  "copy_totals": [
+    {
+      "kind": "Device-to-Host",
+      "calls": 43775,
+      "bytes": 1284764,
+      "ns": 176567910
+    },
+    {
+      "kind": "Host-to-Device",
+      "calls": 34259,
+      "bytes": 318786916,
+      "ns": 88929554
+    },
+    {
+      "kind": "Device-to-Device",
+      "calls": 3252,
+      "bytes": 310483100,
+      "ns": 6860695
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "command_line": "cfg_bench -t -a CFL_adv",
+  "luindex": {
+    "-efbl": [
+      {
+        "pairs": 9677,
+        "seconds": 0.3396
+      },
+      {
+        "pairs": 9677,
+        "seconds": 0.3087
+      },
+      {
+        "pairs": 9677,
+        "seconds": 0.2961
+      }
+    ],
+    "-efl": [
+      {
+        "pairs": 9677,
+        "seconds": 7.0428
+      },
+      {
+        "pairs": 9677,
+        "seconds": 6.5391
+      },
+      {
+        "pairs": 9677,
+        "seconds": 6.5356
+      }
+    ],
+    "-efb": [
+      {
+        "pairs": 9677,
+        "seconds": 1.2469
+      },
+      {
+        "pairs": 9677,
+        "seconds": 0.3445
+      },
+      {
+        "pairs": 9677,
+        "seconds": 0.3464
+      }
+    ]
+  },
+  "unigraph_3_flat": {
+    "event": "cpu-clock",
+    "sample_hz": 199,
+    "result": "Result: 52471840 (Return code: 0) [OK] (27.8839 sec)",
+    "recorder": [
+      "[ perf record: Woken up 1 times to write data ]",
+      "[ perf record: Captured and wrote 1.645 MB /mnt/d/semen_task_avtomat/data/flpq-all/cfl-adv-perf/unigraph_3-flat.perf.data (42631 samples) ]"
+    ],
+    "profile": [
+      "# Total Lost Samples: 0",
+      "# Samples: 42K of event 'cpu-clock'",
+      "# Event count (approx.): 214226103875",
+      "    28.35%  [.] GB_AxB_saxpy3_sym_ss._omp_fn.0            libgraphblas.so.10.5.1                         -      -",
+      "    28.03%  [.] GB__Asaxpy3B_noM__any_pair_iso._omp_fn.1  libgraphblas.so.10.5.1                         -      -",
+      "    13.97%  [.] GB__Asaxpy3B_noM__any_pair_iso._omp_fn.3  libgraphblas.so.10.5.1                         -      -",
+      "    13.12%  [.] GB_AxB_saxpy3_sym_sh._omp_fn.0            libgraphblas.so.10.5.1                         -      -",
+      "     4.66%  [k] clear_page_erms                           [kernel.kallsyms]                              -      -",
+      "     1.70%  [.] GB_jit_kernel._omp_fn.1                   libGB_jit__subassign_06s__7ffc507f00030111.so  -      -",
+      "     1.57%  [.] GB_jit_kernel._omp_fn.3                   libGB_jit__subassign_06s__7ffc507f00030111.so  -      -",
+      "     1.33%  [.] __memmove_evex_unaligned_erms             libc.so.6                                      -      -",
+      "     1.28%  [.] 0x00000000000262d2                        libgomp.so.1.0.0                               -      -",
+      "     1.04%  [.] GB_add_phase2._omp_fn.0                   libgraphblas.so.10.5.1                         -      -"
+    ]
+  }
+}
