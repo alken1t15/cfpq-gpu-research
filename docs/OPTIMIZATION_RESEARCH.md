@@ -137,3 +137,11 @@
 Команды: validate-large-row-fix.sh gpu-mxm-empty-size-read и check-relations.py data/flpq-all/mxm-empty-size-read-relations --empty-size-read. Одна пара на каждый из avrora, luindex и jsonpath, сравнение полных отношений.
 
 Одна пара на граф без профилировщика. avrora 55,83 → 50,21 с (−10,1%), luindex 29,66 → 27,90 с (−5,9%), jsonpath 381,94 → 374,13 с (−2,0%). Полные отношения 3/3, матричные проверки 864/864, граничные 140/140 и длинные 8/8. Устойчивость ещё не измерялась. [Замеры](../experiments/2026-12-01-java-profile/mxm-empty-size-read-results.jsonl).
+
+## Обратный порядок перестановки и сброс счётчиков групп
+
+На прежних бинарниках check-relations.py data/flpq-all/mxm-empty-permutation-reverse --empty-permutation --reverse-order выполняет одну дополнительную пару на avrora, luindex и jsonpath, начиная с кандидата. Сверяются полные отношения.
+
+Отдельный кандидат 389b688 строится от ed6885e, без раннего возврата внутри kernel перестановки. Единственное изменение в CUDA — ядро смещений читает длину каждой из девяти групп, добавляет её к сумме и затем сбрасывает счётчик. Удалён второй cudaMemsetAsync. Сброс перед оценкой кандидатов сохранён, дальнейшая перестановка работает в том же потоке и получает нулевые счётчики. Кандидат сравнивается с gpu-mxm-empty-size-read, независимо от результата обратного порядка.
+
+Команды: validate-large-row-fix.sh gpu-mxm-fused-bin-reset, check-relations.py data/flpq-all/mxm-fused-bin-reset-relations --fused-bin-reset. Одна пара на каждый из avrora, luindex, jsonpath, без профилировщика. Сборка и замеры начинаются после предыдущей серии.
