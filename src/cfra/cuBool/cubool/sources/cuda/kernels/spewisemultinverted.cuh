@@ -22,8 +22,8 @@
 /* SOFTWARE.                                                                      */
 /**********************************************************************************/
 
-#ifndef CUBOOL_SPEWISEMULT_CUH
-#define CUBOOL_SPEWISEMULT_CUH
+#ifndef CUBOOL_SPEWISEMULTINVERTED_CUH
+#define CUBOOL_SPEWISEMULTINVERTED_CUH
 
 #include <nsparse/detail/util.h>
 #include <nsparse/matrix.h>
@@ -69,7 +69,7 @@ namespace cubool {
                 return MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
             }
 
-        private:
+            // CUDA extended device lambdas require an accessible enclosing function.
             template<bool Fill>
             static void launch(const MatrixType& a, const MatrixType& b,
                                ContainerType<IndexType>& offsets, IndexType* columns,
@@ -130,4 +130,4 @@ namespace cubool {
     }
 }
 
-#endif //CUBOOL_SPEWISEMULT_CUH
+#endif //CUBOOL_SPEWISEMULTINVERTED_CUH
