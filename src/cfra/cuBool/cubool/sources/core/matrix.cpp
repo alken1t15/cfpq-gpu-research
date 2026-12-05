@@ -275,7 +275,8 @@ namespace cubool {
         mHnd->kronecker(*a->mHnd, *b->mHnd, false);
     }
 
-    void Matrix::eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {
+    void Matrix::eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime,
+                          bool inputsDisjoint) {
         const auto* a = dynamic_cast<const Matrix*>(&aBase);
         const auto* b = dynamic_cast<const Matrix*>(&bBase);
 
@@ -296,7 +297,7 @@ namespace cubool {
         this->releaseCache();
 
         if (checkTime) {
-            TIMER_ACTION(timer, mHnd->eWiseAdd(*a->mHnd, *b->mHnd, false));
+            TIMER_ACTION(timer, mHnd->eWiseAdd(*a->mHnd, *b->mHnd, false, inputsDisjoint));
 
             LogStream stream(*Library::getLogger());
             stream << Logger::Level::Info
@@ -309,7 +310,7 @@ namespace cubool {
             return;
         }
 
-        mHnd->eWiseAdd(*a->mHnd, *b->mHnd, false);
+        mHnd->eWiseAdd(*a->mHnd, *b->mHnd, false, inputsDisjoint);
     }
 
     void Matrix::eWiseMult(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {

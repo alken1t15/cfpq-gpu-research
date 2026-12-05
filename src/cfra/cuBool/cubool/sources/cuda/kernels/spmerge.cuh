@@ -35,6 +35,68 @@
 namespace cubool {
     namespace kernels {
 
+        template <typename IndexType, typename AllocType>
+        struct SpDisjointMergeFunctor {
+            using MatrixType = nsparse::matrix<bool, IndexType, AllocType>;
+            using ContainerType = thrust::device_vector<IndexType, AllocType>;
+            static constexpr unsigned lanesPerRow = 4;
+            static constexpr unsigned blockSize = 128;
+
+            static __device__ void scatter(const IndexType* cols, IndexType begin, IndexType end,
+                                           const IndexType* other, IndexType otherBegin, IndexType otherEnd,
+                                           IndexType* output, unsigned lane) {
+                for (size_t pos = size_t(begin) + lane; pos < end; pos += lanesPerRow) {
+                    const IndexType col = cols[pos];
+                    auto first = otherBegin;
+                    auto last = otherEnd;
+                    while (first < last) {
+                        const auto mid = first + (last - first) / 2;
+                        if (other[mid] < col)
+                            first = mid + 1;
+                        else
+                            last = mid;
+                    }
+                    // Sum the ranks in the two row segments, including their preceding rows.
+                    output[pos + first] = col;
+                }
+            }
+
+            MatrixType operator()(const MatrixType& a, const MatrixType& b) {
+                const auto rows = a.m_rows;
+                const auto nvals = a.m_vals + b.m_vals;
+                ContainerType rowOffsets(size_t(rows) + 1);
+                ContainerType columns(nvals);
+                const auto* aOffsets = thrust::raw_pointer_cast(a.m_row_index.data());
+                const auto* bOffsets = thrust::raw_pointer_cast(b.m_row_index.data());
+                const auto* aCols = thrust::raw_pointer_cast(a.m_col_index.data());
+                const auto* bCols = thrust::raw_pointer_cast(b.m_col_index.data());
+                auto* outOffsets = thrust::raw_pointer_cast(rowOffsets.data());
+                auto* outCols = thrust::raw_pointer_cast(columns.data());
+
+                constexpr unsigned rowsPerBlock = blockSize / lanesPerRow;
+                const auto blocks = rows / rowsPerBlock + (rows % rowsPerBlock != 0);
+                nsparse::util::kernel_call(blocks, blockSize, [=] __device__() {
+                    const auto tid = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+                    const auto row = tid / lanesPerRow;
+                    if (row >= rows)
+                        return;
+                    const unsigned lane = threadIdx.x % lanesPerRow;
+                    const auto aBegin = aOffsets[row];
+                    const auto aEnd = aOffsets[row + 1];
+                    const auto bBegin = bOffsets[row];
+                    const auto bEnd = bOffsets[row + 1];
+                    if (lane == 0) {
+                        outOffsets[row] = aBegin + bBegin;
+                        if (row + 1 == rows)
+                            outOffsets[row + 1] = nvals;
+                    }
+                    scatter(aCols, aBegin, aEnd, bCols, bBegin, bEnd, outCols, lane);
+                    scatter(bCols, bBegin, bEnd, aCols, aBegin, aEnd, outCols, lane);
+                });
+                return MatrixType(std::move(columns), std::move(rowOffsets), rows, a.m_cols, nvals);
+            }
+        };
+
 #if CUBOOL_USE_NSPARSE_MERGE_FUNCTOR
         template <typename IndexType, typename AllocType>
         class SpMergeFunctor {

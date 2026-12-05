@@ -190,7 +190,7 @@ namespace cubool {
         this->mData = std::move(out);
     }
 
-    void SqMatrix::eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {
+    void SqMatrix::eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime, bool) {
         auto a = dynamic_cast<const SqMatrix*>(&aBase);
         auto b = dynamic_cast<const SqMatrix*>(&bBase);
 

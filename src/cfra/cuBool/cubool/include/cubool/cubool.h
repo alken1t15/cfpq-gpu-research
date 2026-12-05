@@ -99,7 +99,9 @@ typedef enum cuBool_Hint {
     /** Performs time measurement and logs elapsed operation time */
     CUBOOL_HINT_TIME_CHECK = 512,
     /** Transpose matrix before operation */
-    CUBOOL_HINT_TRANSPOSE = 1024
+    CUBOOL_HINT_TRANSPOSE = 1024,
+    /** The input matrices of an element-wise union share no coordinates */
+    CUBOOL_HINT_INPUTS_DISJOINT = 2048
 } cuBool_Hint;
 
 /** Hit mask */
@@ -515,6 +517,7 @@ CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_Reduce2(
  *          dim(right) = M x N
  *
  * @note Pass `CUBOOL_HINT_TIME_CHECK` hint to measure operation time
+ * @note Pass `CUBOOL_HINT_INPUTS_DISJOINT` only if no pair occurs in both inputs.
  *
  * @param result[out] Destination matrix to store result
  * @param left Source matrix to be added

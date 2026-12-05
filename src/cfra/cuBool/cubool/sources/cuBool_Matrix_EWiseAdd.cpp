@@ -37,6 +37,7 @@ cuBool_Status cuBool_Matrix_EWiseAdd(
     auto resultM = (cubool::Matrix*) result;
     auto leftM   = (cubool::Matrix*) left;
     auto rightM  = (cubool::Matrix*) right;
-    resultM->eWiseAdd(*leftM, *rightM, hints & CUBOOL_HINT_TIME_CHECK);
+    resultM->eWiseAdd(*leftM, *rightM, hints & CUBOOL_HINT_TIME_CHECK,
+                      hints & CUBOOL_HINT_INPUTS_DISJOINT);
     CUBOOL_END_BODY
 }

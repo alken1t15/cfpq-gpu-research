@@ -54,7 +54,8 @@ namespace cubool {
 
         void multiply(const MatrixBase& aBase, const MatrixBase& bBase, bool accumulate, bool checkTime) override;
         void kronecker(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) override;
-        void eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) override;
+        void eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime,
+                      bool inputsDisjoint = false) override;
         void eWiseMult(const MatrixBase& a, const MatrixBase& b, bool checkTime) override;
         void eWiseMultInverted(const MatrixBase& matrix, const MatrixBase& mask, bool checkTime) override;
 

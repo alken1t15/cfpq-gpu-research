@@ -27,7 +27,8 @@
 
 namespace cubool {
 
-    void CudaMatrix::eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {
+    void CudaMatrix::eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime,
+                              bool inputsDisjoint) {
         auto a = dynamic_cast<const CudaMatrix*>(&aBase);
         auto b = dynamic_cast<const CudaMatrix*>(&bBase);
 
@@ -44,12 +45,22 @@ namespace cubool {
         assert(b->getNcols() == N);
 
         if (a->isMatrixEmpty()) {
-            this->clone(bBase);
+            if (this != b)
+                this->clone(bBase);
             return;
         }
 
         if (b->isMatrixEmpty()) {
-            this->clone(aBase);
+            if (this != a)
+                this->clone(aBase);
+            return;
+        }
+
+        if (inputsDisjoint) {
+            CHECK_RAISE_ERROR(b->getNvals() <= std::numeric_limits<index>::max() - a->getNvals(),
+                              InvalidArgument, "Disjoint union exceeds cuBool_Index capacity");
+            kernels::SpDisjointMergeFunctor<index, DeviceAlloc<index>> merge;
+            this->mMatrixImpl = merge(a->mMatrixImpl, b->mMatrixImpl);
             return;
         }
 

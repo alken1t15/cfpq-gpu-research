@@ -176,7 +176,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
             cuBool_Matrix merged;
             CB_CHECK(cuBool_Matrix_New(&merged, n, n));
-            CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, CUBOOL_HINT_NO));
+            // After the first iteration, DM was computed as tmp minus the current M.
+            const auto hints = iter > 1 ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO;
+            CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, hints));
             M.replace(nt, merged);
 
             cuBool_Index new_nv = M.nvals_of(nt);
