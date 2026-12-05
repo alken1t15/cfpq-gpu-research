@@ -31,9 +31,9 @@ def analyze(database):
         if not nonempty or None in nonempty:
             raise ValueError("Unmatched allocation range")
 
-        empty_scan_ns = sum(end - start for start, end, thread in
-                            db.execute(ranges_sql, ("mxm.count.csr_scan",))
-                            if (scope := scope_of(start, end, thread)) is not None and scope not in nonempty)
+        def empty_phase_ns(label):
+            return sum(end - start for start, end, thread in db.execute(ranges_sql, (label,))
+                       if (scope := scope_of(start, end, thread)) is not None and scope not in nonempty)
 
         kernels = dict(db.execute("""
             SELECT k.correlationId,sum(k.end-k.start)
@@ -58,7 +58,8 @@ def analyze(database):
         empty_with_merge = merge.keys() - nonempty
         return {"mxm_calls": len(scopes), "empty_products": len(scopes) - len(nonempty),
                 "mxm_with_merge": len(merge), "empty_products_with_merge": len(empty_with_merge),
-                "empty_scan_host_ns": empty_scan_ns,
+                "empty_scan_host_ns": empty_phase_ns("mxm.count.csr_scan"),
+                "empty_read_host_ns": empty_phase_ns("mxm.fill.read_size"),
                 "empty_merge_kernel_ns": sum(merge[scope] for scope in empty_with_merge),
                 "all_mxm_merge_kernel_ns": sum(merge.values())}
 
