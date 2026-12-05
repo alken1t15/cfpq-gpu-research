@@ -1,0 +1,110 @@
+{
+  "source_commit": "ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a",
+  "binary_sha256": "4519e207b74bc80835d868fce2aae47170952e92f67e7eda1a08b222203f5d24",
+  "flags": "-t -a CFL_adv -efbl",
+  "cases": {
+    "luindex": {
+      "result_stat": "\tResult: 9677 (Return code: 0) [OK] (0.2695 sec)",
+      "result_record": "\tResult: 9677 (Return code: 0) [OK] (0.2660 sec)",
+      "stat": [
+        "342.09;msec;task-clock;342091200;100.00;0.755;CPUs utilized",
+        "1512475808;;cycles;344112000;100.00;4.421;GHz",
+        "2239311200;;instructions;344112000;100.00;1.48;insn per cycle",
+        "5445423;;cache-references;344112000;100.00;15.918;M/sec",
+        "1470300;;cache-misses;344112000;100.00;27.001;of all cache refs"
+      ],
+      "samples": [
+        "# Total Lost Samples: 0",
+        "# Samples: 169  of event 'cpu-clock'",
+        "# Event count (approx.): 338677352"
+      ],
+      "top_symbols": [
+        "16.57%  [.] GB_quicksort_2_32_32                      libgraphblas.so.10.5.1                         -      -",
+        "13.61%  [.] 0x00000000000260e2                        libgomp.so.1.0.0                               -      -",
+        "7.10%  [.] GB_cumsum                                 libgraphblas.so.10.5.1                         -      -",
+        "6.51%  [.] GB_add_phase1._omp_fn.0                   libgraphblas.so.10.5.1                         -      -",
+        "4.14%  [.] GB_add_phase2._omp_fn.0                   libgraphblas.so.10.5.1                         -      -",
+        "3.55%  [.] GB_AxB_saxpy3_flopcount._omp_fn.0         libgraphblas.so.10.5.1                         -      -",
+        "2.96%  [.] GB_quicksort_3_32_32_32                   libgraphblas.so.10.5.1                         -      -",
+        "2.37%  [.] GB_AxB_saxpy3_sym_hh._omp_fn.0            libgraphblas.so.10.5.1                         -      -",
+        "2.37%  [.] GB_ewise_slice._omp_fn.0                  libgraphblas.so.10.5.1                         -      -",
+        "1.78%  [.] GB_AxB_saxpy3_sym_hs._omp_fn.0            libgraphblas.so.10.5.1                         -      -"
+      ],
+      "recorder": [
+        "[ perf record: Woken up 5 times to write data ]",
+        "[ perf record: Captured and wrote 1.377 MB /mnt/d/semen_task_avtomat/data/flpq-all/cfl-adv-perf/luindex.perf.data (169 samples) ]"
+      ]
+    },
+    "xz": {
+      "result_stat": "\tResult: 358834 (Return code: 0) [OK] (0.1329 sec)",
+      "result_record": "\tResult: 358834 (Return code: 0) [OK] (0.1347 sec)",
+      "stat": [
+        "411.54;msec;task-clock;411541600;100.00;1.042;CPUs utilized",
+        "1722254103;;cycles;414826000;100.00;4.185;GHz",
+        "1312700545;;instructions;414826000;100.00;0.76;insn per cycle",
+        "4415106;;cache-references;414826000;100.00;10.728;M/sec",
+        "973346;;cache-misses;414826000;100.00;22.046;of all cache refs"
+      ],
+      "samples": [
+        "# Total Lost Samples: 0",
+        "# Samples: 198  of event 'cpu-clock'",
+        "# Event count (approx.): 396793584"
+      ],
+      "top_symbols": [
+        "51.52%  [.] 0x00000000000260e2                        libgomp.so.1.0.0                               -      -",
+        "4.04%  [.] GB_add_phase1._omp_fn.0                   libgraphblas.so.10.5.1                         -      -",
+        "3.54%  [.] GB_AxB_saxpy3_flopcount._omp_fn.0         libgraphblas.so.10.5.1                         -      -",
+        "3.03%  [.] GB_add_phase2._omp_fn.0                   libgraphblas.so.10.5.1                         -      -",
+        "2.53%  [.] GB_jit_kernel._omp_fn.3                   libGB_jit__subassign_06s__7ffc507f00030111.so  -      -",
+        "2.02%  [.] GB_transpose_ix                           libgraphblas.so.10.5.1                         -      -",
+        "2.02%  [.] 0x00000000000260e6                        libgomp.so.1.0.0                               -      -",
+        "1.52%  [.] GB_cumsum                                 libgraphblas.so.10.5.1                         -      -",
+        "1.52%  [.] GB_ewise_slice._omp_fn.0                  libgraphblas.so.10.5.1                         -      -",
+        "1.52%  [.] GB_jit_kernel._omp_fn.1                   libGB_jit__subassign_06s__7ffc507f00030110.so  -      -"
+      ],
+      "recorder": [
+        "[ perf record: Woken up 5 times to write data ]",
+        "[ perf record: Captured and wrote 1.611 MB /mnt/d/semen_task_avtomat/data/flpq-all/cfl-adv-perf/xz.perf.data (198 samples) ]"
+      ]
+    },
+    "unigraph_3": {
+      "result_stat": "\tResult: 52471840 (Return code: 0) [OK] (27.1781 sec)",
+      "result_record": "\tResult: 52471840 (Return code: 0) [OK] (31.3821 sec)",
+      "stat": [
+        "212137.29;msec;task-clock;212137288300;100.00;7.539;CPUs utilized",
+        "774556655697;;cycles;212145376600;100.00;3.651;GHz",
+        "990078367012;;instructions;212145376600;100.00;1.28;insn per cycle",
+        "9793493198;;cache-references;212145376600;100.00;46.166;M/sec",
+        "2881707461;;cache-misses;212145376600;100.00;29.425;of all cache refs"
+      ],
+      "samples": [
+        "# Total Lost Samples: 0",
+        "# Samples: 112K of event 'cpu-clock'",
+        "# Event count (approx.): 225498996192"
+      ],
+      "top_symbols": [
+        "26.67%  [.] GB__Asaxpy3B_noM__any_pair_iso._omp_fn.1  libgraphblas.so.10.5.1                         -      -",
+        "26.38%  [.] GB_AxB_saxpy3_sym_ss._omp_fn.0            libgraphblas.so.10.5.1                         -      -",
+        "13.75%  [.] GB_AxB_saxpy3_sym_sh._omp_fn.0            libgraphblas.so.10.5.1                         -      -",
+        "13.24%  [.] GB__Asaxpy3B_noM__any_pair_iso._omp_fn.3  libgraphblas.so.10.5.1                         -      -",
+        "3.98%  [k] clear_page_erms                           [kernel.kallsyms]                              -      -",
+        "2.21%  [.] 0x00000000000262d2                        libgomp.so.1.0.0                               -      -",
+        "1.82%  [.] GB_jit_kernel._omp_fn.1                   libGB_jit__subassign_06s__7ffc507f00030111.so  -      -",
+        "1.80%  [.] 0x00000000000260e2                        libgomp.so.1.0.0                               -      -",
+        "1.62%  [.] GB_jit_kernel._omp_fn.3                   libGB_jit__subassign_06s__7ffc507f00030111.so  -      -",
+        "1.26%  [k] handle_softirqs                           [kernel.kallsyms]                              -      -"
+      ],
+      "recorder": [
+        "[ perf record: Woken up 2553 times to write data ]",
+        "Warning:",
+        "Processed 120710 events and lost 13 chunks!",
+        "",
+        "Check IO/CPU overload!",
+        "",
+        "Warning:",
+        "6 out of order events recorded.",
+        "[ perf record: Captured and wrote 906.295 MB /mnt/d/semen_task_avtomat/data/flpq-all/cfl-adv-perf/unigraph_3.perf.data (112524 samples) ]"
+      ]
+    }
+  }
+}
