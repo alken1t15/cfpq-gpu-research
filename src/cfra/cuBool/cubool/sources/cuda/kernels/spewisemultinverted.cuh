@@ -25,12 +25,9 @@
 #ifndef CUBOOL_SPEWISEMULT_CUH
 #define CUBOOL_SPEWISEMULT_CUH
 
-#include <cuda/details/sp_vector.hpp>
-#include <cuda/kernels/bin_search.cuh>
+#include <nsparse/detail/util.h>
 #include <nsparse/matrix.h>
-#include <cmath>
-
-#include <thrust/set_operations.h>
+#include <thrust/scan.h>
 
 namespace cubool {
     namespace kernels {
@@ -40,63 +37,93 @@ namespace cubool {
             template<typename T>
             using ContainerType = thrust::device_vector<T, typename AllocType::template rebind<T>::other>;
             using MatrixType = nsparse::matrix<bool, IndexType, AllocType>;
-            using LargeIndexType = unsigned long;
+            static constexpr unsigned lanesPerRow = 4;
+            static constexpr unsigned blockSize = 128;
 
-            static_assert(sizeof(LargeIndexType) > sizeof(IndexType), "Values intersection index must be larger");
-
-            static void fillIndices(const MatrixType& m, ContainerType<LargeIndexType>& out) {
-                thrust::for_each(thrust::counting_iterator<IndexType>(0), thrust::counting_iterator<IndexType>(m.m_vals),
-                        [rowOffset=m.m_row_index.data(), colIndex=m.m_col_index.data(),
-                         outIndices=out.data(), nrows=m.m_rows, ncols=m.m_cols] __device__ (IndexType valueId) {
-                    LargeIndexType row = findNearestRowIdx<index>(valueId, nrows, rowOffset);
-                    LargeIndexType col = colIndex[valueId];
-                    LargeIndexType index = row * ncols + col;
-                    outIndices[valueId] = index;
-                });
+            static __device__ bool contains(const IndexType* cols, IndexType first,
+                                            IndexType last, IndexType col) {
+                const auto end = last;
+                while (first < last) {
+                    const auto mid = first + (last - first) / 2;
+                    if (cols[mid] < col)
+                        first = mid + 1;
+                    else
+                        last = mid;
+                }
+                return first != end && cols[first] == col;
             }
 
             MatrixType operator()(const MatrixType& a, const MatrixType& b) {
-                auto aNvals = a.m_vals;
-                auto bNvals = b.m_vals;
-                auto worst = aNvals;
+                ContainerType<IndexType> offsets(size_t(a.m_rows) + 1, 0);
+                const auto rows = a.m_rows;
+                constexpr unsigned rowsPerBlock = blockSize / lanesPerRow;
+                const auto blocks = rows / rowsPerBlock + (rows % rowsPerBlock != 0);
 
-                // Allocate memory for the worst case scenario
-                ContainerType<LargeIndexType> inputA(aNvals);
-                ContainerType<LargeIndexType> inputB(bNvals);
+                launch<false>(a, b, offsets, nullptr, blocks);
+                thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
+                const IndexType nvals = offsets.back();
+                ContainerType<IndexType> columns(nvals);
+                if (nvals != 0)
+                    launch<true>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
 
-                fillIndices(a, inputA);
-                fillIndices(b, inputB);
+                return MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
+            }
 
-                ContainerType<LargeIndexType> intersected(worst);
+        private:
+            template<bool Fill>
+            static void launch(const MatrixType& a, const MatrixType& b,
+                               ContainerType<IndexType>& offsets, IndexType* columns,
+                               IndexType blocks) {
+                if (blocks == 0)
+                    return;
+                const auto rows = a.m_rows;
+                const auto* aOffsets = thrust::raw_pointer_cast(a.m_row_index.data());
+                const auto* bOffsets = thrust::raw_pointer_cast(b.m_row_index.data());
+                const auto* aCols = thrust::raw_pointer_cast(a.m_col_index.data());
+                const auto* bCols = thrust::raw_pointer_cast(b.m_col_index.data());
+                auto* outOffsets = thrust::raw_pointer_cast(offsets.data());
+                nsparse::util::kernel_call(blocks, blockSize, [=] __device__() {
+                    const auto tid = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+                    const auto row = tid / lanesPerRow;
+                    if (row >= rows)
+                        return;
+                    const unsigned lane = threadIdx.x % lanesPerRow;
+                    const auto begin = aOffsets[row];
+                    const auto end = aOffsets[row + 1];
+                    const auto bBegin = bOffsets[row];
+                    const auto bEnd = bOffsets[row + 1];
+                    if (begin == end || bBegin == bEnd) {
+                        if (Fill) {
+                            for (size_t j = size_t(begin) + lane; j < end; j += lanesPerRow)
+                                columns[outOffsets[row] + j - begin] = aCols[j];
+                        } else if (lane == 0) {
+                            outOffsets[row] = end - begin;
+                        }
+                        return;
+                    }
 
-                auto out = thrust::set_difference(inputA.begin(), inputA.end(),
-                                                  inputB.begin(), inputB.end(),
-                                                  intersected.begin());
-
-                // Count result nvals count
-                auto nvals = thrust::distance(intersected.begin(), out);
-
-                ContainerType<index> rowOffsetTmp(a.m_rows + 1);
-                ContainerType<index> colIndex(nvals);
-
-                thrust::fill(rowOffsetTmp.begin(), rowOffsetTmp.end(), 0);
-
-                thrust::for_each(thrust::counting_iterator<IndexType>(0), thrust::counting_iterator<IndexType>(nvals),
-                        [rowOffset=rowOffsetTmp.data(), colIndex=colIndex.data(), intersected=intersected.data(),
-                         nrows=a.m_rows, ncols=a.m_cols] __device__ (IndexType valueId) {
-                    LargeIndexType i = intersected[valueId];
-                    LargeIndexType row = i / ncols;
-                    LargeIndexType col = i % ncols;
-                    atomicAdd((rowOffset + row).get(), 1);
-                    colIndex[valueId] = (IndexType) col;
+                    const unsigned tileShift = (threadIdx.x % 32) - lane;
+                    const unsigned mask = ((1u << lanesPerRow) - 1) << tileShift;
+                    if (Fill) {
+                        auto out = outOffsets[row];
+                        for (size_t base = begin; base < end; base += lanesPerRow) {
+                            const auto j = base + lane;
+                            const bool keep = j < end && !contains(bCols, bBegin, bEnd, aCols[j]);
+                            const unsigned keepMask = __ballot_sync(mask, keep) >> tileShift;
+                            if (keep)
+                                columns[out + __popc(keepMask & ((1u << lane) - 1))] = aCols[j];
+                            out += __popc(keepMask);
+                        }
+                    } else {
+                        IndexType count = 0;
+                        for (size_t j = size_t(begin) + lane; j < end; j += lanesPerRow)
+                            count += !contains(bCols, bBegin, bEnd, aCols[j]);
+                        for (unsigned delta = lanesPerRow / 2; delta > 0; delta /= 2)
+                            count += __shfl_xor_sync(mask, count, delta, lanesPerRow);
+                        if (lane == 0)
+                            outOffsets[row] = count;
+                    }
                 });
-
-                ContainerType<index> rowOffset(a.m_rows + 1);
-                thrust::exclusive_scan(rowOffsetTmp.begin(), rowOffsetTmp.end(), rowOffset.begin(), 0, thrust::plus<index>());
-
-                assert(nvals == rowOffset.back());
-
-                return MatrixType(std::move(colIndex), std::move(rowOffset), a.m_rows, a.m_cols, nvals);
             }
         };
 
