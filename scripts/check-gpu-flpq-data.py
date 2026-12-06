@@ -237,6 +237,7 @@ def main():
     candidates.add_argument("--disjoint-union", action="store_true", help="Use the verified CUDA disjoint union build")
     candidates.add_argument("--direct-small-bin", action="store_true", help="Use the CUDA direct small-bin build")
     candidates.add_argument("--large-row-counter", action="store_true", help="Use the CUDA large-row counter build")
+    candidates.add_argument("--shared-count-allocation", action="store_true", help="Use the CUDA shared count allocation build")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
@@ -250,7 +251,9 @@ def main():
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.large_row_counter:
+    if args.shared_count_allocation:
+        build = ROOT / "build/gpu-mxm-shared-count-allocation"
+    elif args.large_row_counter:
         build = ROOT / "build/gpu-mxm-large-row-counter"
     elif args.direct_small_bin:
         build = ROOT / "build/gpu-mxm-direct-small-bin"
@@ -283,7 +286,9 @@ def main():
     candidate = build != BUILD
     if candidate:
         manifest_dir = build.name
-        if args.large_row_counter:
+        if args.shared_count_allocation:
+            manifest_dir = "mxm-shared-count-allocation-relations"
+        elif args.large_row_counter:
             manifest_dir = "mxm-large-row-counter-relations"
         elif args.direct_small_bin:
             manifest_dir = "mxm-direct-small-bin-relations"

@@ -1,0 +1,17 @@
+{
+  "builds": {
+    "baseline": {
+      "build/gpu-mxm-large-row-counter/cfra": "f5d55cc93e57007afa4d031da86eb3b6bb86c5231c14438f7389c63736c4411a",
+      "build/gpu-mxm-large-row-counter/cuBool/cubool/libcubool.so": "99731aa6dcca530efdeb0c63d34ce74305f1a7b52d835b2f9dc705d199f2759f"
+    },
+    "trial": {
+      "build/gpu-mxm-shared-count-allocation/cfra": "93a85d70a2384ff8eded7f019b5f3dfffe1f1d11649fc6a0bf414bb3cb0da898",
+      "build/gpu-mxm-shared-count-allocation/cuBool/cubool/libcubool.so": "f2f4cc8ac20bd9de19d0ee25c0bc48036f5c79396e8f243d16bddd0e482c3b1d"
+    }
+  },
+  "executables": {
+    "baseline": "3a5a2010bd060ed6867e5df8cda6dcb941a848a935f3cc6023440053607d9d2f",
+    "trial": "b9abe78d59ac1023b534e394107b8f799fbfa03e07a2014d28450c8c4f222361"
+  },
+  "source_commit": "b555b9d96d062cb818db70747382d7948c20f79e"
+}
