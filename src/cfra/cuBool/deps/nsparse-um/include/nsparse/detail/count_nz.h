@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <stdexcept>
 #include <thrust/allocate_unique.h>
+#include <thrust/copy.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
@@ -180,14 +181,12 @@ struct count_nz_functor_t {
     constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
 
     container_t<index_type> products_per_row(n_rows + 1, 0);
-    bin_metadata.resize(bin_count);
-    auto bin_size = bin_metadata.data();
-    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     // Every slot consumed by a bin is written during the permutation pass.
-    auto permutation_buffer = n_rows != 0
-        ? thrust::uninitialized_allocate_unique_n<index_type>(alloc_type{}, n_rows)
-        : permutation_t(thrust::device_ptr<index_type>{},
-                        typename permutation_t::deleter_type(alloc_type{}, 0));
+    // Keep counters in the tail so both temporary arrays share one allocation.
+    auto permutation_buffer = thrust::uninitialized_allocate_unique_n<index_type>(
+        alloc_type{}, size_t(n_rows) + bin_count);
+    auto bin_size = permutation_buffer.get() + n_rows;
+    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
 
     constexpr unsigned lanes_per_row = 4;
     constexpr unsigned threads_per_block = 128;
@@ -232,7 +231,8 @@ struct count_nz_functor_t {
           }
         });
 
-    thrust::host_vector<index_type> host_bin_size = bin_metadata;
+    thrust::host_vector<index_type> host_bin_size(bin_count);
+    thrust::copy_n(bin_size, bin_count, host_bin_size.begin());
     bin_offsets_t<bin_count> offsets{};
     index_type larger_rows = 0;
     for (size_t bin = 0; bin < bin_count; ++bin) {
@@ -299,7 +299,6 @@ struct count_nz_functor_t {
   }
 
   cudaStream_t streams[9]{};
-  container_t<index_type> bin_metadata;
   container_t<index_type> bucket_count;
   container_t<util::bucket_info_t<index_type>> bucket_info;
   container_t<index_type> hash_table;
