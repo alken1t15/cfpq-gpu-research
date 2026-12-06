@@ -4,6 +4,7 @@
 #include <nsparse/detail/count_nz.cuh>
 
 #include <cub/cub.cuh>
+#include <cooperative_groups.h>
 
 #include <iostream>
 
@@ -223,11 +224,16 @@ struct count_nz_functor_t {
           if (lane == 0) {
             prod_per_row[rid] = prod;
             size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
-            if (bin != unused_bin) {
-              const auto position = atomicAdd(row_per_bin.get() + bin, 1);
+            if (bin == small_bin) {
+              const auto group = cooperative_groups::coalesced_threads();
+              index_type first = 0;
+              if (group.thread_rank() == 0)
+                first = atomicAdd(row_per_bin.get() + small_bin, group.size());
+              const auto position = group.shfl(first, 0) + group.thread_rank();
               // Compact short rows from the end. Any other bins will occupy the front.
-              if (bin == small_bin)
-                permutation[n_rows - 1 - position] = rid;
+              permutation[n_rows - 1 - position] = rid;
+            } else if (bin != unused_bin) {
+              atomicAdd(row_per_bin.get() + bin, 1);
             }
           }
         });
