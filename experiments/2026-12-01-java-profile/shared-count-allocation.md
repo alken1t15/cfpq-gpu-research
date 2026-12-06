@@ -47,3 +47,5 @@ flock data/flpq-all/overnight-count-host-bins.lock \
   --case-list experiments/2026-12-01-java-profile/store-filter-cases.csv \
   --out data/flpq-all/shared-count-allocation-catalog
 ```
+
+Прошли все 16 запросов. Для каждой строки проверены грамматика, эталонное число пар и хеши нормализованных входов по ночной серии. Хеши бинарников совпали с парным экспериментом. Времена каталога относятся к одиночным контрольным прогонам. [Результаты по всем 16 графам](shared-count-allocation-catalog.jsonl).
