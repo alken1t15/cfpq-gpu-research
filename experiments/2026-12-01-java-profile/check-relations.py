@@ -34,6 +34,7 @@ shared_count_allocation = "--shared-count-allocation" in sys.argv[2:]
 return_support = "--return-support" in sys.argv[2:]
 name_push_support = "--name-push-support" in sys.argv[2:]
 name_push_reverse = name_push_support and "--jsonpath-reverse" in sys.argv[2:]
+name_push_other = name_push_support and "--other-regressions" in sys.argv[2:]
 streamed_export = (csr_difference or disjoint_union or direct_small_bin or large_row_counter
                    or shared_count_allocation or return_support or name_push_support)
 empty_size_read = "--empty-size-read" in sys.argv[2:]
@@ -126,6 +127,8 @@ elif name_push_support:
              "jsonpath": cases["jsonpath"]}
     if name_push_reverse:
         cases = {"jsonpath": cases["jsonpath"]}
+    if name_push_other:
+        cases = {"apache": "c_alias.cnf", "unigraph_3": "unigraph_3.cnf"}
 elif return_support:
     builds = {"baseline": root / "build/gpu-mxm-shared-count-allocation",
               "trial": root / "build/gpu-return-support"}
@@ -406,7 +409,7 @@ with TemporaryDirectory() as work:
         schedule = [(graph, query, pair) for pair in range(2 if reverse_trial or streamed_export else 3 if repeated else 1)
                     for graph, query in cases.items()
                     if not ((reuse_mxm_bins or direct_small_bin or name_push_support) and graph == "jsonpath")]
-        if direct_small_bin or name_push_support:
+        if direct_small_bin or (name_push_support and "jsonpath" in cases):
             schedule.append(("jsonpath", cases["jsonpath"], 0))
         if reuse_mxm_bins:
             schedule.append(("jsonpath", cases["jsonpath"], 0))
