@@ -6,7 +6,7 @@ out="$data/gpu-name-push-support"
 build=build/gpu-name-push-support
 relations="$data/name-push-support-relations"
 exec 9>"$data/overnight-count-host-bins.lock"
-flock -n 9
+flock 9
 mkdir "$out"
 CFRA_BUILD_DIR="$PWD/$build" bash scripts/build-wsl-gpu.sh >"$out/build.log" 2>&1
 python3 scripts/check-edge-cases.py --gpu-build "$build" --out "$out/edge-cases" >"$out/edge-cases.log"
