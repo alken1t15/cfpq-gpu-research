@@ -33,6 +33,7 @@ large_row_counter = "--large-row-counter" in sys.argv[2:]
 shared_count_allocation = "--shared-count-allocation" in sys.argv[2:]
 return_support = "--return-support" in sys.argv[2:]
 name_push_support = "--name-push-support" in sys.argv[2:]
+name_push_reverse = name_push_support and "--jsonpath-reverse" in sys.argv[2:]
 streamed_export = (csr_difference or disjoint_union or direct_small_bin or large_row_counter
                    or shared_count_allocation or return_support or name_push_support)
 empty_size_read = "--empty-size-read" in sys.argv[2:]
@@ -123,6 +124,8 @@ elif name_push_support:
     } if variant == "trial" else hashes for variant, build in builds.items()}}
     cases = {"jiaozi": "name_resolution.cnf", "xz": cases["xz"], "leela": "aa.cnf",
              "jsonpath": cases["jsonpath"]}
+    if name_push_reverse:
+        cases = {"jsonpath": cases["jsonpath"]}
 elif return_support:
     builds = {"baseline": root / "build/gpu-mxm-shared-count-allocation",
               "trial": root / "build/gpu-return-support"}
@@ -414,7 +417,7 @@ with TemporaryDirectory() as work:
             relations = {}
             row = dict(graph=graph, expected=expected[graph, query], graph_sha256=runner["sha256"](path),
                        grammar_sha256=runner["sha256"](grammars[query]), variants={}, pair=pair + 1)
-            order = tuple(binaries) if (pair + reverse_trial) % 2 == 0 else tuple(reversed(binaries))
+            order = tuple(binaries) if (pair + (reverse_trial or name_push_reverse)) % 2 == 0 else tuple(reversed(binaries))
             for variant in order:
                 binary, library = binaries[variant]
                 stem = out / (f"{graph}-{pair + 1}-{variant}" if repeated or reverse_trial or streamed_export
