@@ -3,9 +3,11 @@
 
 #include <cubool/cubool.h>
 #include <algorithm>
+#include <memory>
 #include <unordered_map>
 #include <chrono>
 #include <stdexcept>
+#include <type_traits>
 
 CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                                 const LabeledGraph& graph)
@@ -83,8 +85,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     const auto is_indexed_return = [](const std::string& a, const std::string& b, const std::string& c) {
         return b == "A" && a.starts_with("AR_i_") && c.starts_with("ret_i_");
     };
+    const auto is_name_push = [](const std::string& a, const std::string& b, const std::string& c) {
+        return c == "S" && ((a.starts_with("S#psh_i_") && b.starts_with("psh_i_")) ||
+                            (a.starts_with("S#vpsh_i_") && b.starts_with("vpsh_i_")));
+    };
     bool has_fth_filter = false;
     for (const auto& [a, b, c] : grammar.complex_rules()) {
+        if (is_name_push(a, b, c))
+            left_operand_columns.try_emplace(b);
         if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
             left_operand_columns.try_emplace(b);
         if (a.starts_with("ld_r_FTh_i_") && b.starts_with("load_r_i_") && c == "FTh") {
@@ -118,6 +126,19 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         fill_support(left_operand_columns, [](const auto& edge) { return edge.dst; });
         fill_support(right_operand_rows, [](const auto& edge) { return edge.src; });
     }
+    const bool has_name_push_support = std::any_of(left_operand_columns.begin(), left_operand_columns.end(),
+        [](const auto& entry) {
+            return (entry.first.starts_with("psh_i_") || entry.first.starts_with("vpsh_i_")) &&
+                   !entry.second.empty();
+        });
+    std::vector<unsigned char> name_push_rows(has_name_push_support ? n : 0);
+    std::unique_ptr<std::remove_pointer_t<cuBool_Vector>, decltype(&cuBool_Vector_Free)>
+        name_push_row_vector(nullptr, &cuBool_Vector_Free);
+    if (has_name_push_support) {
+        cuBool_Vector vector = nullptr;
+        CB_CHECK(cuBool_Vector_New(&vector, n));
+        name_push_row_vector.reset(vector);
+    }
     std::vector<unsigned char> active_rows(left_operand_columns.empty() ? 0 : n);
     std::vector<unsigned char> fth_rows(has_fth_filter && !left_operand_columns.empty() ? n : 0);
     const bool has_alias_support = std::any_of(right_operand_rows.begin(), right_operand_rows.end(),
@@ -144,6 +165,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         MatrixStore tmp(n);
         bool rows_ready = false;
         bool fth_ready = false;
+        bool name_push_ready = false;
 
         for (auto& [a, b, c] : grammar.complex_rules()) {
             if (M.is_empty(b) || DM.is_empty(c)) continue;
@@ -154,6 +176,25 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
             const bool filter_fth = c == "FTh" && a.starts_with("ld_r_FTh_i_") &&
                                     b.starts_with("load_r_i_");
+            if (has_name_push_support && is_name_push(a, b, c)) {
+                const auto support = left_operand_columns.find(b);
+                if (support != left_operand_columns.end() && !support->second.empty()) {
+                    if (!name_push_ready) {
+                        const auto vector = name_push_row_vector.get();
+                        CB_CHECK(cuBool_Matrix_Reduce(vector, dmc, CUBOOL_HINT_NO));
+                        cuBool_Index count = 0;
+                        CB_CHECK(cuBool_Vector_Nvals(vector, &count));
+                        probe_rows.resize(count);
+                        CB_CHECK(cuBool_Vector_ExtractValues(vector, probe_rows.data(), &count));
+                        std::fill(name_push_rows.begin(), name_push_rows.end(), 0);
+                        for (const auto row : probe_rows) name_push_rows[row] = 1;
+                        name_push_ready = true;
+                    }
+                    if (std::none_of(support->second.begin(), support->second.end(),
+                                     [&](cuBool_Index row) { return name_push_rows[row]; }))
+                        continue;
+                }
+            }
             if (filter_fth || (c == "PTh" && a.starts_with("st_PTh_i_") && b.starts_with("store_i_"))) {
                 const auto support = left_operand_columns.find(b);
                 if (support != left_operand_columns.end() && !support->second.empty()) {

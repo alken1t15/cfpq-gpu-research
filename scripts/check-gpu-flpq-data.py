@@ -239,6 +239,7 @@ def main():
     candidates.add_argument("--large-row-counter", action="store_true", help="Use the CUDA large-row counter build")
     candidates.add_argument("--shared-count-allocation", action="store_true", help="Use the CUDA shared count allocation build")
     candidates.add_argument("--return-support", action="store_true", help="Use the CUDA indexed return filter build")
+    candidates.add_argument("--name-push-support", action="store_true", help="Use the CUDA indexed push filter build")
     candidates.add_argument("--empty-fill", action="store_true", help="Use the verified CUDA empty-fill candidate")
     candidates.add_argument("--count-host-bins", action="store_true", help="Use the verified CUDA count candidate")
     candidates.add_argument("--fill-host-bins", action="store_true", help="Use the verified CUDA fill candidate")
@@ -252,7 +253,9 @@ def main():
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     build = BUILD
-    if args.return_support:
+    if args.name_push_support:
+        build = ROOT / "build/gpu-name-push-support"
+    elif args.return_support:
         build = ROOT / "build/gpu-return-support"
     elif args.shared_count_allocation:
         build = ROOT / "build/gpu-mxm-shared-count-allocation"
@@ -289,7 +292,9 @@ def main():
     candidate = build != BUILD
     if candidate:
         manifest_dir = build.name
-        if args.return_support:
+        if args.name_push_support:
+            manifest_dir = "name-push-support-relations"
+        elif args.return_support:
             manifest_dir = "return-support-relations"
         elif args.shared_count_allocation:
             manifest_dir = "mxm-shared-count-allocation-relations"

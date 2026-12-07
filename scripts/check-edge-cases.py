@@ -26,6 +26,10 @@ CASES = [
      'A a\nAR_i A ret_i\nS AR_i\n', [(0, 2)]),
     ('indexed_return_mutable', '0 1 a\n4 5 ret_i_7\n1 2 c\n',
      'A a\nret_i_7 c\nAR_i A ret_i\nS AR_i\n', [(0, 2)]),
+    ('indexed_push_support', '0 1 psh_i_3\n4 5 psh_i_7\n1 2 a\n',
+     'S a\nS#psh_i psh_i S\nT S#psh_i\n', [(0, 2)], 'T'),
+    ('indexed_push_mutable', '4 5 psh_i_7\n0 1 b\n1 2 a\n',
+     'S a\npsh_i_7 b\nS#psh_i psh_i S\nT S#psh_i\n', [(0, 2)], 'T'),
 ]
 
 
@@ -42,12 +46,12 @@ def main():
         env.pop('LD_PRELOAD', None)
         backend = []
     results = []
-    for name, edges, rules, pairs in CASES:
+    for name, edges, rules, pairs, *start in CASES:
         directory = args.out / name
         directory.mkdir(exist_ok=True)
         graph, grammar = directory / 'graph.txt', directory / 'grammar.cnf'
         graph.write_text(edges)
-        grammar.write_text(rules + 'Count:\nS\n')
+        grammar.write_text(rules + f'Count:\n{start[0] if start else "S"}\n')
         for algo in ('base', 'incremental', 'lazy'):
             run = subprocess.run([str(build / 'cfra'), '--graph', str(graph), '--grammar', str(grammar),
                                   '--algo', algo, *backend], env=env, capture_output=True, text=True, timeout=15)

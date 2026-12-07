@@ -32,8 +32,9 @@ direct_small_bin = "--direct-small-bin" in sys.argv[2:]
 large_row_counter = "--large-row-counter" in sys.argv[2:]
 shared_count_allocation = "--shared-count-allocation" in sys.argv[2:]
 return_support = "--return-support" in sys.argv[2:]
+name_push_support = "--name-push-support" in sys.argv[2:]
 streamed_export = (csr_difference or disjoint_union or direct_small_bin or large_row_counter
-                   or shared_count_allocation or return_support)
+                   or shared_count_allocation or return_support or name_push_support)
 empty_size_read = "--empty-size-read" in sys.argv[2:]
 empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
@@ -66,7 +67,7 @@ cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
         reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read,
-        csr_difference, disjoint_union, direct_small_bin, large_row_counter, shared_count_allocation, return_support,
+        csr_difference, disjoint_union, direct_small_bin, large_row_counter, shared_count_allocation, return_support, name_push_support,
         store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
@@ -112,6 +113,16 @@ elif direct_small_bin:
     }}}
     cases = {"jiaozi": "name_resolution.cnf", "avrora": cases["avrora"],
              "luindex": cases["luindex"], "jsonpath": cases["jsonpath"]}
+elif name_push_support:
+    builds = {"baseline": root / "build/gpu-return-support",
+              "trial": root / "build/gpu-name-push-support"}
+    hashes = json.loads((data / "return-support-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {variant: {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (build / "cfra", build / "cuBool/cubool/libcubool.so")
+    } if variant == "trial" else hashes for variant, build in builds.items()}}
+    cases = {"jiaozi": "name_resolution.cnf", "xz": cases["xz"], "leela": "aa.cnf",
+             "jsonpath": cases["jsonpath"]}
 elif return_support:
     builds = {"baseline": root / "build/gpu-mxm-shared-count-allocation",
               "trial": root / "build/gpu-return-support"}
@@ -234,6 +245,10 @@ with TemporaryDirectory() as work:
         if return_support and variant == "baseline":
             code = subprocess.check_output(
                 ["git", "-C", str(root), "show", "6af21ec:src/cfra/src/incremental_algo/incremental_algo.cpp"],
+                text=True)
+        if name_push_support and variant == "baseline":
+            code = subprocess.check_output(
+                ["git", "-C", str(root), "show", "c40a504:src/cfra/src/incremental_algo/incremental_algo.cpp"],
                 text=True)
         if disjoint_union and variant == "baseline":
             code = subprocess.check_output(
@@ -371,13 +386,13 @@ with TemporaryDirectory() as work:
         link[link.index("-o") + 1] = str(binary)
         link[link.index("CMakeFiles/cfra.dir/src/incremental_algo/incremental_algo.cpp.o")] = str(obj)
         subprocess.run(link, cwd=build, timeout=180, check=True)
-        runtime_build = builds["baseline"] if return_support else build
+        runtime_build = builds["baseline"] if return_support or name_push_support else build
         binaries[variant] = (binary, runtime_build / "cuBool/cubool")
     (out / "manifest.json").write_text(json.dumps({
         "builds": manifest["builds"],
         "executables": {variant: runner["sha256"](binary) for variant, (binary, _) in binaries.items()},
         **({"runtime_libcubool": runner["sha256"](binaries["baseline"][1] / "libcubool.so")}
-           if return_support else {}),
+           if return_support or name_push_support else {}),
         "source_commit": subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
@@ -387,8 +402,8 @@ with TemporaryDirectory() as work:
         reverse_trial = estimate_subwarp and "--reverse-order" in sys.argv[2:]
         schedule = [(graph, query, pair) for pair in range(2 if reverse_trial or streamed_export else 3 if repeated else 1)
                     for graph, query in cases.items()
-                    if not ((reuse_mxm_bins or direct_small_bin) and graph == "jsonpath")]
-        if direct_small_bin:
+                    if not ((reuse_mxm_bins or direct_small_bin or name_push_support) and graph == "jsonpath")]
+        if direct_small_bin or name_push_support:
             schedule.append(("jsonpath", cases["jsonpath"], 0))
         if reuse_mxm_bins:
             schedule.append(("jsonpath", cases["jsonpath"], 0))
