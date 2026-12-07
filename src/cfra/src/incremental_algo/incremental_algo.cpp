@@ -80,6 +80,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     // Keep input-label supports only when no rule can add pairs to the label.
     std::unordered_map<std::string, std::vector<cuBool_Index>> left_operand_columns;
     std::unordered_map<std::string, std::vector<cuBool_Index>> right_operand_rows;
+    const auto is_indexed_return = [](const std::string& a, const std::string& b, const std::string& c) {
+        return b == "A" && a.starts_with("AR_i_") && c.starts_with("ret_i_");
+    };
     bool has_fth_filter = false;
     for (const auto& [a, b, c] : grammar.complex_rules()) {
         if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
@@ -88,8 +91,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             left_operand_columns.try_emplace(b);
             has_fth_filter = true;
         }
-        if (b == "Al" && ((a.starts_with("Al_store_i_") && c.starts_with("store_i_")) ||
-                          (a.starts_with("Al_load_r_i_") && c.starts_with("load_r_i_"))))
+        if (is_indexed_return(a, b, c) ||
+            (b == "Al" && ((a.starts_with("Al_store_i_") && c.starts_with("store_i_")) ||
+                           (a.starts_with("Al_load_r_i_") && c.starts_with("load_r_i_")))))
             right_operand_rows.try_emplace(c);
     }
     if (!left_operand_columns.empty() || !right_operand_rows.empty()) {
@@ -116,7 +120,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     }
     std::vector<unsigned char> active_rows(left_operand_columns.empty() ? 0 : n);
     std::vector<unsigned char> fth_rows(has_fth_filter && !left_operand_columns.empty() ? n : 0);
-    std::vector<unsigned char> active_columns(right_operand_rows.empty() ? 0 : n);
+    const bool has_alias_support = std::any_of(right_operand_rows.begin(), right_operand_rows.end(),
+        [](const auto& entry) { return !entry.first.starts_with("ret_i_") && !entry.second.empty(); });
+    std::vector<unsigned char> active_columns(has_alias_support ? n : 0);
+    const bool has_return_support = std::any_of(right_operand_rows.begin(), right_operand_rows.end(),
+        [](const auto& entry) { return entry.first.starts_with("ret_i_") && !entry.second.empty(); });
+    std::vector<unsigned char> return_columns(has_return_support ? n : 0);
     std::vector<cuBool_Index> probe_rows, probe_cols;
     const auto mark_support = [&](cuBool_Matrix matrix, cuBool_Index count,
                                   const std::vector<cuBool_Index>& indices,
@@ -185,6 +194,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         }
 
         bool columns_ready = false;
+        bool return_columns_ready = false;
         for (auto& [a, b, c] : grammar.complex_rules()) {
             if (DM.is_empty(b) || M.is_empty(c)) continue;
 
@@ -192,16 +202,20 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix mc = M.get(c);
             if (!dmb || !mc) continue;
 
-            if (b == "Al" && ((a.starts_with("Al_store_i_") && c.starts_with("store_i_")) ||
-                              (a.starts_with("Al_load_r_i_") && c.starts_with("load_r_i_")))) {
+            const bool filter_return = has_return_support && is_indexed_return(a, b, c);
+            if (filter_return ||
+                (b == "Al" && ((a.starts_with("Al_store_i_") && c.starts_with("store_i_")) ||
+                               (a.starts_with("Al_load_r_i_") && c.starts_with("load_r_i_"))))) {
                 const auto support = right_operand_rows.find(c);
                 if (support != right_operand_rows.end() && !support->second.empty()) {
-                    if (!columns_ready) {
-                        mark_support(dmb, DM.nvals_of(b), probe_cols, active_columns);
-                        columns_ready = true;
+                    auto& active = filter_return ? return_columns : active_columns;
+                    auto& ready = filter_return ? return_columns_ready : columns_ready;
+                    if (!ready) {
+                        mark_support(dmb, DM.nvals_of(b), probe_cols, active);
+                        ready = true;
                     }
                     if (std::none_of(support->second.begin(), support->second.end(),
-                                     [&](cuBool_Index row) { return active_columns[row]; }))
+                                     [&](cuBool_Index row) { return active[row]; }))
                         continue;
                 }
             }

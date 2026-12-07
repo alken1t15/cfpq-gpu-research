@@ -22,6 +22,10 @@ CASES = [
      'S open_i close_i\n', [(0, 2)]),
     ('indexed_two_values', '0 1 open_i_3\n1 2 close_i_3\n2 3 open_i_7\n3 4 close_i_7\n',
      'S open_i close_i\n', [(0, 2), (2, 4)]),
+    ('indexed_return_support', '0 1 a\n1 2 ret_i_3\n4 5 ret_i_7\n',
+     'A a\nAR_i A ret_i\nS AR_i\n', [(0, 2)]),
+    ('indexed_return_mutable', '0 1 a\n4 5 ret_i_7\n1 2 c\n',
+     'A a\nret_i_7 c\nAR_i A ret_i\nS AR_i\n', [(0, 2)]),
 ]
 
 

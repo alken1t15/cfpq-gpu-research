@@ -31,7 +31,9 @@ disjoint_union = "--disjoint-union" in sys.argv[2:]
 direct_small_bin = "--direct-small-bin" in sys.argv[2:]
 large_row_counter = "--large-row-counter" in sys.argv[2:]
 shared_count_allocation = "--shared-count-allocation" in sys.argv[2:]
-streamed_export = csr_difference or disjoint_union or direct_small_bin or large_row_counter or shared_count_allocation
+return_support = "--return-support" in sys.argv[2:]
+streamed_export = (csr_difference or disjoint_union or direct_small_bin or large_row_counter
+                   or shared_count_allocation or return_support)
 empty_size_read = "--empty-size-read" in sys.argv[2:]
 empty_csr_scan = "--empty-csr-scan" in sys.argv[2:]
 empty_product = "--empty-product" in sys.argv[2:]
@@ -64,7 +66,7 @@ cases = {"luindex": "java_points_to.cnf", "avrora": "java_points_to.cnf",
          "xz": "aa.cnf", "jsonpath": "name_resolution.cnf"}
 if sum((stream_trial, filter_trial, large_row_fix, count_safety, merge_metadata, small_bin_scan,
         reuse_mxm_bins, permutation_no_init, estimate_subwarp, empty_product, empty_csr_scan, empty_size_read,
-        csr_difference, disjoint_union, direct_small_bin, large_row_counter, shared_count_allocation,
+        csr_difference, disjoint_union, direct_small_bin, large_row_counter, shared_count_allocation, return_support,
         store_filter, right_store, right_load, left_load)) > 1:
     raise SystemExit("Select only one experiment")
 if stream_trial:
@@ -110,6 +112,15 @@ elif direct_small_bin:
     }}}
     cases = {"jiaozi": "name_resolution.cnf", "avrora": cases["avrora"],
              "luindex": cases["luindex"], "jsonpath": cases["jsonpath"]}
+elif return_support:
+    builds = {"baseline": root / "build/gpu-mxm-shared-count-allocation",
+              "trial": root / "build/gpu-return-support"}
+    hashes = json.loads((data / "mxm-shared-count-allocation-relations/manifest.json").read_text())["builds"]["trial"]
+    manifest = {"builds": {"baseline": hashes, "trial": {
+        str(path.relative_to(root)): runner["sha256"](path)
+        for path in (builds["trial"] / "cfra", builds["trial"] / "cuBool/cubool/libcubool.so")
+    }}}
+    cases = {"xz": cases["xz"], "leela": "aa.cnf"}
 elif shared_count_allocation:
     builds = {"baseline": root / "build/gpu-mxm-large-row-counter",
               "trial": root / "build/gpu-mxm-shared-count-allocation"}
@@ -220,6 +231,10 @@ with TemporaryDirectory() as work:
         source_root = root / "src/cfra" if uses_working_source else build.with_name(build.name + "-src")
         source = source_root / "src/incremental_algo/incremental_algo.cpp"
         code = source.read_text()
+        if return_support and variant == "baseline":
+            code = subprocess.check_output(
+                ["git", "-C", str(root), "show", "6af21ec:src/cfra/src/incremental_algo/incremental_algo.cpp"],
+                text=True)
         if disjoint_union and variant == "baseline":
             code = subprocess.check_output(
                 ["git", "-C", str(root), "show", "1ff5bdd:src/cfra/src/incremental_algo/incremental_algo.cpp"],
