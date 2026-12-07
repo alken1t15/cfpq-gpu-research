@@ -371,10 +371,13 @@ with TemporaryDirectory() as work:
         link[link.index("-o") + 1] = str(binary)
         link[link.index("CMakeFiles/cfra.dir/src/incremental_algo/incremental_algo.cpp.o")] = str(obj)
         subprocess.run(link, cwd=build, timeout=180, check=True)
-        binaries[variant] = (binary, build / "cuBool/cubool")
+        runtime_build = builds["baseline"] if return_support else build
+        binaries[variant] = (binary, runtime_build / "cuBool/cubool")
     (out / "manifest.json").write_text(json.dumps({
         "builds": manifest["builds"],
         "executables": {variant: runner["sha256"](binary) for variant, (binary, _) in binaries.items()},
+        **({"runtime_libcubool": runner["sha256"](binaries["baseline"][1] / "libcubool.so")}
+           if return_support else {}),
         "source_commit": subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),
     }, indent=2))
     with (out / "results.jsonl").open("w", buffering=1) as summary:
