@@ -1,0 +1,18 @@
+{
+  "builds": {
+    "baseline": {
+      "build/gpu-return-support/cfra": "a3c81f5cd637f362c68247b99ce7f2a41869b5858059b810d5b820e6ac0cc244",
+      "build/gpu-return-support/cuBool/cubool/libcubool.so": "8e8f48c0ce537dd63e3d47f505398bd107432771f2bf23aa0af93e48683103f0"
+    },
+    "trial": {
+      "build/gpu-name-push-support/cfra": "0a7e680a24a38585438fd439e7bce50c870d0bc820930feb0513c411712ae87f",
+      "build/gpu-name-push-support/cuBool/cubool/libcubool.so": "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02"
+    }
+  },
+  "executables": {
+    "baseline": "b57fa67cef6cbcab79997a4ceb7c8d485a124d06c2d0b2665ac8755f80f12000",
+    "trial": "036cfa45d51ae783f088fbb302230dc69ae38e695c87b677a4bba4c03433a99c"
+  },
+  "runtime_libcubool": "8e8f48c0ce537dd63e3d47f505398bd107432771f2bf23aa0af93e48683103f0",
+  "source_commit": "5b9c2d236f14e2bb30ebce96cf2e0e1f106dc7c1"
+}
