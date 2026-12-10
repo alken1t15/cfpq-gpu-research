@@ -1,6 +1,7 @@
 """Relink CFRA with a fixed CUDA library, then profile or compare start relations."""
 
 import argparse
+from bisect import bisect_right
 import csv
 import filecmp
 import json
@@ -204,6 +205,24 @@ def trace_metrics(folder):
             group["calls"] += 1
             group["ns"] += finish - begin
         summary["nvtx_host"] = grouped
+        merge_ranges = sorted((begin, finish, name) for name, begin, finish in ranges
+                              if name in grouped)
+        starts = [begin for begin, _, _ in merge_ranges]
+        merge_kernels = {}
+        for launch, duration in db.execute("""
+            SELECT r.start, k.end-k.start FROM CUPTI_ACTIVITY_KIND_KERNEL k
+            JOIN StringIds s ON s.id=k.demangledName
+            JOIN CUPTI_ACTIVITY_KIND_RUNTIME r ON r.correlationId=k.correlationId
+            WHERE s.value LIKE '%SpDisjointMergeFunctor%'
+        """):
+            index = bisect_right(starts, launch) - 1
+            name = "outside NVTX merge"
+            if index >= 0 and launch < merge_ranges[index][1]:
+                name = merge_ranges[index][2]
+            group = merge_kernels.setdefault(name, dict(calls=0, ns=0))
+            group["calls"] += 1
+            group["ns"] += duration
+        summary["disjoint_merge_kernels_by_nvtx"] = merge_kernels
         summary["memory_and_sync_api"] = {name: dict(calls=calls, ns=duration) for name, calls, duration in db.execute("""
             SELECT s.value, count(*),sum(r.end-r.start) FROM CUPTI_ACTIVITY_KIND_RUNTIME r
             JOIN StringIds s ON s.id=r.nameId
