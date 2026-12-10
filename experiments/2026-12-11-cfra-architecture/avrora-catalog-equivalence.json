@@ -1,0 +1,22 @@
+{
+  "answer_sha256": "0d3f7b4231f862635da08742238d1ce047006d35f88002b17bfea9d9ccf27d7e",
+  "pairs": 21532,
+  "exports": [
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\avrora\\1-baseline\\pairs.bin",
+      "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\avrora\\1-candidate\\pairs.bin",
+      "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\avrora\\2-baseline\\pairs.bin",
+      "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\avrora\\2-candidate\\pairs.bin",
+      "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+    }
+  ]
+}

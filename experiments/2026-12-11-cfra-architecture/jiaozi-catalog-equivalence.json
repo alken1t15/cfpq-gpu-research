@@ -1,0 +1,22 @@
+{
+  "answer_sha256": "8d8d961dc7776c6d24e5b76fdde29bfe8c7778c89f94a11439dd6319338b26cd",
+  "pairs": 14435,
+  "exports": [
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\jiaozi\\1-baseline\\pairs.bin",
+      "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\jiaozi\\1-candidate\\pairs.bin",
+      "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\jiaozi\\2-baseline\\pairs.bin",
+      "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\projected-controls\\jiaozi\\2-candidate\\pairs.bin",
+      "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f"
+    }
+  ]
+}
