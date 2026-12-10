@@ -40,8 +40,7 @@ namespace nsparse {
     private:
         matrix_t compute(const matrix_t& c, const matrix_t& a, const matrix_t& b, bool& unchanged) {
             assert(a.m_cols == b.m_rows);
-            assert(c.m_rows == a.m_rows);
-            assert(c.m_cols == b.m_cols);
+            assert(c.m_vals == 0 || (c.m_rows == a.m_rows && c.m_cols == b.m_cols));
 
             index_type rows = a.m_rows;
             index_type cols = b.m_cols;
@@ -60,11 +59,11 @@ namespace nsparse {
                     bin_info_t<nz_conf_t<pwarp_row, 256>, 0, 32>>;
 
             typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
-                    count_nz_functor(rows, cols, c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
-                                     b.m_col_index, b.m_row_index, config_find_nz);
+                    count_nz_functor(rows, cols, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
+                                     config_find_nz);
 
-            auto col_index = fill_nz_functor(c.m_col_index, c.m_row_index, a.m_col_index, a.m_row_index,
-                                             b.m_col_index, b.m_row_index, res, config_find_nz);
+            auto col_index = fill_nz_functor(a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
+                                            res, config_find_nz);
 
             if (col_index.empty() && c.m_vals != 0) {
                 unchanged = true;

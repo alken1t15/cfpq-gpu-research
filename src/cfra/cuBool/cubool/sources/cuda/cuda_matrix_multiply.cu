@@ -48,22 +48,15 @@ namespace cubool {
             return;
         }
 
-        if (!accumulate) {
-            // Clear all values
-            this->clearAndResizeStorageToDim();
-        }
+        if (!accumulate && !this->isMatrixEmpty())
+            mMatrixImpl = MatrixImplType{};
 
         if (a->isMatrixEmpty() || b->isMatrixEmpty()) {
-            // Return empty matrix
+            // An empty product leaves the accumulated matrix unchanged.
             return;
         }
 
-        // Ensure csr proper csr format even if empty
-        a->resizeStorageToDim();
-        b->resizeStorageToDim();
-        this->resizeStorageToDim();
-
-        // Call backend r = c + a * b implementation, as C this is passed
+        // SpGEMM needs the destination CSR only when it has values to merge.
         nsparse::spgemm_functor_t<bool, index, DeviceAlloc<index>> spgemmFunctor;
         spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
     }

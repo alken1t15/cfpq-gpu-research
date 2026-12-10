@@ -102,7 +102,6 @@ __global__ void fill_nz_block_row_global(
 
 template <typename T, unsigned int table_sz>
 __global__ void fill_nz_block_row(
-    thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> rows_col,
@@ -166,7 +165,6 @@ __global__ void fill_nz_block_row(
 
 template <typename T, T pwarp, T block_sz, T max_per_row>
 __global__ void fill_nz_pwarp_row(
-    thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> rows_col,
