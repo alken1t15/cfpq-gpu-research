@@ -151,7 +151,7 @@ namespace cubool {
         CHECK_RAISE_ERROR(M == this->getNcols(), InvalidArgument, "Transposed matrix has incompatible size");
         CHECK_RAISE_ERROR(N == this->getNrows(), InvalidArgument, "Transposed matrix has incompatible size");
 
-        this->commitCache();
+        other->commitCache();
         this->releaseCache();// Values of this matrix won't be used any more
 
         if (checkTime) {
