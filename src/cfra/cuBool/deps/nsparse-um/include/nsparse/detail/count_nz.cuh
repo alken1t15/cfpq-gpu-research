@@ -30,8 +30,7 @@ __global__ void count_unique_global_row(
 
 template <typename T>
 __global__ void count_nz_block_row_large(
-    T n_cols, thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,
-    thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
+    T n_cols, thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<const T> global_table_offsets,
     thrust::device_ptr<T> global_table) {
@@ -75,7 +74,6 @@ __global__ void count_nz_block_row_large(
 
 template <typename T, unsigned int table_sz>
 __global__ void count_nz_block_row(
-    thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> nz_per_row) {
@@ -132,7 +130,6 @@ __global__ void count_nz_block_row(
 
 template <typename T, T pwarp, T block_sz, T max_per_row>
 __global__ void count_nz_pwarp_row(
-    thrust::device_ptr<const T> rpt_c, thrust::device_ptr<const T> col_c,
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> nz_per_row, T n_rows) {

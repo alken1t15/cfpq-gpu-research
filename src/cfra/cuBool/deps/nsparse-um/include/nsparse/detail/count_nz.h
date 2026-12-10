@@ -57,7 +57,6 @@ struct count_nz_functor_t {
 
   template <typename... Borders>
   void exec_pwarp_row(
-      const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
@@ -71,7 +70,7 @@ struct count_nz_functor_t {
                                   Borders::max_border>
              <<<util::div(bin_size[Borders::bin_index] * pwarp, Borders::config_t::block_size),
                 Borders::config_t::block_size>>>(
-                 c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
+                 a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
                  permutation + bin_offset[Borders::bin_index], row_idx.data(),
                  bin_size[Borders::bin_index])
@@ -80,7 +79,6 @@ struct count_nz_functor_t {
 
   template <typename... Borders>
   void exec_block_row(
-      const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
@@ -91,7 +89,7 @@ struct count_nz_functor_t {
     EXPAND_SIDE_EFFECTS(
         (bin_size[Borders::bin_index] > 0 ? count_nz_block_row<index_type, Borders::max_border>
              <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size, 0, stream_for_bin(Borders::bin_index)>>>(
-                 c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
+                 a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
                  permutation + bin_offset[Borders::bin_index], row_idx.data())
                                           : void()));
@@ -99,8 +97,7 @@ struct count_nz_functor_t {
 
   template <typename Border>
   global_hash_table_state_t exec_global_row(
-      index_type n_cols, const container_t<index_type>& c_col_idx,
-      const container_t<index_type>& c_row_idx, const container_t<index_type>& a_col_idx,
+      index_type n_cols, const container_t<index_type>& a_col_idx,
       const container_t<index_type>& a_row_idx, const container_t<index_type>& b_col_idx,
       const container_t<index_type>& b_row_idx, thrust::device_ptr<const index_type> permutation,
       const thrust::host_vector<index_type>& bin_offset, const thrust::host_vector<index_type>& bin_size,
@@ -136,7 +133,7 @@ struct count_nz_functor_t {
     util::resize_and_fill_max(hash_table, candidate_count);
 
     count_nz_block_row_large<index_type><<<size, Border::config_t::block_size>>>(
-        n_cols, c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
+        n_cols, a_row_idx.data(), a_col_idx.data(),
         b_row_idx.data(), b_col_idx.data(), aka_fail_stat.data(), hash_table_offsets.data(),
         hash_table.data());
 
@@ -168,8 +165,6 @@ struct count_nz_functor_t {
 
   template <typename... Borders>
   row_index_res_t operator()(index_type n_rows, index_type n_cols,
-                             const container_t<index_type>& c_col_idx,
-                             const container_t<index_type>& c_row_idx,
                              const container_t<index_type>& a_col_idx,
                              const container_t<index_type>& a_row_idx,
                              const container_t<index_type>& b_col_idx,
@@ -265,16 +260,16 @@ struct count_nz_functor_t {
                        });
     }
 
-    exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
+    exec_pwarp_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::pwarp_row, Borders...>);
 
-    exec_block_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
+    exec_block_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::block_row, Borders...>);
 
     auto global_hash_table_state =
-        exec_global_row(n_cols, c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
+        exec_global_row(n_cols, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                         permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
     // Short rows and the scan use the default stream. Only the other bins can

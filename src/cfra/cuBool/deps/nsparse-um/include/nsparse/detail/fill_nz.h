@@ -19,7 +19,6 @@ struct fill_nz_functor_t {
 
   template <typename... Borders>
   void exec_pwarp_row(
-      const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
@@ -30,7 +29,7 @@ struct fill_nz_functor_t {
         (bin_size[Borders::bin_index] > 0
              ? fill_nz_pwarp_row<index_type, pwarp, Borders::config_t::block_size, Borders::max_border>
              <<<util::div(bin_size[Borders::bin_index] * pwarp, (uint)Borders::config_t::block_size), Borders::config_t::block_size>>>(
-                 c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
+                 a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
                  permutation + bin_offset[Borders::bin_index], col_idx.data(),
                  row_idx.data(), bin_size[Borders::bin_index])
@@ -39,7 +38,6 @@ struct fill_nz_functor_t {
 
   template <typename... Borders>
   void exec_block_row(
-      const container_t<index_type>& c_col_idx, const container_t<index_type>& c_row_idx,
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
@@ -50,7 +48,7 @@ struct fill_nz_functor_t {
     EXPAND_SIDE_EFFECTS(
         (bin_size[Borders::bin_index] > 0 ? fill_nz_block_row<index_type, Borders::max_border>
              <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size>>>(
-                 c_row_idx.data(), c_col_idx.data(), a_row_idx.data(), a_col_idx.data(),
+                 a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
                  permutation + bin_offset[Borders::bin_index], col_idx.data(),
                  row_idx.data())
@@ -58,9 +56,7 @@ struct fill_nz_functor_t {
   }
 
   template <typename... Borders>
-  container_t<index_type> operator()(const container_t<index_type>& c_col_idx,
-                                     const container_t<index_type>& c_row_idx,
-                                     const container_t<index_type>& a_col_idx,
+  container_t<index_type> operator()(const container_t<index_type>& a_col_idx,
                                      const container_t<index_type>& a_row_idx,
                                      const container_t<index_type>& b_col_idx,
                                      const container_t<index_type>& b_row_idx,
@@ -77,11 +73,11 @@ struct fill_nz_functor_t {
 
     // The candidate count bounds the number of unique columns in each row.
     // Reuse the count phase's bins. Global rows are copied from its sorted buffer.
-    exec_pwarp_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
+    exec_pwarp_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    count.permutation.get(), count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::pwarp_row, Borders...>);
 
-    exec_block_row(c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
+    exec_block_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    count.permutation.get(), count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::block_row, Borders...>);
 

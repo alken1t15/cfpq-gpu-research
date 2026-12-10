@@ -5,7 +5,7 @@ exp=experiments/2026-12-11-cfra-architecture
 baseline=build/gpu-name-push-support/cuBool/cubool/libcubool.so
 primitive=$1
 out=$2
-build=build/gpu-primitive-$primitive
+build=${3:-build/gpu-primitive-$primitive}
 candidate=$build/libcubool.so
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock 9
