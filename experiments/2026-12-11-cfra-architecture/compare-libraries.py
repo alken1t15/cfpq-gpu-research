@@ -19,6 +19,7 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--pool", action="store_true")
+    parser.add_argument("--candidate-first", action="store_true")
     parser.add_argument("--graphs", nargs="+", required=True)
     parser.add_argument("--pairs", type=int, default=2)
     parser.add_argument("--out", type=Path, required=True)
@@ -47,7 +48,9 @@ def main():
                 directory.mkdir()
                 solver_args, expected, inputs = runner["prepare"](graph, directory)
                 for index in range(args.pairs):
-                    order = list(libraries) if index % 2 == 0 else list(reversed(libraries))
+                    order = list(libraries)
+                    if (index + args.candidate_first) % 2:
+                        order.reverse()
                     metrics, files = {}, {}
                     for name in order:
                         print("START", graph, index + 1, name, flush=True)

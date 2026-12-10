@@ -1,0 +1,9 @@
+{
+  "binary": "6b9c999510acdd954898cf4d1ff11f7640c74aedce62e93d5d2f0447d4d180aa",
+  "libraries": {
+    "baseline": "2a0b011d8e8e8ee192b798656c752ec67d0f8d1b5fcd0de61a284a3e2e6e9286",
+    "candidate": "2a0b011d8e8e8ee192b798656c752ec67d0f8d1b5fcd0de61a284a3e2e6e9286"
+  },
+  "pool": true,
+  "commit": "645dcc76b52d0970d6f1ea04995a32b1581da677"
+}
