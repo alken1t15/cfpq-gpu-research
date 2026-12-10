@@ -46,6 +46,7 @@ namespace cubool {
         assert(rows);
         assert(cols);
 
+        bool orderedUnique = true;
         for (size_t k = 0; k < nvals; k++) {
             auto i = rows[k];
             auto j = cols[k];
@@ -53,10 +54,18 @@ namespace cubool {
             CHECK_RAISE_ERROR(i < nrows, InvalidArgument, "Index out of matrix bounds");
             CHECK_RAISE_ERROR(j < ncols, InvalidArgument, "Index out of matrix bounds");
 
+            if (k != 0 && orderedUnique)
+                orderedUnique = rows[k - 1] < i || (rows[k - 1] == i && cols[k - 1] < j);
             rowOffsets[i]++;
         }
 
         exclusive_scan(rowOffsets.begin(), rowOffsets.end(), 0);
+
+        // The incoming column sequence already has canonical CSR order.
+        if (orderedUnique) {
+            std::copy_n(cols, nvals, colIndices.begin());
+            return;
+        }
 
         std::vector<size_t> writeOffset(nrows, 0);
         for (size_t k = 0; k < nvals; k++) {
