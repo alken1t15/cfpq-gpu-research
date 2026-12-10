@@ -89,44 +89,23 @@ namespace cubool {
         }
 
         if (!noDuplicates) {
-            size_t unique = 0;
+            // Write never gets ahead of the read position. The next row still
+            // has its original offset when this row is compacted.
+            size_t write = 0;
             for (size_t i = 0; i < nrows; i++) {
+                const auto begin = rowOffsets[i];
+                const auto end = rowOffsets[i + 1];
+                rowOffsets[i] = static_cast<index>(write);
                 index prev = std::numeric_limits<index>::max();
-
-                for (size_t k = rowOffsets[i]; k < rowOffsets[i + 1]; k++) {
-                    if (prev != colIndices[k]) {
-                        unique += 1;
-                    }
-
-                    prev = colIndices[k];
+                for (size_t k = begin; k < end; k++) {
+                    const auto col = colIndices[k];
+                    if (col != prev)
+                        colIndices[write++] = col;
+                    prev = col;
                 }
             }
-
-            std::vector<index> rowOffsetsReduced;
-            rowOffsetsReduced.resize(nrows + 1, 0);
-
-            std::vector<index> colIndicesReduced;
-            colIndicesReduced.reserve(unique);
-
-            for (size_t i = 0; i < nrows; i++) {
-                index prev = std::numeric_limits<index>::max();
-
-                for (size_t k = rowOffsets[i]; k < rowOffsets[i + 1]; k++) {
-                    if (prev != colIndices[k]) {
-                        rowOffsetsReduced[i] += 1;
-                        colIndicesReduced.push_back(colIndices[k]);
-                    }
-
-                    prev = colIndices[k];
-                }
-            }
-
-            // Exclusive scan to eval rows offsets
-            exclusive_scan(rowOffsetsReduced.begin(), rowOffsetsReduced.end(), 0);
-
-            // Now result in respective place
-            std::swap(rowOffsets, rowOffsetsReduced);
-            std::swap(colIndices, colIndicesReduced);
+            rowOffsets[nrows] = static_cast<index>(write);
+            colIndices.resize(write);
         }
     }
 
