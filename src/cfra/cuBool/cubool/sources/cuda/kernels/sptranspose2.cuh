@@ -58,41 +58,27 @@ namespace cubool {
                 auto nrows = a.m_rows;
                 auto ncols = a.m_cols;
                 auto nvals = a.m_vals;
-                auto aRowIndex = a.m_row_index;
-                auto aColIndex = a.m_col_index;
-
-                // Create row index and column index to store res matrix
-                // Note: transposed matrix has exact the same nnz
-                ContainerType<IndexType> rowIndices(nvals);
+                // Sorting needs its own keys. Read the original CSR offsets in place.
+                ContainerType<IndexType> rowIndices(a.m_col_index);
                 ContainerType<IndexType> colIndices(nvals);
-                ContainerType<IndexType> colOrder(nvals);
-
-                // Copy col indices of a as row indices or aT
-                thrust::copy(aColIndex.begin(), aColIndex.end(), rowIndices.begin());
 
                 // Compute column indices of the aT for each value of a matrix
                 thrust::for_each(thrust::counting_iterator<IndexType>(0), thrust::counting_iterator<IndexType>(nvals),
-                    [aRowIndex = aRowIndex.data(), nrows,
+                    [aRowIndex = a.m_row_index.data(), nrows,
                      colIndices = colIndices.data()]
                     __device__ (IndexType valueId){
                         IndexType rowId = findNearestRowIdx<IndexType>(valueId, (IndexType) nrows, aRowIndex);
                         colIndices[valueId] = rowId;
                 });
 
-                // Sort row-col indices
-                thrust::sort_by_key(rowIndices.begin(), rowIndices.end(), colIndices.begin());
+                // Equal keys are already in ascending source-row order.
+                thrust::stable_sort_by_key(rowIndices.begin(), rowIndices.end(), colIndices.begin());
 
-                // Compute row offsets, based on row indices
-                ContainerType<IndexType> rowOffsetsTmp(ncols + 1);
-                ContainerType<IndexType> rowOffsets(ncols + 1);
-
-                thrust::fill(rowOffsets.begin(), rowOffsets.end(), (IndexType) 0);
-                thrust::for_each(rowIndices.begin(), rowIndices.end(), [rowOffsetsTmp = rowOffsetsTmp.data()]__device__(IndexType rowId) {
-                    atomicAdd((rowOffsetsTmp + rowId).get(), 1);
+                ContainerType<IndexType> rowOffsets(size_t(ncols) + 1, IndexType{0});
+                thrust::for_each(rowIndices.begin(), rowIndices.end(), [counts = rowOffsets.data()]__device__(IndexType rowId) {
+                    atomicAdd((counts + rowId).get(), 1);
                 });
-
-                // Compute actual offsets
-                thrust::exclusive_scan(rowOffsetsTmp.begin(), rowOffsetsTmp.end(), rowOffsets.begin(), 0, thrust::plus<IndexType>());
+                thrust::exclusive_scan(rowOffsets.begin(), rowOffsets.end(), rowOffsets.begin(), IndexType{0});
 
                 assert(colIndices.size() == nvals);
                 assert(rowOffsets.size() == ncols + 1);
