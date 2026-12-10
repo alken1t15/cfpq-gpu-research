@@ -28,6 +28,8 @@
 #include <core/config.hpp>
 #include <unordered_set>
 
+struct CUmemPoolHandle_st;
+
 namespace cubool {
 
     /**
@@ -62,6 +64,7 @@ namespace cubool {
 
     private:
         MemType        mMemoryType       = Default;
+        CUmemPoolHandle_st* mPool         = nullptr;
         mutable size_t mHostAllocCount   = 0;
         mutable size_t mDeviceAllocCount = 0;
 

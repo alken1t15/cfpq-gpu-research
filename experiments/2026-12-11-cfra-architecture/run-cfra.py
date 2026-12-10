@@ -138,11 +138,12 @@ def prepare(graph, directory, grammar=None):
     return args, cases[grammar], {path.name: digest(path) for path in (graph_path, grammars[grammar])}
 
 
-def run(binary, args, folder, expected, *, export=False, profiler=(), algo="incremental"):
+def run(binary, args, folder, expected, *, export=False, profiler=(), algo="incremental", library=None,
+        private_pool=False):
     folder.mkdir(parents=True)
     relation = folder / "pairs.bin"
-    lib = BUILD / "cuBool/cubool"
-    env = dict(os.environ, LD_LIBRARY_PATH=str(lib))
+    lib = library.parent if library else BUILD / "cuBool/cubool"
+    env = dict(os.environ, LD_LIBRARY_PATH=str(lib), CUBOOL_CUDA_PRIVATE_POOL="1" if private_pool else "0")
     for variable in ("LD_PRELOAD", "CFRA_PAIRS"):
         env.pop(variable, None)
     if export:

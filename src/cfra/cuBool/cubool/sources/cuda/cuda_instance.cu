@@ -24,6 +24,7 @@
 
 #include <cassert>
 #include <core/error.hpp>
+#include <cstdlib>
 #include <cstring>
 #include <cuda/cuda_instance.hpp>
 #include <string>
@@ -33,14 +34,41 @@ namespace cubool {
     volatile CudaInstance* CudaInstance::gInstance = nullptr;
 
     CudaInstance::CudaInstance(bool useManagedMemory) {
-        gInstance   = this;
         mMemoryType = useManagedMemory ? Managed : Default;
+#if CUDART_VERSION >= 11020
+        const char* usePool = std::getenv("CUBOOL_CUDA_PRIVATE_POOL");
+        if (!useManagedMemory && usePool && std::strcmp(usePool, "1") == 0) {
+            cudaMemPoolProps props{};
+            props.allocType = cudaMemAllocationTypePinned;
+            props.location.type = cudaMemLocationTypeDevice;
+            int supported = 0;
+            CHECK_RAISE_ERROR(cudaGetDevice(&props.location.id) == cudaSuccess &&
+                              cudaDeviceGetAttribute(&supported, cudaDevAttrMemoryPoolsSupported,
+                                                     props.location.id) == cudaSuccess && supported,
+                              MemOpFailed, "CUDA memory pools unavailable on this device");
+            CHECK_RAISE_ERROR(cudaMemPoolCreate(&mPool, &props) == cudaSuccess,
+                              MemOpFailed, "Cannot create cuBool CUDA memory pool");
+            // Retain up to 512 MiB across the synchronous metadata reads in SpGEMM.
+            unsigned long long threshold = 512ull << 20;
+            if (cudaMemPoolSetAttribute(mPool, cudaMemPoolAttrReleaseThreshold, &threshold) != cudaSuccess) {
+                cudaMemPoolDestroy(mPool);
+                RAISE_ERROR(MemOpFailed, "Cannot configure cuBool CUDA memory pool");
+            }
+        }
+#endif
+        gInstance = this;
     }
 
     CudaInstance::~CudaInstance() {
         assert(mHostAllocCount == 0);
         assert(mDeviceAllocCount == 0);
 
+#if CUDART_VERSION >= 11020
+        if (mPool) {
+            cudaStreamSynchronize(cudaStreamLegacy);
+            cudaMemPoolDestroy(mPool);
+        }
+#endif
         gInstance = nullptr;
     }
 
@@ -49,6 +77,13 @@ namespace cubool {
 
         switch (mMemoryType) {
             case MemType::Default:
+#if CUDART_VERSION >= 11020
+                // nsparse uses blocking streams and joins all bin kernels before the scan.
+                if (mPool) {
+                    error = cudaMallocFromPoolAsync(&ptr, size, mPool, cudaStreamLegacy);
+                    break;
+                }
+#endif
                 error = cudaMalloc(&ptr, size);
                 break;
             case MemType::Managed:
@@ -67,7 +102,11 @@ namespace cubool {
     }
 
     void CudaInstance::deallocateOnGpu(void* ptr) const {
+#if CUDART_VERSION >= 11020
+        cudaError error = mPool ? cudaFreeAsync(ptr, cudaStreamLegacy) : cudaFree(ptr);
+#else
         cudaError error = cudaFree(ptr);
+#endif
 
         if (error != cudaSuccess) {
             std::string message = std::string{"Failed to deallocate Gpu memory: "} + cudaGetErrorString(error);
