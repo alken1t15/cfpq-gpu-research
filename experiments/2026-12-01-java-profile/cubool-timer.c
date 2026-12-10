@@ -35,6 +35,16 @@ static uint64_t now_ns(void) {
 TIME_BINARY(cuBool_MxM)
 TIME_BINARY(cuBool_Matrix_EWiseAdd)
 TIME_BINARY(cuBool_Matrix_EWiseMulInverted)
+TIME_API(cuBool_Matrix_Transpose,
+         (cuBool_Matrix result, cuBool_Matrix matrix, cuBool_Hints hints), (result, matrix, hints))
+TIME_API(cuBool_Matrix_ExtractSubMatrix,
+         (cuBool_Matrix result, cuBool_Matrix matrix, cuBool_Index row, cuBool_Index col,
+          cuBool_Index nrows, cuBool_Index ncols, cuBool_Hints hints),
+         (result, matrix, row, col, nrows, ncols, hints))
+TIME_API(cuBool_Matrix_Reduce,
+         (cuBool_Vector result, cuBool_Matrix matrix, cuBool_Hints hints), (result, matrix, hints))
+TIME_API(cuBool_Vector_ExtractValues,
+         (cuBool_Vector vector, cuBool_Index* rows, cuBool_Index* nvals), (vector, rows, nvals))
 TIME_API(cuBool_Matrix_ExtractPairs,
          (cuBool_Matrix matrix, cuBool_Index* rows, cuBool_Index* columns, cuBool_Index* nvals),
          (matrix, rows, columns, nvals))
@@ -58,6 +68,10 @@ __attribute__((destructor)) static void report(void) {
     REPORT(cuBool_MxM);
     REPORT(cuBool_Matrix_EWiseAdd);
     REPORT(cuBool_Matrix_EWiseMulInverted);
+    REPORT(cuBool_Matrix_Transpose);
+    REPORT(cuBool_Matrix_ExtractSubMatrix);
+    REPORT(cuBool_Matrix_Reduce);
+    REPORT(cuBool_Vector_ExtractValues);
     REPORT(cuBool_Matrix_ExtractPairs);
     REPORT(cuBool_Matrix_New);
     REPORT(cuBool_Matrix_Free);

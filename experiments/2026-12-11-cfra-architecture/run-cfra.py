@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import runpy
 import shlex
+import sqlite3
 import subprocess
 from tempfile import TemporaryDirectory
 import time
@@ -22,6 +23,7 @@ IMPORTER = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
 REFERENCE = ROOT / "data/flpq-all/name-push-support-relations/manifest.json"
 PROFILE = ROOT / "experiments/2026-12-01-java-profile/profile-heavy-graphs.py"
 SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp")
+LAZY_SOURCES = ("lazy_algo/lazy_algo.cpp", "lazy_algo/chunked_store.cpp")
 EXPORT = r'''
     if (const char* path = std::getenv("CFRA_PAIRS")) {
         std::ofstream out(path, std::ios::binary);
@@ -52,9 +54,29 @@ def insert_once(code, anchor, change):
 def instrument(name, code, profile):
     if name == "main.cpp":
         anchor = '        std::cout << "AnalysisTime: "'
+        if profile:
+            code = "#include <nvtx3/nvtx3.hpp>\n" + code
+            code = insert_once(code, "        CflrResult result;", '''        CflrResult result;
+        {
+        const nvtx3::scoped_range solve{"CFRA solve"};''')
+            code = insert_once(code, anchor, "        }\n" + anchor)
         return insert_once(code, anchor, r'''        std::cout << "Iterations: " << result.iterations << '\n'
                   << "StoredPairs: " << result.total_nvals << '\n';
 ''' + anchor)
+    if name == "lazy_algo/lazy_algo.cpp":
+        anchor = "        DM.clear();"
+        return insert_once("#include <cstdio>\n" + code, anchor, r'''        size_t chunks = 0, largest = 0;
+        for (const auto& symbol : grammar.nonterminals()) {
+            const auto count = M.chunks(symbol).size();
+            chunks += count;
+            largest = std::max(largest, count);
+        }
+        std::fprintf(stderr, "CFRA_CHUNKS;%d;%zu;%zu\n", iter, chunks, largest);
+''' + anchor)
+    if name == "lazy_algo/chunked_store.cpp":
+        anchor = "                cuBool_Matrix merged;"
+        return insert_once("#include <nvtx3/nvtx3.hpp>\n" + code, anchor,
+                           '                const nvtx3::scoped_range merge{"lazy merge"};\n' + anchor)
     code = insert_once(code, "    return result;", EXPORT + "    return result;")
     code = "#include <cstdlib>\n#include <fstream>\n" + code
     if not profile:
@@ -85,7 +107,7 @@ def relink(tree, out, *, diagnostic=False, profile=False):
         flags.extend(["-I", str(NVTX)])
     source_root = cfra / "src"
     link = shlex.split((cmake_dir / "link.txt").read_text())
-    for name in SOURCES:
+    for name in SOURCES + (LAZY_SOURCES if profile else ()):
         original = source_root / name
         source = original
         if diagnostic:
@@ -143,6 +165,67 @@ def run(binary, args, folder, expected, *, export=False, profiler=(), algo="incr
     if match:
         report["peak_rss_kib"] = int(match[1])
     return report
+
+
+def trace_metrics(folder):
+    database = folder / "cuda.sqlite"
+    summary = {}
+    for line in (folder / "stderr").read_text(errors="replace").splitlines():
+        if line.startswith("CUBOOL;"):
+            _, operation, calls, duration = line.split(";")
+            summary.setdefault("matrix_api", {})[operation] = dict(calls=int(calls), ns=int(duration))
+        elif line.startswith("CFRA_MERGE;"):
+            _, iteration, symbol, retained, delta = line.split(";")
+            summary.setdefault("large_merges", []).append([int(iteration), symbol, int(retained), int(delta)])
+        elif line.startswith("CFRA_CHUNKS;"):
+            summary.setdefault("chunks", []).append([int(value) for value in line.split(";")[1:]])
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as db:
+        tables = {name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        ranges = db.execute("""
+            SELECT COALESCE(n.text,s.value), n.start, n.end FROM NVTX_EVENTS n
+            LEFT JOIN StringIds s ON s.id=n.textId
+            WHERE n.end IS NOT NULL AND COALESCE(n.text,s.value) IS NOT NULL
+        """).fetchall()
+        start, end = next((start, end) for name, start, end in ranges if name == "CFRA solve")
+        intervals = []
+        for kind in ("KERNEL", "MEMCPY", "MEMSET"):
+            table = f"CUPTI_ACTIVITY_KIND_{kind}"
+            if table in tables:
+                intervals.extend(db.execute(f"SELECT max(start,?), min(end,?) FROM {table} WHERE end>? AND start<?",
+                                            (start, end, start, end)))
+        union_ns = runpy.run_path(str(ROOT / "scripts/summarize-cuda-trace.py"))["union_ns"]
+        active = union_ns(sorted(intervals))
+        summary.update(solve_nvtx_ns=end - start, gpu_active_ns=active, gpu_no_recorded_activity_ns=end - start - active)
+        grouped = {}
+        for name, begin, finish in ranges:
+            if name == "CFRA solve" or begin < start or finish > end:
+                continue
+            group = grouped.setdefault(name, dict(calls=0, ns=0))
+            group["calls"] += 1
+            group["ns"] += finish - begin
+        summary["nvtx_host"] = grouped
+        summary["memory_and_sync_api"] = {name: dict(calls=calls, ns=duration) for name, calls, duration in db.execute("""
+            SELECT s.value, count(*),sum(r.end-r.start) FROM CUPTI_ACTIVITY_KIND_RUNTIME r
+            JOIN StringIds s ON s.id=r.nameId
+            WHERE s.value GLOB '*Synchronize*' OR s.value GLOB '*Malloc*' OR s.value GLOB '*Free*'
+            GROUP BY s.value
+        """)}
+        if "CUDA_GPU_MEMORY_USAGE_EVENTS" in tables:
+            current, peak = 0, 0
+            for name, count in db.execute("""
+                SELECT coalesce(e.label,e.name), m.bytes FROM CUDA_GPU_MEMORY_USAGE_EVENTS m
+                JOIN ENUM_CUDA_DEV_MEM_EVENT_OPER e ON e.id=m.memoryOperationType
+                ORDER BY m.start
+            """):
+                event = name.lower()
+                if "free" in event or "dealloc" in event or "release" in event:
+                    current -= count
+                elif "alloc" in event:
+                    current += count
+                    peak = max(peak, current)
+            if peak and current == 0:
+                summary["peak_tracked_cuda_bytes"] = peak
+    return summary
 
 
 def main():
@@ -208,6 +291,7 @@ def main():
                                             profiler=tracer, algo=args.algo)
                         if profile:
                             trace = summarize(folder / "cuda.sqlite")
+                            trace.update(trace_metrics(folder))
                             (folder / "trace.json").write_text(json.dumps(trace, indent=2) + "\n")
                         files[name] = folder / "pairs.bin"
                     result = dict(graph=graph, pair=index + 1, inputs=inputs, order=order, variants=metrics)
