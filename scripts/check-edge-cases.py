@@ -32,12 +32,12 @@ CASES = [
      'S a\npsh_i_7 b\nS#psh_i psh_i S\nT S#psh_i\n', [(0, 2)], 'T'),
     ('name_projection_nested',
      '0 1 psh_i_1\n1 2 vpsh_i_2\n2 3 vpp_i_2\n3 4 pp_i_1\n7 7 unrelated\n',
-     'S eps S\nS Q S\nS V S\nS#psh_i psh_i S\nS#vpsh_i vpsh_i S\n'
+     'S\nS Q S\nS V S\nS#psh_i psh_i S\nS#vpsh_i vpsh_i S\n'
      'Q S#psh_i pp_i\nV S#vpsh_i vpp_i\n', [(0, 4)], 'Q'),
     ('name_projection_mutable_consumer', '0 1 psh_i_1\n1 2 close\n',
-     'S eps S\npp_i_1 close\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 2)], 'Q'),
+     'S\npp_i_1 close\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 2)], 'Q'),
     ('name_projection_observed_symbol', '0 1 psh_i_1\n1 2 pp_i_1\n',
-     'S eps S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
+     'S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
     ('shared_java_prefix', '0 1 link\n1 2 store_i_1\n2 3 tail\n',
      'Al link\nPTh tail\nst_PTh_i store_i PTh\nAl_store_i Al store_i\nAl_st_PTh_i Al st_PTh_i\n',
      [(0, 3)], 'Al_st_PTh_i_1'),
