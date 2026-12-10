@@ -1,0 +1,1481 @@
+{
+  "runtime_api": [
+    {
+      "name": "cudaStreamSynchronize_v3020",
+      "calls": 368916,
+      "ns": 34902606571
+    },
+    {
+      "name": "cudaFree_v3020",
+      "calls": 282652,
+      "ns": 21089296471
+    },
+    {
+      "name": "cudaMalloc_v3020",
+      "calls": 282652,
+      "ns": 20932571151
+    },
+    {
+      "name": "cudaMemcpyAsync_v3020",
+      "calls": 126505,
+      "ns": 13314923654
+    },
+    {
+      "name": "cudaLaunchKernel_v7000",
+      "calls": 472742,
+      "ns": 9652613230
+    },
+    {
+      "name": "cudaDeviceSynchronize_v3020",
+      "calls": 24534,
+      "ns": 3623667502
+    },
+    {
+      "name": "cudaMemsetAsync_v3020",
+      "calls": 52847,
+      "ns": 962465741
+    },
+    {
+      "name": "cudaStreamCreate_v3020",
+      "calls": 12025,
+      "ns": 150393442
+    },
+    {
+      "name": "cudaStreamDestroy_v5050",
+      "calls": 12025,
+      "ns": 55319082
+    },
+    {
+      "name": "cuModuleGetLoadingMode",
+      "calls": 1,
+      "ns": 9473
+    },
+    {
+      "name": "cudaGetDeviceProperties_v12000",
+      "calls": 1,
+      "ns": 8144
+    }
+  ],
+  "kernels": [
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<cubool::kernels::SpDisjointMergeFunctor<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()(const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &)::[lambda() (instance 1)]>(T1)",
+      "calls": 17592,
+      "ns": 3131631447
+    },
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::row_index_res_t nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)2, (unsigned long)1024>, (unsigned long)4096, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)512>, (unsigned long)2048, (unsigned long)4096, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)256>, (unsigned long)1024, (unsigned long)2048, (unsigned long)2>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)512, (unsigned long)1024, (unsigned long)3>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)256, (unsigned long)512, (unsigned long)4>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)128, (unsigned long)256, (unsigned long)5>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)64>, (unsigned long)64, (unsigned long)128, (unsigned long)6>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)32>, (unsigned long)32, (unsigned long)64, (unsigned long)7>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)0, (unsigned long)256>, (unsigned long)0, (unsigned long)32, (unsigned long)8>>(unsigned int, unsigned int, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda() (instance 1)]>(T1)",
+      "calls": 37748,
+      "ns": 2816925278
+    },
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<void cubool::kernels::SpVectorEWiseMultInverted<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::launch<(bool)0>(const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, unsigned int *, unsigned int)::[lambda() (instance 1)]>(T1)",
+      "calls": 17592,
+      "ns": 1918385043
+    },
+    {
+      "name": "void nsparse::util::detail::kernel_call_impl<void cubool::kernels::SpVectorEWiseMultInverted<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::launch<(bool)1>(const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const nsparse::matrix<bool, unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, unsigned int *, unsigned int)::[lambda() (instance 1)]>(T1)",
+      "calls": 17592,
+      "ns": 1310878966
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::row_index_res_t nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)2, (unsigned long)1024>, (unsigned long)4096, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)512>, (unsigned long)2048, (unsigned long)4096, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)256>, (unsigned long)1024, (unsigned long)2048, (unsigned long)2>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)512, (unsigned long)1024, (unsigned long)3>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)256, (unsigned long)512, (unsigned long)4>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)128, (unsigned long)256, (unsigned long)5>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)64>, (unsigned long)64, (unsigned long)128, (unsigned long)6>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)32>, (unsigned long)32, (unsigned long)64, (unsigned long)7>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)0, (unsigned long)256>, (unsigned long)0, (unsigned long)32, (unsigned long)8>>(unsigned int, unsigned int, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>, thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::row_index_res_t nsparse::count_nz_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)2, (unsigned long)1024>, (unsigned long)4096, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)512>, (unsigned long)2048, (unsigned long)4096, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)256>, (unsigned long)1024, (unsigned long)2048, (unsigned long)2>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)512, (unsigned long)1024, (unsigned long)3>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)256, (unsigned long)512, (unsigned long)4>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)128>, (unsigned long)128, (unsigned long)256, (unsigned long)5>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)64>, (unsigned long)64, (unsigned long)128, (unsigned long)6>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)1, (unsigned long)32>, (unsigned long)32, (unsigned long)64, (unsigned long)7>, nsparse::meta::bin_info_t<nsparse::meta::nz_conf_t<(nsparse::meta::exec_policy_t)0, (unsigned long)256>, (unsigned long)0, (unsigned long)32, (unsigned long)8>>(unsigned int, unsigned int, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>(T2, T3)",
+      "calls": 9081,
+      "ns": 1171650748
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::__uninitialized_fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, unsigned int>, unsigned long>, thrust::THRUST_200302_860_NS::cuda_cub::__uninitialized_fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, unsigned int>, unsigned long>(T2, T3)",
+      "calls": 161434,
+      "ns": 961078236
+    },
+    {
+      "name": "void nsparse::fill_nz_pwarp_row<unsigned int, (unsigned int)4, (unsigned int)256, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, T1)",
+      "calls": 22259,
+      "ns": 622020310
+    },
+    {
+      "name": "void cub::CUB_200302_860_NS::DeviceScanKernel<cub::CUB_200302_860_NS::DeviceScanPolicy<unsigned int, thrust::THRUST_200302_860_NS::plus<void>>::Policy900, thrust::THRUST_200302_860_NS::detail::normal_iterator<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>>, thrust::THRUST_200302_860_NS::detail::normal_iterator<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>>, cub::CUB_200302_860_NS::ScanTileState<unsigned int, (bool)1>, thrust::THRUST_200302_860_NS::plus<void>, cub::CUB_200302_860_NS::detail::InputValue<unsigned int, unsigned int *>, int, unsigned int>(T2, T3, T4, int, T5, T6, T7)",
+      "calls": 47994,
+      "ns": 575890363
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)1024>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 5336,
+      "ns": 449585517
+    },
+    {
+      "name": "void nsparse::count_nz_pwarp_row<unsigned int, (unsigned int)4, (unsigned int)256, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, T1)",
+      "calls": 22259,
+      "ns": 445326508
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)1024>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 5336,
+      "ns": 376459325
+    },
+    {
+      "name": "void cub::CUB_200302_860_NS::DeviceScanInitKernel<cub::CUB_200302_860_NS::ScanTileState<unsigned int, (bool)1>>(T1, int)",
+      "calls": 53862,
+      "ns": 130642978
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 5770,
+      "ns": 113311505
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>, thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 1)], void>>, long>(T2, T3)",
+      "calls": 5868,
+      "ns": 112011695
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 5770,
+      "ns": 111660051
+    },
+    {
+      "name": "void nsparse::merge_path_count<unsigned int, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 5867,
+      "ns": 51479004
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 2)], void>>, long>, thrust::THRUST_200302_860_NS::cuda_cub::for_each_f<thrust::THRUST_200302_860_NS::counting_iterator<unsigned int, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default, thrust::THRUST_200302_860_NS::use_default>, thrust::THRUST_200302_860_NS::detail::wrapped_function<std::pair<thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>, thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>>> nsparse::unique_merge_functor_t<unsigned int, cubool::details::DeviceAllocator<unsigned int>>::operator ()<nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)128>, (unsigned long)64, (unsigned long)18446744073709551615, (unsigned long)0>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)64>, (unsigned long)32, (unsigned long)64, (unsigned long)1>, nsparse::meta::bin_info_t<nsparse::meta::merge_conf_t<(unsigned long)32>, (unsigned long)0, (unsigned long)32, (unsigned long)2>>(const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, const thrust::THRUST_200302_860_NS::device_vector<unsigned int, cubool::details::DeviceAllocator<unsigned int>> &, std::tuple<T1...>)::[lambda(unsigned int) (instance 2)], void>>, long>(T2, T3)",
+      "calls": 5868,
+      "ns": 47064959
+    },
+    {
+      "name": "void nsparse::merge_path_fill<unsigned int, (unsigned int)32>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 5867,
+      "ns": 46992672
+    },
+    {
+      "name": "void nsparse::fill_nz_block_row<unsigned int, (unsigned int)128>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 890,
+      "ns": 28734684
+    },
+    {
+      "name": "void nsparse::count_nz_block_row<unsigned int, (unsigned int)128>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>)",
+      "calls": 890,
+      "ns": 25332319
+    },
+    {
+      "name": "void cub::CUB_200302_860_NS::DeviceScanKernel<cub::CUB_200302_860_NS::DeviceScanPolicy<unsigned int, thrust::THRUST_200302_860_NS::plus<void>>::Policy900, thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, cub::CUB_200302_860_NS::ScanTileState<unsigned int, (bool)1>, thrust::THRUST_200302_860_NS::plus<void>, cub::CUB_200302_860_NS::detail::InputValue<unsigned int, unsigned int *>, int, unsigned int>(T2, T3, T4, int, T5, T6, T7)",
+      "calls": 5868,
+      "ns": 23860900
+    },
+    {
+      "name": "void nsparse::merge_path_count<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 2597,
+      "ns": 17846747
+    },
+    {
+      "name": "void nsparse::merge_path_fill<unsigned int, (unsigned int)128>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 162,
+      "ns": 16937435
+    },
+    {
+      "name": "void nsparse::merge_path_fill<unsigned int, (unsigned int)64>(thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>, thrust::THRUST_200302_860_NS::device_ptr<T1>, thrust::THRUST_200302_860_NS::device_ptr<const T1>)",
+      "calls": 2597,
+      "ns": 15770348
+    },
+    {
+      "name": "void thrust::THRUST_200302_860_NS::cuda_cub::core::_kernel_agent<thrust::THRUST_200302_860_NS::cuda_cub::__parallel_for::ParallelForAgent<thrust::THRUST_200302_860_NS::cuda_cub::__fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, int>, long>, thrust::THRUST_200302_860_NS::cuda_cub::__fill::functor<thrust::THRUST_200302_860_NS::device_ptr<unsigned int>, int>, long>(T2, T3)",
+      "calls": 5868,
+      "ns": 12319910
+    }
+  ],
+  "activity": {
+    "kernel": {
+      "calls": 472742,
+      "sum_ns": 14553052338,
+      "union_ns": 14505778380
+    },
+    "memcpy": {
+      "calls": 126505,
+      "sum_ns": 853805843,
+      "union_ns": 853805843
+    },
+    "memset": {
+      "calls": 52847,
+      "sum_ns": 69738179,
+      "union_ns": 69738179
+    }
+  },
+  "copies": [
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 741688,
+      "calls": 2570,
+      "ns": 464940914
+    },
+    {
+      "kind": 2,
+      "label": "Device-to-Host",
+      "transfer_bytes": 36,
+      "calls": 37748,
+      "ns": 166120173
+    },
+    {
+      "kind": 2,
+      "label": "Device-to-Host",
+      "transfer_bytes": 4,
+      "calls": 48083,
+      "ns": 105487959
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 741688,
+      "calls": 4718,
+      "ns": 65519123
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 8,
+      "calls": 20451,
+      "ns": 26172024
+    },
+    {
+      "kind": 2,
+      "label": "Device-to-Host",
+      "transfer_bytes": 24,
+      "calls": 5870,
+      "ns": 11582366
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 4,
+      "calls": 1396,
+      "ns": 3644778
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 8,
+      "calls": 826,
+      "ns": 2140996
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 12,
+      "calls": 362,
+      "ns": 800839
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 16,
+      "calls": 234,
+      "ns": 551265
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 20,
+      "calls": 223,
+      "ns": 495139
+    },
+    {
+      "kind": 1,
+      "label": "Host-to-Device",
+      "transfer_bytes": 4,
+      "calls": 635,
+      "ns": 339746
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 24,
+      "calls": 126,
+      "ns": 267010
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 32,
+      "calls": 100,
+      "ns": 239937
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 28,
+      "calls": 111,
+      "ns": 225952
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 36,
+      "calls": 97,
+      "ns": 218051
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 84,
+      "calls": 66,
+      "ns": 177888
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 40,
+      "calls": 71,
+      "ns": 166720
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 160,
+      "calls": 51,
+      "ns": 151905
+    },
+    {
+      "kind": 8,
+      "label": "Device-to-Device",
+      "transfer_bytes": 44,
+      "calls": 65,
+      "ns": 149504
+    }
+  ],
+  "copy_totals": [
+    {
+      "kind": "Host-to-Device",
+      "calls": 25226,
+      "bytes": 1906978920,
+      "ns": 492473521
+    },
+    {
+      "kind": "Device-to-Host",
+      "calls": 91782,
+      "bytes": 3242284,
+      "ns": 283989256
+    },
+    {
+      "kind": "Device-to-Device",
+      "calls": 9497,
+      "bytes": 3500385704,
+      "ns": 77343066
+    }
+  ],
+  "large_merges": [
+    [
+      7,
+      "S",
+      877103,
+      616891
+    ],
+    [
+      8,
+      "S",
+      1493994,
+      1312138
+    ],
+    [
+      9,
+      "S",
+      2806132,
+      2929177
+    ],
+    [
+      10,
+      "S",
+      5735309,
+      1927388
+    ],
+    [
+      11,
+      "S",
+      7662697,
+      2363570
+    ],
+    [
+      12,
+      "S",
+      10026267,
+      2076088
+    ],
+    [
+      13,
+      "S",
+      12102355,
+      2100513
+    ],
+    [
+      14,
+      "S",
+      14202868,
+      1982411
+    ],
+    [
+      15,
+      "S",
+      16185279,
+      1859291
+    ],
+    [
+      15,
+      "S#vpsh_i_0",
+      893119,
+      370233
+    ],
+    [
+      16,
+      "S",
+      18044570,
+      1631470
+    ],
+    [
+      16,
+      "S#vpsh_i_0",
+      1263352,
+      379146
+    ],
+    [
+      17,
+      "S",
+      19676040,
+      1542077
+    ],
+    [
+      17,
+      "S#vpsh_i_0",
+      1642498,
+      286696
+    ],
+    [
+      18,
+      "S",
+      21218117,
+      1304820
+    ],
+    [
+      18,
+      "S#vpsh_i_0",
+      1929194,
+      283283
+    ],
+    [
+      19,
+      "S",
+      22522937,
+      1261232
+    ],
+    [
+      19,
+      "S#vpsh_i_0",
+      2212477,
+      225189
+    ],
+    [
+      20,
+      "S",
+      23784169,
+      1158482
+    ],
+    [
+      20,
+      "S#vpsh_i_0",
+      2437666,
+      232189
+    ],
+    [
+      21,
+      "S",
+      24942651,
+      1036190
+    ],
+    [
+      21,
+      "S#vpsh_i_0",
+      2669855,
+      216293
+    ],
+    [
+      22,
+      "S",
+      25978841,
+      894160
+    ],
+    [
+      22,
+      "S#vpsh_i_0",
+      2886148,
+      194843
+    ],
+    [
+      23,
+      "S",
+      26873001,
+      811320
+    ],
+    [
+      23,
+      "S#vpsh_i_0",
+      3080991,
+      172600
+    ],
+    [
+      24,
+      "S",
+      27684321,
+      705243
+    ],
+    [
+      24,
+      "S#vpsh_i_0",
+      3253591,
+      134202
+    ],
+    [
+      25,
+      "S",
+      28389564,
+      680709
+    ],
+    [
+      25,
+      "S#vpsh_i_0",
+      3387793,
+      132670
+    ],
+    [
+      26,
+      "S",
+      29070273,
+      613230
+    ],
+    [
+      26,
+      "S#vpsh_i_0",
+      3520463,
+      123409
+    ],
+    [
+      27,
+      "S",
+      29683503,
+      550020
+    ],
+    [
+      27,
+      "S#vpsh_i_0",
+      3643872,
+      154650
+    ],
+    [
+      28,
+      "S",
+      30233523,
+      461699
+    ],
+    [
+      28,
+      "S#vpsh_i_0",
+      3798522,
+      98885
+    ],
+    [
+      29,
+      "S",
+      30695222,
+      424137
+    ],
+    [
+      29,
+      "S#vpsh_i_0",
+      3897407,
+      106382
+    ],
+    [
+      30,
+      "S",
+      31119359,
+      351904
+    ],
+    [
+      30,
+      "S#vpsh_i_0",
+      4003789,
+      70002
+    ],
+    [
+      31,
+      "S",
+      31471263,
+      336161
+    ],
+    [
+      31,
+      "S#vpsh_i_0",
+      4073791,
+      73447
+    ],
+    [
+      32,
+      "S",
+      31807424,
+      304127
+    ],
+    [
+      32,
+      "S#vpsh_i_0",
+      4147238,
+      65160
+    ],
+    [
+      33,
+      "S",
+      32111551,
+      279284
+    ],
+    [
+      33,
+      "S#vpsh_i_0",
+      4212398,
+      63773
+    ],
+    [
+      34,
+      "S",
+      32390835,
+      233795
+    ],
+    [
+      34,
+      "S#vpsh_i_0",
+      4276171,
+      51608
+    ],
+    [
+      35,
+      "S",
+      32624630,
+      193443
+    ],
+    [
+      35,
+      "S#vpsh_i_0",
+      4327779,
+      48278
+    ],
+    [
+      36,
+      "S",
+      32818073,
+      162917
+    ],
+    [
+      36,
+      "S#vpsh_i_0",
+      4376057,
+      32730
+    ],
+    [
+      37,
+      "S",
+      32980990,
+      148536
+    ],
+    [
+      37,
+      "S#vpsh_i_0",
+      4408787,
+      26308
+    ],
+    [
+      38,
+      "S",
+      33129526,
+      151100
+    ],
+    [
+      38,
+      "S#vpsh_i_0",
+      4435095,
+      27371
+    ],
+    [
+      39,
+      "S",
+      33280626,
+      144513
+    ],
+    [
+      39,
+      "S#vpsh_i_0",
+      4462466,
+      28684
+    ],
+    [
+      40,
+      "S",
+      33425139,
+      125674
+    ],
+    [
+      40,
+      "S#vpsh_i_0",
+      4491150,
+      26592
+    ],
+    [
+      41,
+      "S",
+      33550813,
+      113129
+    ],
+    [
+      41,
+      "S#vpsh_i_0",
+      4517742,
+      26122
+    ],
+    [
+      42,
+      "S",
+      33663942,
+      76801
+    ],
+    [
+      42,
+      "S#vpsh_i_0",
+      4543864,
+      17267
+    ],
+    [
+      43,
+      "S",
+      33740743,
+      70104
+    ],
+    [
+      43,
+      "S#vpsh_i_0",
+      4561131,
+      22225
+    ],
+    [
+      44,
+      "S",
+      33810847,
+      56340
+    ],
+    [
+      44,
+      "S#vpsh_i_0",
+      4583356,
+      8405
+    ],
+    [
+      45,
+      "S",
+      33867187,
+      59644
+    ],
+    [
+      45,
+      "S#vpsh_i_0",
+      4591761,
+      14451
+    ],
+    [
+      46,
+      "S",
+      33926831,
+      51737
+    ],
+    [
+      46,
+      "S#vpsh_i_0",
+      4606212,
+      8103
+    ],
+    [
+      47,
+      "S",
+      33978568,
+      54559
+    ],
+    [
+      47,
+      "S#vpsh_i_0",
+      4614315,
+      10297
+    ],
+    [
+      48,
+      "S",
+      34033127,
+      51313
+    ],
+    [
+      48,
+      "S#vpsh_i_0",
+      4624612,
+      12051
+    ],
+    [
+      49,
+      "S",
+      34084440,
+      51679
+    ],
+    [
+      49,
+      "S#vpsh_i_0",
+      4636663,
+      8879
+    ],
+    [
+      50,
+      "S",
+      34136119,
+      62435
+    ],
+    [
+      50,
+      "S#vpsh_i_0",
+      4645542,
+      9645
+    ],
+    [
+      51,
+      "S",
+      34198554,
+      66085
+    ],
+    [
+      51,
+      "S#vpsh_i_0",
+      4655187,
+      9976
+    ],
+    [
+      52,
+      "S",
+      34264639,
+      69604
+    ],
+    [
+      52,
+      "S#vpsh_i_0",
+      4665163,
+      9293
+    ],
+    [
+      53,
+      "S",
+      34334243,
+      73750
+    ],
+    [
+      53,
+      "S#vpsh_i_0",
+      4674456,
+      14886
+    ],
+    [
+      54,
+      "S",
+      34407993,
+      64180
+    ],
+    [
+      54,
+      "S#vpsh_i_0",
+      4689342,
+      16529
+    ],
+    [
+      55,
+      "S",
+      34472173,
+      59184
+    ],
+    [
+      55,
+      "S#vpsh_i_0",
+      4705871,
+      7068
+    ],
+    [
+      56,
+      "S",
+      34531357,
+      63157
+    ],
+    [
+      56,
+      "S#vpsh_i_0",
+      4712939,
+      8655
+    ],
+    [
+      57,
+      "S",
+      34594514,
+      60238
+    ],
+    [
+      57,
+      "S#vpsh_i_0",
+      4721594,
+      16544
+    ],
+    [
+      58,
+      "S",
+      34654752,
+      50366
+    ],
+    [
+      58,
+      "S#vpsh_i_0",
+      4738138,
+      11422
+    ],
+    [
+      59,
+      "S",
+      34705118,
+      41511
+    ],
+    [
+      59,
+      "S#vpsh_i_0",
+      4749560,
+      13888
+    ],
+    [
+      60,
+      "S",
+      34746629,
+      29501
+    ],
+    [
+      60,
+      "S#vpsh_i_0",
+      4763448,
+      5874
+    ],
+    [
+      61,
+      "S",
+      34776130,
+      28700
+    ],
+    [
+      61,
+      "S#vpsh_i_0",
+      4769322,
+      7777
+    ],
+    [
+      62,
+      "S",
+      34804830,
+      23967
+    ],
+    [
+      62,
+      "S#vpsh_i_0",
+      4777099,
+      6189
+    ],
+    [
+      63,
+      "S",
+      34828797,
+      19060
+    ],
+    [
+      63,
+      "S#vpsh_i_0",
+      4783288,
+      5681
+    ],
+    [
+      64,
+      "S",
+      34847857,
+      17348
+    ],
+    [
+      64,
+      "S#vpsh_i_0",
+      4788969,
+      4130
+    ],
+    [
+      65,
+      "S",
+      34865205,
+      15543
+    ],
+    [
+      65,
+      "S#vpsh_i_0",
+      4793099,
+      1772
+    ],
+    [
+      66,
+      "S",
+      34880748,
+      16533
+    ],
+    [
+      66,
+      "S#vpsh_i_0",
+      4794871,
+      3599
+    ],
+    [
+      67,
+      "S",
+      34897281,
+      15520
+    ],
+    [
+      67,
+      "S#vpsh_i_0",
+      4798470,
+      1472
+    ],
+    [
+      68,
+      "S",
+      34912801,
+      15866
+    ],
+    [
+      68,
+      "S#vpsh_i_0",
+      4799942,
+      4767
+    ],
+    [
+      69,
+      "S",
+      34928667,
+      9869
+    ],
+    [
+      69,
+      "S#vpsh_i_0",
+      4804709,
+      3525
+    ],
+    [
+      70,
+      "S",
+      34938536,
+      7166
+    ],
+    [
+      70,
+      "S#vpsh_i_0",
+      4808234,
+      746
+    ],
+    [
+      71,
+      "S",
+      34945702,
+      7255
+    ],
+    [
+      71,
+      "S#vpsh_i_0",
+      4808980,
+      781
+    ],
+    [
+      72,
+      "S",
+      34952957,
+      6267
+    ],
+    [
+      72,
+      "S#vpsh_i_0",
+      4809761,
+      2809
+    ],
+    [
+      73,
+      "S",
+      34959224,
+      5187
+    ],
+    [
+      73,
+      "S#vpsh_i_0",
+      4812570,
+      727
+    ],
+    [
+      74,
+      "S",
+      34964411,
+      6457
+    ],
+    [
+      74,
+      "S#vpsh_i_0",
+      4813297,
+      761
+    ],
+    [
+      75,
+      "S",
+      34970868,
+      5774
+    ],
+    [
+      75,
+      "S#vpsh_i_0",
+      4814058,
+      2002
+    ],
+    [
+      76,
+      "S",
+      34976642,
+      1783
+    ],
+    [
+      76,
+      "S#vpsh_i_0",
+      4816060,
+      678
+    ],
+    [
+      77,
+      "S",
+      34978425,
+      1249
+    ],
+    [
+      77,
+      "S#vpsh_i_0",
+      4816738,
+      671
+    ],
+    [
+      78,
+      "S",
+      34979674,
+      478
+    ],
+    [
+      78,
+      "S#vpsh_i_0",
+      4817409,
+      3
+    ],
+    [
+      79,
+      "S",
+      34980152,
+      289
+    ],
+    [
+      79,
+      "S#vpsh_i_0",
+      4817412,
+      3
+    ],
+    [
+      80,
+      "S",
+      34980441,
+      152
+    ],
+    [
+      81,
+      "S",
+      34980593,
+      171
+    ],
+    [
+      82,
+      "S",
+      34980764,
+      152
+    ],
+    [
+      83,
+      "S",
+      34980916,
+      38
+    ],
+    [
+      84,
+      "S",
+      34980954,
+      100
+    ],
+    [
+      85,
+      "S",
+      34981054,
+      118
+    ],
+    [
+      88,
+      "S",
+      34981172,
+      58
+    ]
+  ],
+  "matrix_api": {
+    "cuBool_MxM": {
+      "calls": 37748,
+      "ns": 67612649417
+    },
+    "cuBool_Matrix_EWiseAdd": {
+      "calls": 18667,
+      "ns": 6620451542
+    },
+    "cuBool_Matrix_EWiseMulInverted": {
+      "calls": 18666,
+      "ns": 18413905232
+    },
+    "cuBool_Matrix_Transpose": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_ExtractSubMatrix": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_Reduce": {
+      "calls": 86,
+      "ns": 128965644
+    },
+    "cuBool_Vector_ExtractValues": {
+      "calls": 86,
+      "ns": 7221646
+    },
+    "cuBool_Matrix_ExtractPairs": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_New": {
+      "calls": 71706,
+      "ns": 408908020
+    },
+    "cuBool_Matrix_Free": {
+      "calls": 74275,
+      "ns": 12349622618
+    },
+    "cuBool_Matrix_Duplicate": {
+      "calls": 2569,
+      "ns": 994951472
+    },
+    "cuBool_Matrix_Build": {
+      "calls": 2569,
+      "ns": 5320901148
+    },
+    "cuBool_Matrix_Nvals": {
+      "calls": 88340,
+      "ns": 64996680
+    },
+    "cuBool_Matrix_SetElement": {
+      "calls": 8530,
+      "ns": 530564
+    }
+  },
+  "solve_nvtx_ns": 113603712492,
+  "gpu_active_ns": 15429322402,
+  "gpu_no_recorded_activity_ns": 98174390090,
+  "nvtx_host": {
+    "S": {
+      "calls": 86,
+      "ns": 799615909
+    },
+    "S#vpsh_i_0": {
+      "calls": 76,
+      "ns": 176341233
+    },
+    "Q": {
+      "calls": 78,
+      "ns": 96076414
+    },
+    "S#psh_i_65": {
+      "calls": 37,
+      "ns": 56268584
+    },
+    "S#psh_i_10": {
+      "calls": 54,
+      "ns": 45280521
+    },
+    "S#psh_i_139": {
+      "calls": 69,
+      "ns": 43617436
+    },
+    "S#psh_i_969": {
+      "calls": 51,
+      "ns": 42913975
+    },
+    "S#vpsh_i_1": {
+      "calls": 70,
+      "ns": 39911313
+    },
+    "S#vpsh_i_2": {
+      "calls": 71,
+      "ns": 36451644
+    },
+    "V": {
+      "calls": 76,
+      "ns": 36011162
+    },
+    "S#psh_i_179": {
+      "calls": 42,
+      "ns": 34488751
+    },
+    "S#psh_i_1214": {
+      "calls": 20,
+      "ns": 32857861
+    },
+    "S#psh_i_1304": {
+      "calls": 24,
+      "ns": 32293360
+    },
+    "S#psh_i_0": {
+      "calls": 18,
+      "ns": 32129018
+    },
+    "S#psh_i_588": {
+      "calls": 34,
+      "ns": 32056187
+    }
+  },
+  "disjoint_merge_kernels_by_nvtx": {
+    "S": {
+      "calls": 85,
+      "ns": 383006437
+    },
+    "S#vpsh_i_0": {
+      "calls": 75,
+      "ns": 49660603
+    },
+    "S#psh_i_178": {
+      "calls": 69,
+      "ns": 31705600
+    },
+    "S#psh_i_1031": {
+      "calls": 11,
+      "ns": 28888696
+    },
+    "S#psh_i_1155": {
+      "calls": 31,
+      "ns": 22708674
+    },
+    "S#psh_i_249": {
+      "calls": 55,
+      "ns": 21833831
+    },
+    "S#psh_i_236": {
+      "calls": 66,
+      "ns": 20789213
+    },
+    "S#psh_i_1094": {
+      "calls": 24,
+      "ns": 20552701
+    },
+    "S#psh_i_1056": {
+      "calls": 31,
+      "ns": 20053373
+    },
+    "S#psh_i_1089": {
+      "calls": 23,
+      "ns": 19573147
+    },
+    "S#psh_i_1054": {
+      "calls": 19,
+      "ns": 18428524
+    },
+    "S#psh_i_123": {
+      "calls": 62,
+      "ns": 17293460
+    },
+    "S#psh_i_220": {
+      "calls": 69,
+      "ns": 12927432
+    },
+    "S#psh_i_193": {
+      "calls": 53,
+      "ns": 12360616
+    },
+    "S#psh_i_93": {
+      "calls": 59,
+      "ns": 12210017
+    }
+  },
+  "memory_and_sync_api": {
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 24534,
+      "ns": 3623667502
+    },
+    "cudaFree_v3020": {
+      "calls": 282652,
+      "ns": 21089296471
+    },
+    "cudaMalloc_v3020": {
+      "calls": 282652,
+      "ns": 20932571151
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 368916,
+      "ns": 34902606571
+    }
+  },
+  "peak_tracked_cuda_bytes": 4858731900,
+  "query": {
+    "graph": "jsonpath",
+    "pair": 1,
+    "inputs": {
+      "graph.txt": "a9401fa8215d8c1d67fe19464a537c0012a7a346735e028214b434bd161a5ab1",
+      "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+    },
+    "order": [
+      "candidate"
+    ],
+    "variants": {
+      "candidate": {
+        "pairs": 59764,
+        "analysis_seconds": 112.87,
+        "wall_seconds": 158.7948972210006,
+        "iterations": 90,
+        "storedpairs": 52809838,
+        "peak_rss_kib": 82260
+      }
+    }
+  },
+  "builds": {
+    "sources": {
+      "candidate": "98e23a4f8e93526ce3d0d3a4c43c63372dbd3c40"
+    },
+    "library": "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
+    "executables": {
+      "candidate": "c3799011e33540bf71a4845e5b3bb280d9fb2a36db04f05c22374fa4109ad245"
+    }
+  },
+  "product_classes": {
+    "empty": 13214,
+    "short_only": 15453,
+    "larger": 9081
+  },
+  "estimate_ns": {
+    "empty": 1212188233,
+    "short_only": 1021003138,
+    "larger": 583733907
+  }
+}
