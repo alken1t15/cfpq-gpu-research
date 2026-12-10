@@ -277,7 +277,13 @@ struct count_nz_functor_t {
         exec_global_row(n_cols, c_col_idx, c_row_idx, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                         permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
-    cudaDeviceSynchronize();
+    // Short rows and the scan use the default stream. Only the other bins can
+    // submit work to independent streams that must finish before the scan.
+    if (larger_rows != 0) {
+      const auto status = cudaDeviceSynchronize();
+      if (status != cudaSuccess)
+        throw std::runtime_error(cudaGetErrorString(status));
+    }
     thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
                            products_per_row.begin());
 
