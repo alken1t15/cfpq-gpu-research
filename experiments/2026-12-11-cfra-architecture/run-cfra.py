@@ -256,7 +256,9 @@ def main():
     parser.add_argument("--baseline-first", action="store_true", help="Start paired comparisons with the baseline")
     parser.add_argument("--graphs", nargs="+", default=["jsonpath", "jiaozi", "avrora"])
     parser.add_argument("--algo", choices=("base", "incremental", "lazy"), default="incremental")
-    parser.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
+    selection.add_argument("--candidate-only", action="store_true", help="Profile candidate sources only")
     parser.add_argument("--binary", type=Path, help="Use this existing executable in catalog mode")
     args = parser.parse_args()
     if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
@@ -298,10 +300,10 @@ def main():
         scratch = Path(work)
         profile = args.mode == "profile"
         trees = {"baseline": args.baseline.resolve(), "candidate": ROOT}
-        if args.baseline_only:
+        if args.baseline_only or args.candidate_only:
             if not profile:
-                parser.error("--baseline-only requires profile")
-            trees.pop("candidate")
+                parser.error("Single-variant selection requires profile")
+            trees.pop("candidate" if args.baseline_only else "baseline")
         binaries = {name: relink(tree, scratch / name, diagnostic=True, profile=profile)
                     for name, tree in trees.items()}
         sources = {name: subprocess.check_output(["git", "-C", str(tree), "rev-parse", "HEAD"],
