@@ -74,13 +74,16 @@ def instrument(name, code, profile):
 def relink(tree, out, *, diagnostic=False, profile=False):
     out.mkdir()
     cmake_dir = BUILD / "CMakeFiles/cfra.dir"
+    cfra = tree.resolve() / "src/cfra"
     flags = []
     for line in (cmake_dir / "flags.make").read_text().splitlines():
         if line.startswith(("CXX_DEFINES =", "CXX_INCLUDES =", "CXX_FLAGS =")):
             flags.extend(shlex.split(line.split("=", 1)[1]))
+    flags = ["-I" + str(cfra / flag.rsplit("/src/cfra/", 1)[1])
+             if flag.startswith("-I") and "/src/cfra/" in flag else flag for flag in flags]
     if profile:
         flags.extend(["-I", str(NVTX)])
-    source_root = tree.resolve() / "src/cfra/src"
+    source_root = cfra / "src"
     link = shlex.split((cmake_dir / "link.txt").read_text())
     for name in SOURCES:
         original = source_root / name
