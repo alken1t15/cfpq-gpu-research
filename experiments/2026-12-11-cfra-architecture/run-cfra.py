@@ -234,7 +234,9 @@ def trace_metrics(folder):
             for name, count in db.execute("""
                 SELECT coalesce(e.label,e.name), m.bytes FROM CUDA_GPU_MEMORY_USAGE_EVENTS m
                 JOIN ENUM_CUDA_DEV_MEM_EVENT_OPER e ON e.id=m.memoryOperationType
-                ORDER BY m.start
+                JOIN ENUM_CUDA_MEM_KIND k ON k.id=m.memKind
+                WHERE k.name = 'CUDA_MEMOPR_MEMORY_KIND_DEVICE'
+                ORDER BY m.start,m.rowid
             """):
                 event = name.lower()
                 if "free" in event or "dealloc" in event or "release" in event:
