@@ -1,0 +1,36 @@
+{
+  "original": "ValueError: Unexpected nnz 0, expected 1",
+  "core": {
+    "library": "build/gpu-primitive-transpose-core/libcubool.so",
+    "passed": 62
+  },
+  "optimized": {
+    "library": "build/gpu-primitive-transpose/libcubool.so",
+    "passed": 62
+  },
+  "sequential": {
+    "original": {
+      "sha256": "8fc9125a04c3df8b2f733d7f8f944b188d66f69f5363e1ba644600137ffe3b00",
+      "exit": 1,
+      "error": [
+        "ValueError: Unexpected nnz 0, expected 1"
+      ],
+      "checks": null
+    },
+    "fixed": {
+      "sha256": "db80b86a5635e15be728d32093b581d2fd3ba1d055bf81fc31d6111e7f9412ad",
+      "exit": 0,
+      "error": [],
+      "checks": 62
+    }
+  },
+  "primitives": {
+    "passed": 44,
+    "total": 44
+  },
+  "libraries": {
+    "build\\gpu-name-push-support\\cuBool\\cubool\\libcubool.so": "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
+    "build\\gpu-primitive-transpose-core\\libcubool.so": "3f9100de2e63d55026ae997350f68872773ba19759a3e1c8645d0149031e0a19",
+    "build\\gpu-primitive-transpose\\libcubool.so": "9940658cf0e5eac38e8a5ee3d9b79dce4fa5569aa17bb8a08f482da0b56a1626"
+  }
+}
