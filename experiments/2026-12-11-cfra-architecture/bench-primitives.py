@@ -43,6 +43,7 @@ def fixtures():
     def sample(n, entries):
         return {divmod(offset, n) for offset in rng.sample(range(n * n), entries)}
 
+    yield "short_rows", 16384, {(i, i) for i in range(16384)}, {(i, i ^ 1) for i in range(16384)}
     yield "sparse", 4096, sample(4096, 12_288), sample(4096, 16_384)
     yield "dense", 256, sample(256, 12_288), sample(256, 24_576)
     n = 2048
