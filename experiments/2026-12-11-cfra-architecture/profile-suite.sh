@@ -14,6 +14,9 @@ flock 9
 stage() {
     local name=$1 rc=0
     shift
+    if [[ -f "$out/profile-status.tsv" ]] && grep -Fxq "$name"$'\t0' "$out/profile-status.tsv"; then
+        return 0
+    fi
     printf 'START %s\n' "$name"
     "$@" >"$out/$name.log" 2>&1 || rc=$?
     printf '%s\t%s\n' "$name" "$rc" >>"$out/profile-status.tsv"
@@ -26,17 +29,19 @@ stage primitive-benchmark python3 "$experiment/bench-primitives.py" "$library" \
 stage matrix-correctness python3 scripts/probe-matrix-primitives.py "$library" \
     --gpu --difference-boundaries --disjoint-union || :
 if [[ -x "$ncu" ]]; then
-    stage nsight-compute "$ncu" --target-processes all --kernel-name regex:count_nz_pwarp_row --launch-count 1 \
+    stage nsight-compute-kernel "$ncu" --target-processes all --kernel-name regex:count_nz_pwarp_row --launch-count 1 \
         --section SpeedOfLight --section WarpStateStats --section MemoryWorkloadAnalysis \
-        --export "$out/primitive-ncu" python3 "$experiment/bench-primitives.py" "$library" \
-        --repeats 1 --out "$out/primitive-ncu-timings.jsonl" || :
+        --export "$out/primitive-ncu-kernel" python3 "$experiment/bench-primitives.py" "$library" \
+        --repeats 1 --out "$out/primitive-ncu-kernel-timings.jsonl" || :
 fi
-if stage cpu-inputs python3 scripts/prepare-cfg-bench.py --case-list "$out/cases.csv" --out "$out/cpu-inputs"; then
-    stage cpu-baseline env LD_LIBRARY_PATH=/root/cfpq-homka/local/lib python3 scripts/run-cfg-bench.py \
-        --repo "$cpu_repo" --inputs "$out/cpu-inputs" --timeout 420 --out "$out/cpu-baseline" || :
+awk -F, '$1 != "arch"' "$out/cases.csv" >"$out/cpu-priority-cases.csv"
+if stage cpu-priority-inputs python3 scripts/prepare-cfg-bench.py --case-list "$out/cpu-priority-cases.csv" \
+    --out "$out/cpu-priority-inputs"; then
+    stage cpu-priority-baseline env LD_LIBRARY_PATH=/root/cfpq-homka/local/lib python3 scripts/run-cfg-bench.py \
+        --repo "$cpu_repo" --inputs "$out/cpu-priority-inputs" --timeout 420 --out "$out/cpu-priority-baseline" || :
     stage cpu-jsonpath-perf env LD_LIBRARY_PATH=/root/cfpq-homka/local/lib "$perf" record \
         -e cycles -F 199 -o "$out/jsonpath.perf.data" -- "$cpu_repo/build/cfg_bench" \
-        -t -a CFL_adv -efbl -c "$out/cpu-inputs/jsonpath/case.csv" || :
+        -t -a CFL_adv -efbl -c "$out/cpu-priority-inputs/jsonpath/case.csv" || :
     if [[ -s "$out/jsonpath.perf.data" ]]; then
         stage cpu-jsonpath-symbols "$perf" report --stdio --no-children -i "$out/jsonpath.perf.data" || :
     fi
