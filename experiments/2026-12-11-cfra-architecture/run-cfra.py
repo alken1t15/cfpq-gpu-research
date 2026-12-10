@@ -125,12 +125,12 @@ def relink(tree, out, *, diagnostic=False, profile=False):
     return binary
 
 
-def prepare(graph, directory):
+def prepare(graph, directory, grammar=None):
     with (DATA / "reachable_pairs.csv").open(encoding="utf-8-sig", newline="") as catalog:
         cases = {row["grammar"]: int(row["num_reachable_pairs"]) for row in csv.DictReader(catalog)
                  if row["graph"] == graph and row["query_class"] == "cfpq" and row["num_reachable_pairs"]}
-    grammar = {"jsonpath": "name_resolution.cnf", "jiaozi": "name_resolution.cnf",
-               "arch": "c_alias.cnf"}.get(graph, "java_points_to.cnf")
+    grammar = grammar or {"jsonpath": "name_resolution.cnf", "jiaozi": "name_resolution.cnf",
+                          "arch": "c_alias.cnf"}.get(graph, "java_points_to.cnf")
     graph_path, grammars = IMPORTER["prepare"](DATA / "graph" / f"{graph}.tar.gz", graph, {grammar}, directory)
     args = ["--graph", str(graph_path), "--grammar", str(grammars[grammar])]
     digest = IMPORTER["sha256"]
@@ -230,24 +230,50 @@ def trace_metrics(folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("build", "compare", "profile"))
+    parser.add_argument("mode", choices=("build", "compare", "profile", "catalog"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path, default=ROOT.parent / "cubool-name-push-support-src")
     parser.add_argument("--pairs", type=int, default=2)
     parser.add_argument("--graphs", nargs="+", default=["jsonpath", "jiaozi", "avrora"])
     parser.add_argument("--algo", choices=("base", "incremental", "lazy"), default="incremental")
     parser.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
+    parser.add_argument("--binary", type=Path, help="Use this existing executable in catalog mode")
     args = parser.parse_args()
     if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
         parser.error("compare requires the incremental algorithm and a positive pair count")
+    if args.mode == "catalog" and not args.binary:
+        parser.error("catalog requires --binary")
     out = args.out.resolve()
     manifest = json.loads(REFERENCE.read_text())
     for path, digest in manifest["builds"]["trial"].items():
-        assert IMPORTER["sha256"](ROOT / path) == digest, f"Baseline hash mismatch: {path}"
+        if IMPORTER["sha256"](ROOT / path) != digest:
+            raise ValueError(f"Baseline hash mismatch: {path}")
     if args.mode == "build":
         relink(ROOT, out)
         return
     out.mkdir()
+    if args.mode == "catalog":
+        case_file = PROFILE.with_name("store-filter-cases.csv")
+        baseline_catalog = DATA.parent / "name-push-support-catalog"
+        binary = args.binary.resolve(strict=True)
+        (out / "manifest.json").write_text(json.dumps({
+            "binary": str(binary), "executable": IMPORTER["sha256"](binary),
+            "library": IMPORTER["sha256"](BUILD / "cuBool/cubool/libcubool.so"), "algo": args.algo,
+        }, indent=2) + "\n")
+        with case_file.open(newline="") as selection, (out / "results.jsonl").open("w", buffering=1) as results:
+            for case in csv.DictReader(selection):
+                graph, grammar = case["graph"], case["grammar"]
+                print(f"START {graph} {args.algo}", flush=True)
+                with TemporaryDirectory() as work:
+                    solver_args, expected, inputs = prepare(graph, Path(work), grammar)
+                    prior = json.loads((baseline_catalog / f"inputs-{graph}.json").read_text())
+                    if prior != inputs:
+                        raise ValueError(f"Input mismatch for {graph}")
+                    metrics = run(binary, solver_args, out / graph, expected, algo=args.algo)
+                result = dict(graph=graph, grammar=grammar, inputs=inputs, **metrics)
+                print(json.dumps(result), file=results)
+                print(json.dumps(result), flush=True)
+        return
     with TemporaryDirectory() as work:
         scratch = Path(work)
         profile = args.mode == "profile"
