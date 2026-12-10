@@ -1,0 +1,220 @@
+"""Relink CFRA with a fixed CUDA library, then profile or compare start relations."""
+
+import argparse
+import csv
+import filecmp
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import shlex
+import subprocess
+from tempfile import TemporaryDirectory
+import time
+
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data/flpq-all/6.0.0"
+BUILD = ROOT / "build/gpu-name-push-support"
+NVTX = Path("/opt/nvidia/nsight-systems/2026.1.3/target-linux-x64/nvtx/include")
+IMPORTER = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
+REFERENCE = ROOT / "data/flpq-all/name-push-support-relations/manifest.json"
+PROFILE = ROOT / "experiments/2026-12-01-java-profile/profile-heavy-graphs.py"
+SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp")
+EXPORT = r'''
+    if (const char* path = std::getenv("CFRA_PAIRS")) {
+        std::ofstream out(path, std::ios::binary);
+        if (result.start_nvals != 0) {
+            auto size = static_cast<cuBool_Index>(result.start_nvals);
+            std::vector<cuBool_Index> rows(size), cols(size);
+            CB_CHECK(cuBool_Matrix_ExtractPairs(M.get(grammar.start_symbol()), rows.data(), cols.data(), &size));
+            if (size != result.start_nvals) throw std::runtime_error("Unexpected pair count");
+            for (cuBool_Index i = 0; i < size; ++i) {
+                if (i && (rows[i] < rows[i - 1] || (rows[i] == rows[i - 1] && cols[i] <= cols[i - 1])))
+                    throw std::runtime_error("Relation is not sorted and unique");
+                out.write(reinterpret_cast<const char*>(&rows[i]), sizeof(rows[i]));
+                out.write(reinterpret_cast<const char*>(&cols[i]), sizeof(cols[i]));
+            }
+        }
+        out.close();
+        if (!out) throw std::runtime_error("Failed to export relation");
+    }
+'''
+
+
+def insert_once(code, anchor, change):
+    if code.count(anchor) != 1:
+        raise ValueError(f"Unexpected instrumentation anchor: {anchor}")
+    return code.replace(anchor, change)
+
+
+def instrument(name, code, profile):
+    if name == "main.cpp":
+        anchor = '        std::cout << "AnalysisTime: "'
+        return insert_once(code, anchor, r'''        std::cout << "Iterations: " << result.iterations << '\n'
+                  << "StoredPairs: " << result.total_nvals << '\n';
+''' + anchor)
+    code = insert_once(code, "    return result;", EXPORT + "    return result;")
+    code = "#include <cstdlib>\n#include <fstream>\n" + code
+    if not profile:
+        return code
+    code = "#include <nvtx3/nvtx3.hpp>\n#include <cstdio>\n" + code
+    add = "            CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, hints));"
+    code = insert_once(code, add, '''            {
+                const nvtx3::scoped_range range{nt.c_str()};
+                const auto delta_size = DM.nvals_of(nt);
+                if (uint64_t{old_nv} + delta_size >= 1000000) {
+                    std::fprintf(stderr, "CFRA_MERGE;%d;%s;%u;%u\\n", iter, nt.c_str(), old_nv, delta_size);
+                }
+''' + add + "\n            }")
+    return code
+
+
+def relink(tree, out, *, diagnostic=False, profile=False):
+    out.mkdir()
+    cmake_dir = BUILD / "CMakeFiles/cfra.dir"
+    flags = []
+    for line in (cmake_dir / "flags.make").read_text().splitlines():
+        if line.startswith(("CXX_DEFINES =", "CXX_INCLUDES =", "CXX_FLAGS =")):
+            flags.extend(shlex.split(line.split("=", 1)[1]))
+    if profile:
+        flags.extend(["-I", str(NVTX)])
+    source_root = tree.resolve() / "src/cfra/src"
+    link = shlex.split((cmake_dir / "link.txt").read_text())
+    for name in SOURCES:
+        original = source_root / name
+        source = original
+        if diagnostic:
+            source = out / original.name
+            source.write_text(instrument(name, original.read_text(), profile))
+        obj = out / (original.stem + ".o")
+        subprocess.run([link[0], "-I", str(source_root), "-I", str(original.parent), *flags,
+                        "-c", str(source), "-o", str(obj)],
+                       cwd=BUILD, check=True, timeout=180)
+        link[link.index(f"CMakeFiles/cfra.dir/src/{name}.o")] = str(obj)
+    binary = out / "cfra"
+    link[link.index("-o") + 1] = str(binary)
+    subprocess.run(link, cwd=BUILD, check=True, timeout=180)
+    (out / "cuBool").symlink_to(BUILD / "cuBool", target_is_directory=True)
+    return binary
+
+
+def prepare(graph, directory):
+    with (DATA / "reachable_pairs.csv").open(encoding="utf-8-sig", newline="") as catalog:
+        cases = {row["grammar"]: int(row["num_reachable_pairs"]) for row in csv.DictReader(catalog)
+                 if row["graph"] == graph and row["query_class"] == "cfpq" and row["num_reachable_pairs"]}
+    grammar = {"jsonpath": "name_resolution.cnf", "jiaozi": "name_resolution.cnf",
+               "arch": "c_alias.cnf"}.get(graph, "java_points_to.cnf")
+    graph_path, grammars = IMPORTER["prepare"](DATA / "graph" / f"{graph}.tar.gz", graph, {grammar}, directory)
+    args = ["--graph", str(graph_path), "--grammar", str(grammars[grammar])]
+    digest = IMPORTER["sha256"]
+    return args, cases[grammar], {path.name: digest(path) for path in (graph_path, grammars[grammar])}
+
+
+def run(binary, args, folder, expected, *, export=False, profiler=(), algo="incremental"):
+    folder.mkdir(parents=True)
+    relation = folder / "pairs.bin"
+    lib = BUILD / "cuBool/cubool"
+    env = dict(os.environ, LD_LIBRARY_PATH=str(lib))
+    for variable in ("LD_PRELOAD", "CFRA_PAIRS"):
+        env.pop(variable, None)
+    if export:
+        env["CFRA_PAIRS"] = str(relation)
+    command = ["/usr/bin/time", "-v", "-o", str(folder / "time.txt"), *profiler,
+               str(binary), *args, "--algo", algo]
+    (folder / "command.json").write_text(json.dumps(command) + "\n")
+    started = time.monotonic()
+    with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
+        subprocess.run(command, env=env, stdout=stdout, stderr=stderr, check=True, timeout=1200)
+    wall = time.monotonic() - started
+    output = (folder / "stdout").read_text()
+    found = dict(re.findall(r"^(AnalysisTime|#SEdges|Iterations|StoredPairs): ([.0-9]+)$", output, re.MULTILINE))
+    if int(found["#SEdges"]) != expected or (export and relation.stat().st_size != expected * 8):
+        raise ValueError(f"Unexpected result in {folder}")
+    report = dict(pairs=expected, analysis_seconds=float(found["AnalysisTime"]), wall_seconds=wall)
+    for key in ("Iterations", "StoredPairs"):
+        if key in found:
+            report[key.lower()] = int(found[key])
+    match = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)", (folder / "time.txt").read_text())
+    if match:
+        report["peak_rss_kib"] = int(match[1])
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("build", "compare", "profile"))
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--baseline", type=Path, default=ROOT.parent / "cubool-name-push-support-src")
+    parser.add_argument("--pairs", type=int, default=2)
+    parser.add_argument("--graphs", nargs="+", default=["jsonpath", "jiaozi", "avrora"])
+    parser.add_argument("--algo", choices=("base", "incremental", "lazy"), default="incremental")
+    parser.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
+    args = parser.parse_args()
+    if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
+        parser.error("compare requires the incremental algorithm and a positive pair count")
+    out = args.out.resolve()
+    manifest = json.loads(REFERENCE.read_text())
+    for path, digest in manifest["builds"]["trial"].items():
+        assert IMPORTER["sha256"](ROOT / path) == digest, f"Baseline hash mismatch: {path}"
+    if args.mode == "build":
+        relink(ROOT, out)
+        return
+    out.mkdir()
+    with TemporaryDirectory() as work:
+        scratch = Path(work)
+        profile = args.mode == "profile"
+        trees = {"baseline": args.baseline.resolve(), "candidate": ROOT}
+        if args.baseline_only:
+            if not profile:
+                parser.error("--baseline-only requires profile")
+            trees.pop("candidate")
+        binaries = {name: relink(tree, scratch / name, diagnostic=True, profile=profile)
+                    for name, tree in trees.items()}
+        sources = {name: subprocess.check_output(["git", "-C", str(tree), "rev-parse", "HEAD"],
+                                                  text=True).strip() for name, tree in trees.items()}
+        manifest = dict(sources=sources, library=IMPORTER["sha256"](BUILD / "cuBool/cubool/libcubool.so"),
+                        executables={name: IMPORTER["sha256"](binary) for name, binary in binaries.items()})
+        (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        if profile:
+            timer = out / "cubool-timer.so"
+            subprocess.run(["gcc-13", "-O2", "-shared", "-fPIC", "-I",
+                            str(ROOT / "src/cfra/cuBool/cubool/include"),
+                            str(PROFILE.with_name("cubool-timer.c")), "-ldl", "-o", str(timer)], check=True)
+            summarize = runpy.run_path(str(PROFILE))["summarize"]
+        with (out / "results.jsonl").open("w", buffering=1) as results:
+            for graph in args.graphs:
+                directory = scratch / graph
+                directory.mkdir()
+                solver_args, expected, inputs = prepare(graph, directory)
+                for index in range(1 if profile else args.pairs):
+                    order = list(binaries)
+                    if not profile and index % 2 == 0:
+                        order.reverse()
+                    metrics, files = {}, {}
+                    for name in order:
+                        folder = out / graph / f"{index + 1}-{name}"
+                        print(f"START {graph} {index + 1} {name}", flush=True)
+                        tracer = ()
+                        if profile:
+                            tracer = ("nsys", "profile", "--trace=cuda,nvtx", "--sample=none", "--cpuctxsw=none",
+                                      "--cuda-memory-usage=true", "--export=sqlite", f"--output={folder / 'cuda'}",
+                                      f"--env-var=LD_PRELOAD={timer}")
+                        metrics[name] = run(binaries[name], solver_args, folder, expected, export=not profile,
+                                            profiler=tracer, algo=args.algo)
+                        if profile:
+                            trace = summarize(folder / "cuda.sqlite")
+                            (folder / "trace.json").write_text(json.dumps(trace, indent=2) + "\n")
+                        files[name] = folder / "pairs.bin"
+                    result = dict(graph=graph, pair=index + 1, inputs=inputs, order=order, variants=metrics)
+                    if not profile:
+                        result["equal"] = filecmp.cmp(files["baseline"], files["candidate"], shallow=False)
+                        if not result["equal"]:
+                            raise ValueError(f"Different relations on {graph}")
+                    print(json.dumps(result), file=results)
+                    print(json.dumps(result), flush=True)
+
+
+if __name__ == "__main__":
+    main()

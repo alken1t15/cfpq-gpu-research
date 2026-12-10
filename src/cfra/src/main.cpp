@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
 
         CflrResult result;
         if (algo == "incremental") {
-            result = run_cflr_incremental(grammar, graph);
+            result = run_cflr_incremental(grammar, graph, true);
         }
         else if (algo == "lazy") {
             result = run_cflr_lazy(grammar, graph);

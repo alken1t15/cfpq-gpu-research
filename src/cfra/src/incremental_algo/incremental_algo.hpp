@@ -6,4 +6,5 @@
 #include <cstdint>
 
 CflrResult run_cflr_incremental(const CnfGrammar& grammar,
-                                const LabeledGraph& graph);
+                                const LabeledGraph& graph,
+                                bool start_relation_only = false);

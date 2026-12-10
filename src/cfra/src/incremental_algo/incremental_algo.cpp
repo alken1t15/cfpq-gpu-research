@@ -5,12 +5,79 @@
 #include <algorithm>
 #include <memory>
 #include <unordered_map>
+#include <unordered_set>
 #include <chrono>
 #include <stdexcept>
 #include <type_traits>
 
+namespace {
+
+bool is_name_push(const std::string& a, const std::string& b, const std::string& c) {
+    return c == "S" && ((a.starts_with("S#psh_i_") && b.starts_with("psh_i_")) ||
+                        (a.starts_with("S#vpsh_i_") && b.starts_with("vpsh_i_")));
+}
+
+struct EndpointProjection {
+    std::unordered_set<std::string> symbols;
+    std::vector<cuBool_Index> endpoints;
+};
+
+EndpointProjection name_endpoint_projection(const CnfGrammar& grammar, const LabeledGraph& graph) {
+    EndpointProjection projection;
+    auto& symbols = projection.symbols;
+    for (const auto& [a, b, c] : grammar.complex_rules()) {
+        if (is_name_push(a, b, c)) symbols.insert(a);
+    }
+    if (symbols.empty()) return {};
+    symbols.insert("S");
+    if (symbols.contains(grammar.start_symbol())) return {};
+    for (const auto& symbol : symbols) {
+        if (graph.edges_by_label().contains(symbol)) return {};
+    }
+
+    std::unordered_set<std::string> derived;
+    for (const auto& a : grammar.epsilon_rules()) derived.insert(a);
+    for (const auto& [a, b] : grammar.terminal_rules()) {
+        if (symbols.contains(a)) return {};
+        derived.insert(a);
+    }
+    for (const auto& [a, b] : grammar.simple_rules()) {
+        if (symbols.contains(a) || symbols.contains(b)) return {};
+        derived.insert(a);
+    }
+    for (const auto& [a, b, c] : grammar.complex_rules()) derived.insert(a);
+
+    std::unordered_set<std::string> consumers;
+    for (const auto& [a, b, c] : grammar.complex_rules()) {
+        if (symbols.contains(a)) {
+            // A restricted endpoint must come from the right operand.
+            if (symbols.contains(b) || !symbols.contains(c)) return {};
+        } else if (symbols.contains(c)) {
+            return {};
+        } else if (symbols.contains(b)) {
+            // The right operand must stay fixed so its active rows are known at import.
+            if (derived.contains(c)) return {};
+            consumers.insert(c);
+        }
+    }
+
+    auto& endpoints = projection.endpoints;
+    for (const auto& label : consumers) {
+        const auto edges = graph.edges_by_label().find(label);
+        if (edges == graph.edges_by_label().end()) continue;
+        for (const auto& edge : edges->second) endpoints.push_back(edge.src);
+    }
+    std::sort(endpoints.begin(), endpoints.end());
+    endpoints.erase(std::unique(endpoints.begin(), endpoints.end()), endpoints.end());
+    if (endpoints.size() == graph.num_vertices()) return {};
+    return projection;
+}
+
+} // namespace
+
 CflrResult run_cflr_incremental(const CnfGrammar& grammar,
-                                const LabeledGraph& graph)
+                                const LabeledGraph& graph,
+                                bool start_relation_only)
 {
     auto t0 = std::chrono::high_resolution_clock::now();
     cuBool_Index n = static_cast<cuBool_Index>(graph.num_vertices());
@@ -53,10 +120,16 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         }
     }
 
+    const auto projection = start_relation_only ? name_endpoint_projection(grammar, graph) : EndpointProjection{};
     for (auto& nt : grammar.epsilon_rules()) {
         cuBool_Matrix m = DM.get_ensure(nt);
-        for (cuBool_Index i = 0; i < n; i++)
-            CB_CHECK(cuBool_Matrix_SetElement(m, i, i));
+        if (projection.symbols.contains(nt)) {
+            for (const auto i : projection.endpoints)
+                CB_CHECK(cuBool_Matrix_SetElement(m, i, i));
+        } else {
+            for (cuBool_Index i = 0; i < n; i++)
+                CB_CHECK(cuBool_Matrix_SetElement(m, i, i));
+        }
         DM.invalidate(nt);
     }
 
@@ -84,10 +157,6 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     std::unordered_map<std::string, std::vector<cuBool_Index>> right_operand_rows;
     const auto is_indexed_return = [](const std::string& a, const std::string& b, const std::string& c) {
         return b == "A" && a.starts_with("AR_i_") && c.starts_with("ret_i_");
-    };
-    const auto is_name_push = [](const std::string& a, const std::string& b, const std::string& c) {
-        return c == "S" && ((a.starts_with("S#psh_i_") && b.starts_with("psh_i_")) ||
-                            (a.starts_with("S#vpsh_i_") && b.starts_with("vpsh_i_")));
     };
     bool has_fth_filter = false;
     for (const auto& [a, b, c] : grammar.complex_rules()) {

@@ -18,7 +18,7 @@
 struct CflrResult {
 public:
     uint64_t start_nvals  = 0;  // reachable pairs for start symbol
-    uint64_t total_nvals  = 0;  // total pairs across all nonterminals
+    uint64_t total_nvals  = 0;  // stored pairs, including projected relations in start-only mode
     int      iterations   = 0;  // iterations until convergence
     double   elapsed_secs = 0;  // wall-clock time in seconds
 };
