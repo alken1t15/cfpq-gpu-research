@@ -135,6 +135,10 @@ def main():
                                       output=count.value, host_ms=host, event_span_ms=spans,
                                       host_median_ms=median(host), event_span_median_ms=median(spans))
                         print(json.dumps(report), file=output)
+                    diff(a, a, a, 0)
+                    nvals(a, C.byref(count))
+                    if count.value != 0:
+                        raise ValueError(f"{name}: incorrect in-place self-difference")
 
 
 if __name__ == "__main__":
