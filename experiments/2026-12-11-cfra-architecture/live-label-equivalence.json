@@ -1,0 +1,22 @@
+{
+  "answer_sha256": "bafb396b85d9f6ded5b5853c893d629f6b67290edadcb6b99cbfa2434fd78b6a",
+  "pairs": 59764,
+  "exports": [
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\live-label-relations\\jsonpath\\1-baseline\\pairs.bin",
+      "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\live-label-relations\\jsonpath\\1-candidate\\pairs.bin",
+      "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\live-label-reverse\\jsonpath\\1-baseline\\pairs.bin",
+      "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\live-label-reverse\\jsonpath\\1-candidate\\pairs.bin",
+      "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+    }
+  ]
+}
