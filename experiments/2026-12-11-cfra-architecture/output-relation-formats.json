@@ -1,0 +1,116 @@
+[
+  {
+    "graph": "jsonpath",
+    "vertices": 185421,
+    "nnz": 59764,
+    "nonempty_rows": 13437,
+    "unique_row_patterns": 1611,
+    "repeated_pattern_rows": 13316,
+    "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19",
+    "csr_bytes": 980744,
+    "hypersparse_csr_bytes": 346556,
+    "identical_rows_csr_bytes": 761788,
+    "tiles": [
+      {
+        "edge": 8,
+        "n": 52078,
+        "pairs_per_tile": 1.1475863128384347,
+        "singletons": 44403,
+        "bytes": 717652,
+        "dense_tiles": 0
+      },
+      {
+        "edge": 16,
+        "n": 44658,
+        "pairs_per_tile": 1.3382596623225402,
+        "singletons": 30125,
+        "bytes": 1654048,
+        "dense_tiles": 0
+      },
+      {
+        "edge": 32,
+        "n": 38180,
+        "pairs_per_tile": 1.5653221581980095,
+        "singletons": 20793,
+        "bytes": 5062944,
+        "dense_tiles": 0
+      }
+    ]
+  },
+  {
+    "graph": "jiaozi",
+    "vertices": 54952,
+    "nnz": 14435,
+    "nonempty_rows": 2478,
+    "unique_row_patterns": 421,
+    "repeated_pattern_rows": 2431,
+    "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f",
+    "csr_bytes": 277552,
+    "hypersparse_csr_bytes": 77568,
+    "identical_rows_csr_bytes": 224452,
+    "tiles": [
+      {
+        "edge": 8,
+        "n": 12629,
+        "pairs_per_tile": 1.1430041966901576,
+        "singletons": 10823,
+        "bytes": 179028,
+        "dense_tiles": 0
+      },
+      {
+        "edge": 16,
+        "n": 10741,
+        "pairs_per_tile": 1.3439158365142911,
+        "singletons": 7069,
+        "bytes": 400420,
+        "dense_tiles": 0
+      },
+      {
+        "edge": 32,
+        "n": 9329,
+        "pairs_per_tile": 1.5473255440025726,
+        "singletons": 4706,
+        "bytes": 1238304,
+        "dense_tiles": 0
+      }
+    ]
+  },
+  {
+    "graph": "avrora",
+    "vertices": 24690,
+    "nnz": 21532,
+    "nonempty_rows": 8953,
+    "unique_row_patterns": 4253,
+    "repeated_pattern_rows": 6221,
+    "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0",
+    "csr_bytes": 184892,
+    "hypersparse_csr_bytes": 157756,
+    "identical_rows_csr_bytes": 150808,
+    "tiles": [
+      {
+        "edge": 8,
+        "n": 9865,
+        "pairs_per_tile": 2.182665990876837,
+        "singletons": 4442,
+        "bytes": 130732,
+        "dense_tiles": 1642
+      },
+      {
+        "edge": 16,
+        "n": 6441,
+        "pairs_per_tile": 3.342959167831082,
+        "singletons": 2288,
+        "bytes": 238056,
+        "dense_tiles": 187
+      },
+      {
+        "edge": 32,
+        "n": 4041,
+        "pairs_per_tile": 5.328384063350656,
+        "singletons": 1093,
+        "bytes": 536504,
+        "dense_tiles": 25
+      }
+    ]
+  }
+]
