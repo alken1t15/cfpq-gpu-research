@@ -4,6 +4,7 @@
 #include <cubool/cubool.h>
 #include <algorithm>
 #include <memory>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <chrono>
@@ -85,8 +86,18 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     MatrixStore M(n);
     MatrixStore DM(n);
 
+    std::unordered_set<std::string_view> matrix_labels;
+    if (start_relation_only) {
+        matrix_labels.insert(grammar.start_symbol());
+        matrix_labels.insert(grammar.nonterminals().begin(), grammar.nonterminals().end());
+        for (const auto& [a, b, c] : grammar.complex_rules()) {
+            matrix_labels.insert(b);
+            matrix_labels.insert(c);
+        }
+    }
     for (auto& [label, edges] : graph.edges_by_label()) {
-        if (edges.empty()) continue;
+        // Terminal productions read their labelled edges directly from the graph below.
+        if (edges.empty() || (start_relation_only && !matrix_labels.contains(label))) continue;
         std::vector<cuBool_Index> rows(edges.size()), cols(edges.size());
         for (size_t i = 0; i < edges.size(); i++) {
             rows[i] = edges[i].src;

@@ -38,6 +38,7 @@ CASES = [
      'S\npp_i_1 close\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 2)], 'Q'),
     ('name_projection_observed_symbol', '0 1 psh_i_1\n1 2 pp_i_1\n',
      'S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
+    ('observed_input_label', '0 1 A\n3 4 unused\n', '', [(0, 1)], 'A'),
 ]
 
 
