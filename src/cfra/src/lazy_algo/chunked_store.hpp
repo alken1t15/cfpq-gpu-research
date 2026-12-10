@@ -23,7 +23,7 @@ public:
     void invalidate(const std::string& sym);
     void ensure_empty(const std::string& sym);
     const std::vector<Chunk>& chunks(const std::string& sym) const;
-    void lazy_add(const std::string& sym, cuBool_Matrix delta, cuBool_Index delta_nv);
+    void lazy_add(const std::string& sym, cuBool_Matrix delta, cuBool_Index delta_nv, bool inputs_disjoint);
     cuBool_Index nvals_of(const std::string& sym) const;
     bool is_empty(const std::string& sym) const;
     uint64_t total_nvals() const;

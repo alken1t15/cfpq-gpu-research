@@ -39,6 +39,8 @@ CASES = [
     ('name_projection_observed_symbol', '0 1 psh_i_1\n1 2 pp_i_1\n',
      'S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
     ('observed_input_label', '0 1 A\n3 4 unused\n', '', [(0, 1)], 'A'),
+    ('overlapping_relation_seeds', '0 1 A\n0 2 A\n0 3 A\n0 4 A\n0 5 A\n0 1 a\n',
+     'A a\n', [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5)], 'A'),
 ]
 
 

@@ -42,6 +42,14 @@ CflrResult run_cflr_non_incremental(const CnfGrammar& grammar, const LabeledGrap
         }
         cuBool_Matrix m = M.get_ensure(nt);
         if (!rows.empty()) {
+            // A nonterminal may also label edges in the input graph.
+            const auto existing = graph.edges_by_label().find(nt);
+            if (existing != graph.edges_by_label().end()) {
+                for (const auto& edge : existing->second) {
+                    rows.push_back(edge.src);
+                    cols.push_back(edge.dst);
+                }
+            }
             CB_CHECK(cuBool_Matrix_Build(m, rows.data(), cols.data(),
                      static_cast<cuBool_Index>(rows.size()), CUBOOL_HINT_NO));
             M.invalidate(nt);

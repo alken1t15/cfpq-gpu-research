@@ -38,7 +38,8 @@ const std::vector<Chunk>& ChunkedStore::chunks(const std::string& sym) const {
     return empty_chunks_;
 }
 
-void ChunkedStore::lazy_add(const std::string& sym, cuBool_Matrix delta, cuBool_Index delta_nv) {
+void ChunkedStore::lazy_add(const std::string& sym, cuBool_Matrix delta, cuBool_Index delta_nv,
+                            bool inputs_disjoint) {
     if (delta_nv == 0) {
         cuBool_Matrix_Free(delta);
         return;
@@ -54,7 +55,7 @@ void ChunkedStore::lazy_add(const std::string& sym, cuBool_Matrix delta, cuBool_
     while (changed) {
         changed = false;
         for (size_t i = 0; i + 1 < ch.size(); i++) {
-            if (b_ * ch[i].nvals >= ch[i + 1].nvals) {
+            if (!inputs_disjoint || b_ * ch[i].nvals >= ch[i + 1].nvals) {
                 cuBool_Matrix merged;
                 CB_CHECK(cuBool_Matrix_New(&merged, n_, n_));
                 CB_CHECK(cuBool_Matrix_EWiseAdd(merged,
