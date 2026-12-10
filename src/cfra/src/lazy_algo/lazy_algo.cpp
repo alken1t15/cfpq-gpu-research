@@ -103,7 +103,8 @@ CflrResult run_cflr_lazy(const CnfGrammar& grammar,
             cuBool_Index dm_nv = DM.nvals_of(nt);
             cuBool_Matrix dm_copy;
             CB_CHECK(cuBool_Matrix_Duplicate(dm, &dm_copy));
-            M.lazy_add(nt, dm_copy, dm_nv);
+            // Initial input and grammar seeds may overlap. Later deltas exclude the full store.
+            M.lazy_add(nt, dm_copy, dm_nv, iter > 1);
         }
 
         for (auto& [a, b_sym, c] : grammar.complex_rules()) {

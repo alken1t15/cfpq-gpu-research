@@ -21,7 +21,8 @@ NVTX = Path("/opt/nvidia/nsight-systems/2026.1.3/target-linux-x64/nvtx/include")
 IMPORTER = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
 REFERENCE = ROOT / "data/flpq-all/name-push-support-relations/manifest.json"
 PROFILE = ROOT / "experiments/2026-12-01-java-profile/profile-heavy-graphs.py"
-SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp")
+SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp", "base_algo/base_algo.cpp",
+           "lazy_algo/lazy_algo.cpp", "lazy_algo/chunked_store.cpp")
 EXPORT = r'''
     if (const char* path = std::getenv("CFRA_PAIRS")) {
         std::ofstream out(path, std::ios::binary);
@@ -55,6 +56,8 @@ def instrument(name, code, profile):
         return insert_once(code, anchor, r'''        std::cout << "Iterations: " << result.iterations << '\n'
                   << "StoredPairs: " << result.total_nvals << '\n';
 ''' + anchor)
+    if name != "incremental_algo/incremental_algo.cpp":
+        return code
     code = insert_once(code, "    return result;", EXPORT + "    return result;")
     code = "#include <cstdlib>\n#include <fstream>\n" + code
     if not profile:
