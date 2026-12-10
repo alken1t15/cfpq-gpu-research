@@ -302,7 +302,7 @@ def main():
                 solver_args, expected, inputs = prepare(graph, directory)
                 for index in range(1 if profile else args.pairs):
                     order = list(binaries)
-                    if not profile and index % 2 == 0:
+                    if index % 2 == 0:
                         order.reverse()
                     metrics, files = {}, {}
                     for name in order:

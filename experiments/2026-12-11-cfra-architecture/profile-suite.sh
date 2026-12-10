@@ -26,7 +26,7 @@ stage primitive-benchmark python3 "$experiment/bench-primitives.py" "$library" \
 stage matrix-correctness python3 scripts/probe-matrix-primitives.py "$library" \
     --gpu --difference-boundaries --disjoint-union || :
 if [[ -x "$ncu" ]]; then
-    stage nsight-compute "$ncu" --target-processes all --kernel-name regex:count_nz_functor_t --launch-count 1 \
+    stage nsight-compute "$ncu" --target-processes all --kernel-name regex:count_nz_pwarp_row --launch-count 1 \
         --section SpeedOfLight --section WarpStateStats --section MemoryWorkloadAnalysis \
         --export "$out/primitive-ncu" python3 "$experiment/bench-primitives.py" "$library" \
         --repeats 1 --out "$out/primitive-ncu-timings.jsonl" || :
