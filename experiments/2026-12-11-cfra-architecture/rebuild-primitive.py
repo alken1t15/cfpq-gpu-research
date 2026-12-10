@@ -18,7 +18,7 @@ def sha256(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("primitive", choices=("transpose", "multiply"))
+    parser.add_argument("primitive", choices=("transpose", "multiply", "empty-csr"))
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     out = args.out.resolve()
@@ -33,7 +33,8 @@ def main():
             flags.extend(shlex.split(line.split("=", 1)[1]))
     flags = ["-I" + str(cu_bool / flag.rsplit("/cuBool/", 1)[1])
              if flag.startswith("-I") and "/cuBool/" in flag else flag for flag in flags]
-    relative = f"sources/cuda/cuda_matrix_{args.primitive}.cu"
+    filename = "cuda_matrix.cu" if args.primitive == "empty-csr" else f"cuda_matrix_{args.primitive}.cu"
+    relative = f"sources/cuda/{filename}"
     source = cu_bool / "cubool" / relative
     obj = out / f"{args.primitive}.o"
     compile_cmd = ["/usr/local/cuda-12.4/bin/nvcc", "-forward-unknown-to-host-compiler", "-ccbin=/usr/bin/g++-11",

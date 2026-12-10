@@ -31,7 +31,8 @@ namespace nsparse {
         }
 
         matrix(index_type rows, index_type cols)
-                : m_col_index{}, m_row_index{rows + 1, 0}, m_rows{rows}, m_cols{cols}, m_vals{0} {
+                : m_col_index{}, m_row_index(static_cast<size_t>(rows) + 1, index_type{0}),
+                  m_rows{rows}, m_cols{cols}, m_vals{0} {
         }
 
         static matrix identity(index_type n) {
