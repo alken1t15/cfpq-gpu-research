@@ -138,10 +138,10 @@ def prepare(graph, directory, grammar=None):
     return args, cases[grammar], {path.name: digest(path) for path in (graph_path, grammars[grammar])}
 
 
-def run(binary, args, folder, expected, *, export=False, profiler=(), algo="incremental"):
+def run(binary, args, folder, expected, *, export=False, profiler=(), algo="incremental", library_dir=None):
     folder.mkdir(parents=True)
     relation = folder / "pairs.bin"
-    lib = BUILD / "cuBool/cubool"
+    lib = library_dir if library_dir is not None else BUILD / "cuBool/cubool"
     env = dict(os.environ, LD_LIBRARY_PATH=str(lib))
     for variable in ("LD_PRELOAD", "CFRA_PAIRS"):
         env.pop(variable, None)
@@ -262,11 +262,14 @@ def main():
     selection.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
     selection.add_argument("--candidate-only", action="store_true", help="Profile candidate sources only")
     parser.add_argument("--binary", type=Path, help="Use this existing executable in catalog mode")
+    parser.add_argument("--library-dir", type=Path, help="Load libcubool.so from this directory in catalog mode")
     args = parser.parse_args()
     if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
         parser.error("compare requires the incremental algorithm and a positive pair count")
     if args.mode == "catalog" and not args.binary:
         parser.error("catalog requires --binary")
+    if args.library_dir is not None and args.mode != "catalog":
+        parser.error("--library-dir requires catalog mode")
     out = args.out.resolve()
     manifest = json.loads(REFERENCE.read_text())
     for path, digest in manifest["builds"]["trial"].items():
@@ -280,9 +283,11 @@ def main():
         case_file = PROFILE.with_name("store-filter-cases.csv")
         baseline_catalog = DATA.parent / "name-push-support-catalog"
         binary = args.binary.resolve(strict=True)
+        library_dir = (args.library_dir or BUILD / "cuBool/cubool").resolve(strict=True)
+        library = library_dir / "libcubool.so"
         (out / "manifest.json").write_text(json.dumps({
             "binary": str(binary), "executable": IMPORTER["sha256"](binary),
-            "library": IMPORTER["sha256"](BUILD / "cuBool/cubool/libcubool.so"), "algo": args.algo,
+            "library_path": str(library), "library": IMPORTER["sha256"](library), "algo": args.algo,
         }, indent=2) + "\n")
         with case_file.open(newline="") as selection, (out / "results.jsonl").open("w", buffering=1) as results:
             for case in csv.DictReader(selection):
@@ -293,7 +298,7 @@ def main():
                     prior = json.loads((baseline_catalog / f"inputs-{graph}.json").read_text())
                     if prior != inputs:
                         raise ValueError(f"Input mismatch for {graph}")
-                    metrics = run(binary, solver_args, out / graph, expected, algo=args.algo)
+                    metrics = run(binary, solver_args, out / graph, expected, algo=args.algo, library_dir=library_dir)
                 result = dict(graph=graph, grammar=grammar, inputs=inputs, **metrics)
                 print(json.dumps(result), file=results)
                 print(json.dumps(result), flush=True)
