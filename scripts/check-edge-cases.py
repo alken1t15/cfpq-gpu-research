@@ -38,6 +38,12 @@ CASES = [
      'S eps S\npp_i_1 close\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 2)], 'Q'),
     ('name_projection_observed_symbol', '0 1 psh_i_1\n1 2 pp_i_1\n',
      'S eps S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
+    ('shared_java_prefix', '0 1 link\n1 2 store_i_1\n2 3 tail\n',
+     'Al link\nPTh tail\nst_PTh_i store_i PTh\nAl_store_i Al store_i\nAl_st_PTh_i Al st_PTh_i\n',
+     [(0, 3)], 'Al_st_PTh_i_1'),
+    ('shared_java_prefix_with_extra_seed', '0 1 link\n1 2 store_i_1\n2 3 tail\n4 2 seed\n',
+     'Al link\nPTh tail\nst_PTh_i store_i PTh\nAl_store_i Al store_i\nAl_store_i_1 seed\n'
+     'Al_st_PTh_i Al st_PTh_i\n', [(0, 3)], 'Al_st_PTh_i_1'),
 ]
 
 
