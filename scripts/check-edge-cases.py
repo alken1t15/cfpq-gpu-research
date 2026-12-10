@@ -32,12 +32,12 @@ CASES = [
      'S a\npsh_i_7 b\nS#psh_i psh_i S\nT S#psh_i\n', [(0, 2)], 'T'),
     ('name_projection_nested',
      '0 1 psh_i_1\n1 2 vpsh_i_2\n2 3 vpp_i_2\n3 4 pp_i_1\n7 7 unrelated\n',
-     'S eps S\nS Q S\nS V S\nS#psh_i psh_i S\nS#vpsh_i vpsh_i S\n'
+     'S\nS Q S\nS V S\nS#psh_i psh_i S\nS#vpsh_i vpsh_i S\n'
      'Q S#psh_i pp_i\nV S#vpsh_i vpp_i\n', [(0, 4)], 'Q'),
     ('name_projection_mutable_consumer', '0 1 psh_i_1\n1 2 close\n',
-     'S eps S\npp_i_1 close\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 2)], 'Q'),
+     'S\npp_i_1 close\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 2)], 'Q'),
     ('name_projection_observed_symbol', '0 1 psh_i_1\n1 2 pp_i_1\n',
-     'S eps S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
+     'S\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 0), (1, 1), (2, 2)]),
     ('overlapping_relation_seeds', '0 1 A\n0 2 A\n0 3 A\n0 4 A\n0 5 A\n0 1 a\n',
      'A a\n', [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5)], 'A'),
 ]
