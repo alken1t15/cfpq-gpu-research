@@ -1,0 +1,36 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 28K of event 'cycles'
+# Event count (approx.): 417762179399
+#
+# Overhead  Command    Shared Object                                  Symbol
+# ........  .........  .............................................  .............................................
+#
+    35.47%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000260e2
+    29.19%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000262d2
+     4.14%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_add_phase2._omp_fn.0
+     3.40%  cfg_bench  [kernel.kallsyms]                              [k] clear_page_erms
+     2.89%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_quicksort_2_32_32
+     2.09%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_split_sparse._omp_fn.0
+     1.63%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_msort_2_merge_32_32
+     1.40%  cfg_bench  libc.so.6                                      [.] __memmove_evex_unaligned_erms
+     1.36%  cfg_bench  libGB_jit__subassign_06s__7ffc507f00030111.so  [.] GB_jit_kernel._omp_fn.3
+     1.35%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000260e6
+     1.21%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_cumsum
+     1.19%  cfg_bench  libGB_jit__subassign_06s__7ffc507f00030111.so  [.] GB_jit_kernel._omp_fn.1
+     1.13%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_add_phase1._omp_fn.0
+     1.08%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000262d6
+     0.87%  cfg_bench  libGB_jit__subassign_06s__7ffc507f00030110.so  [.] GB_jit_kernel._omp_fn.1
+     0.86%  cfg_bench  libGB_jit__subassign_06s__7ffc507f00030110.so  [.] GB_jit_kernel._omp_fn.3
+     0.73%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000260e0
+     0.67%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000262d0
+     0.62%  cfg_bench  libGB_jit__subassign_06s__7ffc507f00030100.so  [.] GB_jit_kernel._omp_fn.3
+     0.60%  cfg_bench  libGB_jit__subassign_06s__7ffc507f00030100.so  [.] GB_jit_kernel._omp_fn.1
+     0.58%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_convert_sparse_to_hyper._omp_fn.0
+     0.48%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_split_sparse._omp_fn.1
+     0.46%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_AxB_saxpy3_flopcount._omp_fn.0
+     0.43%  cfg_bench  libgraphblas.so.10.5.1                         [.] GB_convert_sparse_to_hyper._omp_fn.1
+     0.38%  cfg_bench  libgomp.so.1.0.0                               [.] 0x00000000000260eb

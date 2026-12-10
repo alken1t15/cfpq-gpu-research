@@ -1,0 +1,35 @@
+{
+  "cfg_bench_sha": "ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a",
+  "binary_sha256": "4519e207b74bc80835d868fce2aae47170952e92f67e7eda1a08b222203f5d24",
+  "libraries": "\tlinux-vdso.so.1 (0x00007ffc20776000)\n\tlibgraphblas.so.10 => /root/cfpq-homka/local/lib/libgraphblas.so.10 (0x00007ff3f09ad000)\n\tliblagraph.so.1 => /root/cfpq-homka/local/lib/liblagraph.so.1 (0x00007ff3f096c000)\n\tliblagraphx.so.1 => /root/cfpq-homka/local/lib/liblagraphx.so.1 (0x00007ff3f0877000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff3f0645000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ff3f055e000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007ff3f04fd000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007ff3f13b4000)\n",
+  "inputs": {
+    "jsonpath": {
+      "cfra_graph": "a9401fa8215d8c1d67fe19464a537c0012a7a346735e028214b434bd161a5ab1",
+      "cfg_bench_graph": "87e1d75d8dab67fb08707ae6fe6c0f2f68f8784cf36b0b7c80bacdff72c6b7d3",
+      "grammar": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+    },
+    "avrora": {
+      "cfra_graph": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+      "cfg_bench_graph": "9a66c6d3c0b7ccf80be1d09291ba0f4d44161470de5bef6e7634752f93a86143",
+      "grammar": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+    },
+    "gson": {
+      "cfra_graph": "f91d4429b91bc5cc99b00e36ef49f0da5198cf5ff2d79bae6ac46639fa5fc2b5",
+      "cfg_bench_graph": "16954a12280901923d5d95ad796fc7d6577812dfd40a84f4f049f1a18e8e6e47",
+      "grammar": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+    },
+    "luindex": {
+      "cfra_graph": "12b3a475bf86953838b29a7a9d20e5b602c9e2fce12e727b42a03499345b65c3",
+      "cfg_bench_graph": "3379d959980a3f1e4b432e7b7649a5eac17548a0dfa2a9975dec4ea67e9b3b7d",
+      "grammar": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+    }
+  },
+  "timeout_seconds": 420,
+  "algorithms": [
+    "CFL_adv"
+  ],
+  "flags": [
+    "-t",
+    "-efbl"
+  ]
+}
