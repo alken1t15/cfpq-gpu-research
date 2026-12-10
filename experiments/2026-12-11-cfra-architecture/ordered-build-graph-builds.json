@@ -1,0 +1,9 @@
+{
+  "binary": "468da17678a0453693a65021e0b7b59c08a137cf45a00bbf05dc0346f48c67fb",
+  "libraries": {
+    "baseline": "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
+    "candidate": "1a63402816fff31b32e9785762a49e04bc14968b3bc1863078e41f90c47d3ead"
+  },
+  "pool": false,
+  "commit": "1646b816e844ec886d1ec08f40668bf17a4050e6"
+}
