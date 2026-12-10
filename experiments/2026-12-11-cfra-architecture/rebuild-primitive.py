@@ -19,6 +19,7 @@ def sha256(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("primitive", choices=("transpose", "multiply"))
+    parser.add_argument("--core-only", action="store_true", help="Keep the original transpose kernel")
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     out = args.out.resolve()
@@ -38,15 +39,29 @@ def main():
     obj = out / f"{args.primitive}.o"
     compile_cmd = ["/usr/local/cuda-12.4/bin/nvcc", "-forward-unknown-to-host-compiler", "-ccbin=/usr/bin/g++-11",
                    *flags, "-x", "cu", "-c", str(source), "-o", str(obj)]
-    subprocess.run(compile_cmd, cwd=BASE, check=True, timeout=180)
     link_cmd = shlex.split((BASE / "CMakeFiles/cubool.dir/link.txt").read_text())
-    link_cmd[link_cmd.index(f"CMakeFiles/cubool.dir/{relative}.o")] = str(obj)
+    commands = []
+    if args.primitive == "transpose":
+        core = cu_bool / "cubool/sources/core/matrix.cpp"
+        core_flags = []
+        for line in (BASE / "CMakeFiles/cubool.dir/flags.make").read_text().splitlines():
+            if line.startswith(("CXX_DEFINES =", "CXX_INCLUDES =", "CXX_FLAGS =")):
+                core_flags.extend(shlex.split(line.split("=", 1)[1]))
+        core_flags = ["-I" + str(cu_bool / flag.rsplit("/cuBool/", 1)[1])
+                      if flag.startswith("-I") and "/cuBool/" in flag else flag for flag in core_flags]
+        commands.append([link_cmd[0], *core_flags, "-c", str(core), "-o", str(out / "matrix.o")])
+        link_cmd[link_cmd.index("CMakeFiles/cubool.dir/sources/core/matrix.cpp.o")] = str(out / "matrix.o")
+    if not args.core_only:
+        commands.append(compile_cmd)
+        link_cmd[link_cmd.index(f"CMakeFiles/cubool.dir/{relative}.o")] = str(obj)
+    for command in commands:
+        subprocess.run(command, cwd=BASE, check=True, timeout=180)
     library = out / "libcubool.so"
     link_cmd[link_cmd.index("-o") + 1] = str(library)
     subprocess.run(link_cmd, cwd=BASE, check=True, timeout=180)
     (out / "manifest.json").write_text(json.dumps({
         "baseline": sha256(original), "candidate": sha256(library), "source": sha256(source),
-        "compile": compile_cmd, "link": link_cmd,
+        "compile": commands, "link": link_cmd,
     }, indent=2) + "\n")
 
 

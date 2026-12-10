@@ -12,6 +12,11 @@ flock 9
 mkdir "$out"
 python3 "$exp/rebuild-primitive.py" "$primitive" "$build" >"$out/build.log" 2>&1
 if [[ $primitive == transpose ]]; then
+    python3 "$exp/check-transpose.py" "$baseline" >"$out/transpose-original.log" 2>&1 || {
+        grep -q 'Unexpected nnz 0, expected 1' "$out/transpose-original.log" || exit 1
+    }
+    python3 "$exp/rebuild-primitive.py" transpose --core-only "$build-core" >"$out/build-core.log" 2>&1
+    baseline=$build-core/libcubool.so
     python3 "$exp/check-transpose.py" "$baseline" >"$out/transpose-base.json"
     python3 "$exp/check-transpose.py" "$candidate" >"$out/transpose-trial.json"
 else
