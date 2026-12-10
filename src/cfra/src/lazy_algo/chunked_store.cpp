@@ -58,8 +58,9 @@ void ChunkedStore::lazy_add(const std::string& sym, cuBool_Matrix delta, cuBool_
             if (!inputs_disjoint || b_ * ch[i].nvals >= ch[i + 1].nvals) {
                 cuBool_Matrix merged;
                 CB_CHECK(cuBool_Matrix_New(&merged, n_, n_));
+                const auto hints = inputs_disjoint ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO;
                 CB_CHECK(cuBool_Matrix_EWiseAdd(merged,
-                         ch[i].matrix, ch[i + 1].matrix, CUBOOL_HINT_NO));
+                         ch[i].matrix, ch[i + 1].matrix, hints));
 
                 cuBool_Index merged_nv = 0;
                 CB_CHECK(cuBool_Matrix_Nvals(merged, &merged_nv));

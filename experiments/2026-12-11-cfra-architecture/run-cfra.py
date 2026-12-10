@@ -43,6 +43,31 @@ EXPORT = r'''
     }
 '''
 
+LAZY_EXPORT = r'''
+    if (const char* path = std::getenv("CFRA_PAIRS")) {
+        std::vector<std::pair<cuBool_Index, cuBool_Index>> pairs;
+        pairs.reserve(result.start_nvals);
+        for (const auto& chunk : M.chunks(grammar.start_symbol())) {
+            if (!chunk.nvals) continue;
+            cuBool_Index size = chunk.nvals;
+            std::vector<cuBool_Index> rows(size), cols(size);
+            CB_CHECK(cuBool_Matrix_ExtractPairs(chunk.matrix, rows.data(), cols.data(), &size));
+            if (size != chunk.nvals) throw std::runtime_error("Unexpected chunk size");
+            for (cuBool_Index i = 0; i < size; ++i) pairs.emplace_back(rows[i], cols[i]);
+        }
+        std::sort(pairs.begin(), pairs.end());
+        if (pairs.size() != result.start_nvals || std::adjacent_find(pairs.begin(), pairs.end()) != pairs.end())
+            throw std::runtime_error("Chunks do not form the start relation");
+        std::ofstream out(path, std::ios::binary);
+        for (const auto& [row, col] : pairs) {
+            out.write(reinterpret_cast<const char*>(&row), sizeof(row));
+            out.write(reinterpret_cast<const char*>(&col), sizeof(col));
+        }
+        out.close();
+        if (!out) throw std::runtime_error("Failed to export relation");
+    }
+'''
+
 
 def insert_once(code, anchor, change):
     if code.count(anchor) != 1:
@@ -56,6 +81,9 @@ def instrument(name, code, profile):
         return insert_once(code, anchor, r'''        std::cout << "Iterations: " << result.iterations << '\n'
                   << "StoredPairs: " << result.total_nvals << '\n';
 ''' + anchor)
+    if name == "lazy_algo/lazy_algo.cpp":
+        return insert_once("#include <cstdlib>\n#include <fstream>\n" + code,
+                           "    return result;", LAZY_EXPORT + "    return result;")
     if name != "incremental_algo/incremental_algo.cpp":
         return code
     code = insert_once(code, "    return result;", EXPORT + "    return result;")
@@ -158,8 +186,8 @@ def main():
     parser.add_argument("--algo", choices=("base", "incremental", "lazy"), default="incremental")
     parser.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
     args = parser.parse_args()
-    if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
-        parser.error("compare requires the incremental algorithm and a positive pair count")
+    if args.mode == "compare" and (args.algo not in ("incremental", "lazy") or args.pairs < 1):
+        parser.error("compare requires incremental or lazy and a positive pair count")
     out = args.out.resolve()
     manifest = json.loads(REFERENCE.read_text())
     for path, digest in manifest["builds"]["trial"].items():
