@@ -1,0 +1,98 @@
+[
+  {
+    "case": "overlapping_relation_seeds",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "expected_count": 5,
+    "actual": 5,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 2 labels, 6 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.088279\n#SEdges: 5\n",
+    "stderr": ""
+  },
+  {
+    "case": "overlapping_relation_seeds",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "expected_count": 5,
+    "actual": 5,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 2 labels, 6 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.107263\n#SEdges: 5\n",
+    "stderr": ""
+  },
+  {
+    "case": "overlapping_relation_seeds",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "expected_count": 5,
+    "actual": 5,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 2 labels, 6 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.106291\n#SEdges: 5\n",
+    "stderr": ""
+  }
+]
