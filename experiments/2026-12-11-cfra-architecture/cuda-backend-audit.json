@@ -1,0 +1,364 @@
+{
+  "avrora": {
+    "solve_nvtx_ns": 18983097131,
+    "gpu_active_ns": 3024733768,
+    "copy_totals": [
+      {
+        "kind": "Device-to-Host",
+        "calls": 82432,
+        "bytes": 7774512,
+        "ns": 356489171
+      },
+      {
+        "kind": "Host-to-Device",
+        "calls": 6280,
+        "bytes": 310484808,
+        "ns": 68604674
+      },
+      {
+        "kind": "Device-to-Device",
+        "calls": 11998,
+        "bytes": 593822816,
+        "ns": 24474280
+      }
+    ],
+    "memory_and_sync_api": {
+      "cudaDeviceSynchronize_v3020": {
+        "calls": 347,
+        "ns": 24701524
+      },
+      "cudaFree_v3020": {
+        "calls": 147224,
+        "ns": 1656480285
+      },
+      "cudaMalloc_v3020": {
+        "calls": 147224,
+        "ns": 2177402280
+      },
+      "cudaStreamSynchronize_v3020": {
+        "calls": 240571,
+        "ns": 4181114894
+      }
+    },
+    "matrix_api": {
+      "cuBool_MxM": {
+        "calls": 61404,
+        "ns": 12313575144
+      },
+      "cuBool_Matrix_EWiseAdd": {
+        "calls": 9034,
+        "ns": 1021356120
+      },
+      "cuBool_Matrix_EWiseMulInverted": {
+        "calls": 9038,
+        "ns": 2053503215
+      },
+      "cuBool_Matrix_Transpose": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Matrix_ExtractSubMatrix": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Matrix_Reduce": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Vector_ExtractValues": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Matrix_ExtractPairs": {
+        "calls": 46,
+        "ns": 62971808
+      },
+      "cuBool_Matrix_New": {
+        "calls": 81022,
+        "ns": 160437666
+      },
+      "cuBool_Matrix_Free": {
+        "calls": 84158,
+        "ns": 1352420544
+      },
+      "cuBool_Matrix_Duplicate": {
+        "calls": 3136,
+        "ns": 428905383
+      },
+      "cuBool_Matrix_Build": {
+        "calls": 3140,
+        "ns": 984888486
+      },
+      "cuBool_Matrix_Nvals": {
+        "calls": 89308,
+        "ns": 25417221
+      },
+      "cuBool_Matrix_SetElement": {
+        "calls": 0,
+        "ns": 0
+      }
+    },
+    "library": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7",
+    "profiled_run": {
+      "graph": "avrora",
+      "pair": 1,
+      "inputs": {
+        "graph.txt": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+        "java_points_to.cnf": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+      },
+      "order": [
+        "candidate"
+      ],
+      "variants": {
+        "candidate": {
+          "pairs": 21532,
+          "analysis_seconds": 18.8465,
+          "wall_seconds": 42.25293942,
+          "iterations": 58,
+          "storedpairs": 1374350,
+          "peak_rss_kib": 80416
+        }
+      }
+    },
+    "d2h_by_size": [
+      {
+        "bytes": 36,
+        "calls": 61404,
+        "activity_ns": 315496821
+      },
+      {
+        "bytes": 4,
+        "calls": 19505,
+        "activity_ns": 33888165
+      },
+      {
+        "bytes": 24,
+        "calls": 1429,
+        "activity_ns": 2291688
+      },
+      {
+        "bytes": 98764,
+        "calls": 46,
+        "activity_ns": 4267950
+      },
+      {
+        "bytes": 348,
+        "calls": 2,
+        "activity_ns": 12577
+      },
+      {
+        "bytes": 8,
+        "calls": 2,
+        "activity_ns": 4576
+      },
+      {
+        "bytes": 79060,
+        "calls": 1,
+        "activity_ns": 14048
+      },
+      {
+        "bytes": 69976,
+        "calls": 1,
+        "activity_ns": 12064
+      },
+      {
+        "bytes": 69460,
+        "calls": 1,
+        "activity_ns": 12160
+      },
+      {
+        "bytes": 69428,
+        "calls": 1,
+        "activity_ns": 43264
+      }
+    ],
+    "kernel_names": {
+      "count_nz": 72521,
+      "fill_nz": 10764,
+      "SpVectorEWiseMultInverted": 15210,
+      "SpDisjointMergeFunctor": 7601,
+      "SpMergeFunctor": 0
+    }
+  },
+  "jiaozi": {
+    "solve_nvtx_ns": 9421207497,
+    "gpu_active_ns": 1558807954,
+    "copy_totals": [
+      {
+        "kind": "Device-to-Host",
+        "calls": 29527,
+        "bytes": 880884,
+        "ns": 57571886
+      },
+      {
+        "kind": "Host-to-Device",
+        "calls": 2364,
+        "bytes": 260012264,
+        "ns": 52412519
+      },
+      {
+        "kind": "Device-to-Device",
+        "calls": 3145,
+        "bytes": 335100044,
+        "ns": 7175809
+      }
+    ],
+    "memory_and_sync_api": {
+      "cudaDeviceSynchronize_v3020": {
+        "calls": 2180,
+        "ns": 154172464
+      },
+      "cudaFree_v3020": {
+        "calls": 66682,
+        "ns": 1287749013
+      },
+      "cudaMalloc_v3020": {
+        "calls": 66682,
+        "ns": 1175306273
+      },
+      "cudaStreamSynchronize_v3020": {
+        "calls": 106075,
+        "ns": 2350139746
+      }
+    },
+    "matrix_api": {
+      "cuBool_MxM": {
+        "calls": 12531,
+        "ns": 5088027211
+      },
+      "cuBool_Matrix_EWiseAdd": {
+        "calls": 6159,
+        "ns": 933424074
+      },
+      "cuBool_Matrix_EWiseMulInverted": {
+        "calls": 6158,
+        "ns": 1199804931
+      },
+      "cuBool_Matrix_Transpose": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Matrix_ExtractSubMatrix": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Matrix_Reduce": {
+        "calls": 101,
+        "ns": 82225019
+      },
+      "cuBool_Vector_ExtractValues": {
+        "calls": 101,
+        "ns": 4743993
+      },
+      "cuBool_Matrix_ExtractPairs": {
+        "calls": 0,
+        "ns": 0
+      },
+      "cuBool_Matrix_New": {
+        "calls": 20937,
+        "ns": 38995649
+      },
+      "cuBool_Matrix_Free": {
+        "calls": 22118,
+        "ns": 1035145557
+      },
+      "cuBool_Matrix_Duplicate": {
+        "calls": 1181,
+        "ns": 165766414
+      },
+      "cuBool_Matrix_Build": {
+        "calls": 1181,
+        "ns": 617663015
+      },
+      "cuBool_Matrix_Nvals": {
+        "calls": 31718,
+        "ns": 7486690
+      },
+      "cuBool_Matrix_SetElement": {
+        "calls": 2298,
+        "ns": 93155
+      }
+    },
+    "library": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7",
+    "profiled_run": {
+      "graph": "jiaozi",
+      "pair": 1,
+      "inputs": {
+        "graph.txt": "2412ae7800e892d2fa3c14d5b8a76b309108bb1a88939632b55bb5e57339ca0c",
+        "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+      },
+      "order": [
+        "candidate"
+      ],
+      "variants": {
+        "candidate": {
+          "pairs": 14435,
+          "analysis_seconds": 9.35415,
+          "wall_seconds": 20.944807371000024,
+          "iterations": 105,
+          "storedpairs": 7489779,
+          "peak_rss_kib": 82924
+        }
+      }
+    },
+    "d2h_by_size": [
+      {
+        "bytes": 4,
+        "calls": 15291,
+        "activity_ns": 21011688
+      },
+      {
+        "bytes": 36,
+        "calls": 12531,
+        "activity_ns": 34089274
+      },
+      {
+        "bytes": 24,
+        "calls": 1607,
+        "activity_ns": 2160395
+      },
+      {
+        "bytes": 392,
+        "calls": 3,
+        "activity_ns": 12704
+      },
+      {
+        "bytes": 364,
+        "calls": 3,
+        "activity_ns": 14369
+      },
+      {
+        "bytes": 588,
+        "calls": 2,
+        "activity_ns": 8832
+      },
+      {
+        "bytes": 452,
+        "calls": 2,
+        "activity_ns": 9984
+      },
+      {
+        "bytes": 416,
+        "calls": 2,
+        "activity_ns": 8064
+      },
+      {
+        "bytes": 352,
+        "calls": 2,
+        "activity_ns": 9408
+      },
+      {
+        "bytes": 332,
+        "calls": 2,
+        "activity_ns": 9632
+      }
+    ],
+    "kernel_names": {
+      "count_nz": 24564,
+      "fill_nz": 9853,
+      "SpVectorEWiseMultInverted": 5821,
+      "SpDisjointMergeFunctor": 5818,
+      "SpMergeFunctor": 0
+    }
+  }
+}
