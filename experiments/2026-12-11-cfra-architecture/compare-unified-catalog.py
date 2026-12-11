@@ -18,12 +18,17 @@ def main():
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--candidate", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--graphs", nargs="+", help="Repeat a subset of the catalog cases")
+    parser.add_argument("--baseline-library-dir", type=Path)
+    parser.add_argument("--candidate-library-dir", type=Path)
     args = parser.parse_args()
     binaries = {"baseline": args.baseline.resolve(strict=True),
                 "candidate": args.candidate.resolve(strict=True)}
+    library_dirs = {"baseline": args.baseline_library_dir, "candidate": args.candidate_library_dir}
     libraries = {}
     for name, binary in binaries.items():
-        library = (binary.parent / "cuBool/cubool/libcubool.so").resolve(strict=True)
+        directory = library_dirs[name] or binary.parent / "cuBool/cubool"
+        library = (directory / "libcubool.so").resolve(strict=True)
         env = dict(os.environ, LD_LIBRARY_PATH=str(library.parent))
         env.pop("LD_PRELOAD", None)
         dependencies = subprocess.check_output(["ldd", str(binary)], env=env, text=True)
@@ -44,6 +49,11 @@ def main():
     with runner["PROFILE"].with_name("store-filter-cases.csv").open(newline="") as selection:
         cases = [(row["graph"], row["grammar"]) for row in csv.DictReader(selection)]
     cases.append(("gson", "java_points_to.cnf"))
+    if args.graphs:
+        grammar_for_graph = dict(cases)
+        if unknown := set(args.graphs).difference(grammar_for_graph):
+            parser.error(f"Unknown graphs: {', '.join(sorted(unknown))}")
+        cases = [(graph, grammar_for_graph[graph]) for graph in args.graphs]
     with (out / "results.jsonl").open("w", buffering=1) as results:
         for i, (graph, grammar) in enumerate(cases):
             with TemporaryDirectory() as work:
