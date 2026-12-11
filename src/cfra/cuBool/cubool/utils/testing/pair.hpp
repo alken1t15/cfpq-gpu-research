@@ -26,6 +26,7 @@
 #define CUBOOL_TESTING_PAIR_HPP
 
 #include <cubool/cubool.h>
+#include <cstdint>
 #include <unordered_set>
 
 namespace testing {
@@ -38,7 +39,8 @@ namespace testing {
     struct PairHash {
     public:
         std::size_t operator()(const Pair& x) const {
-            return std::hash<size_t>()(x.i) ^ std::hash<size_t>()(x.j);
+            const auto key = (std::uint64_t{x.i} << 32) | x.j;
+            return std::hash<std::uint64_t>{}(key);
         }
     };
 
