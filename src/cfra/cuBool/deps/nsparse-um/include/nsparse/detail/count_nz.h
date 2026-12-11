@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
+#include <thrust/allocate_unique.h>
 #include <thrust/copy.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
@@ -24,6 +25,9 @@ template <typename index_type, typename alloc_type>
 struct count_nz_functor_t {
   template <typename T>
   using container_t = thrust::device_vector<T, typename alloc_type::template rebind<T>::other>;
+
+  using permutation_t = decltype(thrust::uninitialized_allocate_unique_n<index_type>(
+      std::declval<alloc_type>(), size_t{}));
 
   template <size_t count>
   struct bin_offsets_t {
@@ -45,6 +49,7 @@ struct count_nz_functor_t {
   struct row_index_res_t {
     container_t<index_type> row_index;
     global_hash_table_state_t global_hash_table_state;
+    permutation_t owned_permutation;
     thrust::device_ptr<index_type> permutation;
     thrust::host_vector<index_type> bin_sizes;
     thrust::host_vector<index_type> bin_offsets;
@@ -175,6 +180,11 @@ struct count_nz_functor_t {
     container_t<index_type> products_per_row(n_rows + 1, 0);
     // Every slot consumed by a bin is written during the permutation pass.
     // Keep counters in the tail so both temporary arrays share one allocation.
+    auto owned_permutation = permutation.get() == nullptr
+        ? thrust::uninitialized_allocate_unique_n<index_type>(alloc_type{}, size_t(n_rows) + bin_count)
+        : permutation_t(nullptr, typename permutation_t::deleter_type(alloc_type{}, 0));
+    if (owned_permutation)
+      permutation = owned_permutation.get();
     auto bin_size = permutation + n_rows;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
 
@@ -237,7 +247,7 @@ struct count_nz_functor_t {
     // Zero-size bins mean every row estimate is zero. The row counts already
     // form the CSR offsets for an empty product, including the zero sentinel.
     if (larger_rows == 0 && host_bin_size[small_bin] == 0) {
-      return {std::move(products_per_row), {}, permutation,
+      return {std::move(products_per_row), {}, std::move(owned_permutation), permutation,
               std::move(host_bin_size), std::move(host_bin_offset), true};
     }
 
@@ -278,7 +288,7 @@ struct count_nz_functor_t {
                            products_per_row.begin());
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
-            permutation, std::move(host_bin_size), std::move(host_bin_offset), false};
+            std::move(owned_permutation), permutation, std::move(host_bin_size), std::move(host_bin_offset), false};
   }
 
  private:

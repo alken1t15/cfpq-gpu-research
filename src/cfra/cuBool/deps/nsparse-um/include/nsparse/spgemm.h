@@ -7,7 +7,6 @@
 
 #include <nsparse/detail/merge_path.cuh>
 
-#include <thrust/allocate_unique.h>
 #include <thrust/iterator/counting_iterator.h>
 
 #include <nsparse/detail/count_nz.h>
@@ -65,16 +64,6 @@ namespace nsparse {
             assert(a.m_cols == b.m_rows);
             assert(c.m_vals == 0 || (c.m_rows == a.m_rows && c.m_cols == b.m_cols));
 
-            if (workspace.get() != nullptr)
-                return compute_with_workspace(c, a, b, unchanged, workspace);
-            auto owned = thrust::uninitialized_allocate_unique_n<index_type>(
-                alloc_type{}, workspace_bytes(a.m_rows) / sizeof(index_type));
-            return compute_with_workspace(c, a, b, unchanged, owned.get());
-        }
-
-        matrix_t compute_with_workspace(const matrix_t& c, const matrix_t& a, const matrix_t& b,
-                                        bool& unchanged, thrust::device_ptr<index_type> permutation) {
-
             index_type rows = a.m_rows;
             index_type cols = b.m_cols;
 
@@ -85,7 +74,7 @@ namespace nsparse {
 
             typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
                     count_nz_functor(rows, cols, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
-                                     permutation, config_find_nz);
+                                     workspace, config_find_nz);
 
             auto col_index = fill_nz_functor(a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
                                             res, config_find_nz);
