@@ -53,6 +53,14 @@ void MatrixStore::replace(const std::string& sym, cuBool_Matrix new_m) {
     cache_.erase(sym);
 }
 
+void MatrixStore::move_to(MatrixStore& target, const std::string& sym) {
+    const auto it = map_.find(sym);
+    if (it == map_.end() || this == &target) return;
+    target.replace(sym, it->second);
+    map_.erase(it);
+    cache_.erase(sym);
+}
+
 cuBool_Index MatrixStore::nvals_of(const std::string& sym) const {
     auto ci = cache_.find(sym);
     if (ci != cache_.end()) return ci->second;

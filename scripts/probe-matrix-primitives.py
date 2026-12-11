@@ -39,8 +39,9 @@ def main():
              for col in range(0, 1025, 3)}
         fixtures.extend((1025, left, right, difference, 2, 0)
                         for left, right in ((a, b), (b, a), (a, a), (a, set())))
+        disjoint = {(row, 1024) for row in (0, 31, 32, 127, 128)}
         fixtures.extend((1025, a, mask, difference, alias, 0)
-                        for mask in (b, set()) for alias in (0, 1))
+                        for mask in (b, set(), disjoint, a) for alias in (0, 1))
     if args.disjoint_union:
         union = (operations[0],)
         disjoint_hint = 2048

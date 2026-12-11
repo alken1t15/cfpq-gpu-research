@@ -47,13 +47,15 @@ CASES = [
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gpu-build', type=Path, help='Run the CUDA build in this directory')
+    parser.add_argument('--library-dir', type=Path, help='Override the CUDA library directory')
     parser.add_argument('--out', type=Path, default=OUT)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     build = args.gpu_build.resolve() if args.gpu_build else ROOT / 'src/cfra/build-cpu-gcc13'
     env, backend = None, ['--cpu']
     if args.gpu_build:
-        env = dict(os.environ, LD_LIBRARY_PATH=str(build / 'cuBool/cubool'))
+        library = args.library_dir.resolve() if args.library_dir else build / 'cuBool/cubool'
+        env = dict(os.environ, LD_LIBRARY_PATH=str(library))
         env.pop('LD_PRELOAD', None)
         backend = []
     results = []

@@ -56,10 +56,7 @@ namespace cubool {
         }
 
         kernels::SpVectorEWiseMultInverted<index, DeviceAlloc<index>> spFunctor;
-        auto                                                          result = spFunctor(a->mMatrixImpl, b->mMatrixImpl);
-
-        // Assign the actual impl result to this storage
-        this->mMatrixImpl = std::move(result);
+        spFunctor(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
     }
 
 }// namespace cubool

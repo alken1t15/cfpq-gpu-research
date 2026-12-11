@@ -53,7 +53,7 @@ namespace cubool {
                 return first != end && cols[first] == col;
             }
 
-            MatrixType operator()(const MatrixType& a, const MatrixType& b) {
+            void operator()(MatrixType& result, const MatrixType& a, const MatrixType& b) {
                 ContainerType<IndexType> offsets(size_t(a.m_rows) + 1, 0);
                 const auto rows = a.m_rows;
                 constexpr unsigned rowsPerBlock = blockSize / lanesPerRow;
@@ -62,11 +62,14 @@ namespace cubool {
                 launch<false>(a, b, offsets, nullptr, blocks);
                 thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
                 const IndexType nvals = offsets.back();
+                // Difference cannot add entries. Equal counts imply equal structural patterns.
+                if (&result == &a && nvals == a.m_vals)
+                    return;
                 ContainerType<IndexType> columns(nvals);
                 if (nvals != 0)
                     launch<true>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
 
-                return MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
+                result = MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
             }
 
             // CUDA extended device lambdas require an accessible enclosing function.
