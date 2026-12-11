@@ -1,0 +1,41 @@
+{
+  "baseline": {
+    "operation": "Reduce2",
+    "rows": 1,
+    "cols": 5,
+    "expected_pairs": 0,
+    "actual_pairs": 1
+  },
+  "candidate": {
+    "empty_csr_rows": [
+      1,
+      3,
+      257,
+      16384
+    ],
+    "operations": [
+      "Reduce2",
+      "Reduce",
+      "ExtractSubMatrix"
+    ],
+    "empty_csr_passed": 12,
+    "mxm": {
+      "library": "build/gpu-cubool-empty-csr/libcubool.so",
+      "backend": "gpu",
+      "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "passed": 864,
+      "total": 864,
+      "failures": [],
+      "fixtures": 54,
+      "seed": 20261103,
+      "verification": "full pair sets; aliases; accumulate on/off; deferred SetElement and Build"
+    },
+    "boundary_summary": {
+      "library": "build/gpu-cubool-empty-csr/libcubool.so",
+      "sha256": "947271afdc51c7648a22dc4e2a8bdd092a5397a3e33a52ed70fe32eeaedfbcba",
+      "seed": 20261106,
+      "passed": 142,
+      "total": 142
+    }
+  }
+}

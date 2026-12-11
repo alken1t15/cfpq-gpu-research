@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/d/semen_task_avtomat/build/cubool-empty-csr-src/experiments/2026-12-11-cfra-architecture/check-empty-csr.py", line 65, in <module>
+    main()
+  File "/mnt/d/semen_task_avtomat/build/cubool-empty-csr-src/experiments/2026-12-11-cfra-architecture/check-empty-csr.py", line 52, in main
+    require_empty(matrix_nvals, column, "Reduce2", rows)
+  File "/mnt/d/semen_task_avtomat/build/cubool-empty-csr-src/experiments/2026-12-11-cfra-architecture/check-empty-csr.py", line 37, in require_empty
+    raise ValueError(f"{operation} on {rows} empty rows produced {count.value} entries")
+ValueError: Reduce2 on 1 empty rows produced 1 entries
