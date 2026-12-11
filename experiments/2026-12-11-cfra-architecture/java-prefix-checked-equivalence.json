@@ -1,0 +1,77 @@
+[
+  {
+    "graph": "gson",
+    "reference": {
+      "answer_sha256": "efbb84d947acf321199307d4d0efcfe1d03c506c52730eb7d1138a103461a88b",
+      "pairs": 56325,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\gson\\1-baseline\\pairs.bin",
+          "sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\gson\\1-candidate\\pairs.bin",
+          "sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\gson\\2-baseline\\pairs.bin",
+          "sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\gson\\2-candidate\\pairs.bin",
+          "sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91"
+        }
+      ]
+    }
+  },
+  {
+    "graph": "avrora",
+    "reference": {
+      "answer_sha256": "0d3f7b4231f862635da08742238d1ce047006d35f88002b17bfea9d9ccf27d7e",
+      "pairs": 21532,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\avrora\\1-baseline\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\avrora\\1-candidate\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\avrora\\2-baseline\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\avrora\\2-candidate\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        }
+      ]
+    }
+  },
+  {
+    "graph": "luindex",
+    "reference": {
+      "answer_sha256": "ab7494fcf64d7339a6f1fd6806e6dec056516f7dad6e53d10b094c8761080f1e",
+      "pairs": 9677,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\luindex\\1-baseline\\pairs.bin",
+          "sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\luindex\\1-candidate\\pairs.bin",
+          "sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\luindex\\2-baseline\\pairs.bin",
+          "sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\java-prefix-checked-relations\\luindex\\2-candidate\\pairs.bin",
+          "sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d"
+        }
+      ]
+    }
+  }
+]
