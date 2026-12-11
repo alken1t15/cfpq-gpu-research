@@ -68,7 +68,7 @@ struct unique_merge_functor_t {
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
     permutation_buffer.resize(rows);
 
-    thrust::for_each(util::queue_on_default_stream, thrust::counting_iterator<index_type>(0),
+    thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(rows),
                      [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(),
                       row_per_bin = bin_size] __device__(index_type rid) {
@@ -79,11 +79,11 @@ struct unique_merge_functor_t {
                          atomicAdd(row_per_bin.get() + bin, 1);
                      });
 
-    thrust::exclusive_scan(util::queue_on_default_stream, bin_size, bin_size + bin_count, bin_offset);
+    thrust::exclusive_scan(bin_size, bin_size + bin_count, bin_offset);
 
-    thrust::fill(util::queue_on_default_stream, bin_size, bin_size + bin_count, 0);
+    thrust::fill(bin_size, bin_size + bin_count, 0);
 
-    thrust::for_each(util::queue_on_default_stream, thrust::counting_iterator<index_type>(0),
+    thrust::for_each(thrust::counting_iterator<index_type>(0),
                      thrust::counting_iterator<index_type>(rows),
                      [rpt_a = rpt_a.data(), rpt_b = rpt_b.data(), bin_size,
                       rows_in_bins = permutation_buffer.data(),
@@ -108,7 +108,7 @@ struct unique_merge_functor_t {
     exec_merge_count(rpt_a, col_a, rpt_b, col_b, rpt_c, permutation_buffer, host_offsets, host_sizes,
                      std::tuple<Borders...>{});
 
-    thrust::exclusive_scan(util::queue_on_default_stream, rpt_c.begin(), rpt_c.end(), rpt_c.begin());
+    thrust::exclusive_scan(rpt_c.begin(), rpt_c.end(), rpt_c.begin());
 
     container_t<index_type> col_c(rpt_c.back());
 
