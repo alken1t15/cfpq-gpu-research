@@ -20,7 +20,11 @@ def main():
             graph = record["graph"]
             if reference[graph] != record["inputs"]:
                 raise ValueError(f"Different inputs for {graph}")
-            data.setdefault(graph, []).append(record["variants"])
+            variants = record["variants"]
+            for key in ("pairs", "storedpairs", "iterations"):
+                if variants["baseline"].get(key) != variants["candidate"].get(key):
+                    raise ValueError(f"Different {key} for {graph} in pair {record['pair']}")
+            data.setdefault(graph, []).append(variants)
     totals = [0.0] * 4
     slow = []
     if not args.slow:

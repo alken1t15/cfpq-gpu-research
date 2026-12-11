@@ -1,5 +1,7 @@
 """Verify exported pairs and profile independently of the uninstrumented catalog."""
 import argparse
+from bisect import bisect_right
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -61,13 +63,29 @@ def profile_summary(folder):
                 GROUP BY m.bytes ORDER BY m.bytes
             """, (start, end))
         ]
-        result["classify_kernels"] = dict(zip(("launches", "blocks", "ns"), db.execute("""
-            SELECT count(*), sum(k.gridX*k.gridY*k.gridZ), sum(k.end-k.start)
+        kernels = db.execute("""
+            SELECT k.end, k.end-k.start, k.gridX*k.gridY*k.gridZ,
+                   s.value LIKE '%kernel_call_impl%' AND
+                   (s.value LIKE '%count_nz_functor_t%operator ()%' OR
+                    s.value LIKE '%count_nz_functor_t%classify%')
             FROM CUPTI_ACTIVITY_KIND_KERNEL k JOIN StringIds s ON s.id=k.demangledName
-            WHERE (s.value LIKE '%count_nz_functor_t%operator()%' OR
-                   s.value LIKE '%count_nz_functor_t%classify%')
-              AND s.value LIKE '%kernel_call_impl%' AND k.start>=? AND k.end<=?
-        """, (start, end)).fetchone()))
+            WHERE k.start>=? AND k.end<=? ORDER BY k.end
+        """, (start, end)).fetchall()
+        classified = [(duration, blocks) for _, duration, blocks, matched in kernels if matched]
+        result["classify_kernels"] = dict(launches=len(classified), blocks=sum(b for _, b in classified),
+                                          ns=sum(t for t, _ in classified))
+        ends = [finish for finish, _, _, _ in kernels]
+        counters = Counter()
+        for begin, size in db.execute("""
+            SELECT m.start,m.bytes FROM CUPTI_ACTIVITY_KIND_MEMCPY m
+            JOIN ENUM_CUDA_MEMCPY_OPER e ON e.id=m.copyKind
+            WHERE e.label='Device-to-Host' AND m.start>=? AND m.end<=?
+              AND m.bytes BETWEEN 36 AND 576 AND m.bytes%36=0
+        """, (start, end)):
+            previous = bisect_right(ends, begin) - 1
+            if previous >= 0 and kernels[previous][3]:
+                counters[size] += 1
+        result["bin_counter_copies_by_size"] = dict(sorted(counters.items()))
     return result
 
 
