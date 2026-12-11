@@ -19,12 +19,23 @@ ROOT = RUNNER["ROOT"]
 sha256 = RUNNER["IMPORTER"]["sha256"]
 
 
-def verify_reference(graph, grammar, expected, paths):
+def verify_reference(graph, grammar, expected, paths, checker=None):
     archive = RUNNER["DATA"] / "graph" / f"{graph}.tar.gz"
     member = f"{graph}/queries/cfpq/{Path(grammar).stem}/results.mtx"
     with tarfile.open(archive, "r|gz") as source:
         for entry in source:
             if entry.name == member:
+                if checker:
+                    digest = hashlib.sha256()
+                    with subprocess.Popen([checker, str(expected), *paths], stdin=subprocess.PIPE) as proc:
+                        with source.extractfile(entry) as stream, proc.stdin as pipe:
+                            for block in iter(lambda: stream.read(2**20), b""):
+                                digest.update(block)
+                                pipe.write(block)
+                        if proc.wait() != 0:
+                            raise ValueError(f"Reference check failed for {graph}: exit {proc.returncode}")
+                    return dict(pairs=expected, answer_sha256=digest.hexdigest(),
+                                exports=[dict(path=str(path), sha256=sha256(path)) for path in paths])
                 matrix = source.extractfile(entry).read()
                 break
         else:
@@ -109,6 +120,7 @@ def main():
     parser.add_argument("--checkpoint", type=Path, help="Verified build with sources-*.tar.gz extracted to --base-tree")
     parser.add_argument("--base-tree", type=Path)
     parser.add_argument("--trial", type=Path)
+    parser.add_argument("--checker", type=Path, help="Compiled check-large-reference.cpp for large exports")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True)
@@ -182,7 +194,7 @@ def main():
                     paths.append(folder / "pairs.bin")
                 row["variants"][name] = metrics
             if not profile:
-                row["reference"] = verify_reference(graph, grammar, expected, paths)
+                row["reference"] = verify_reference(graph, grammar, expected, paths, args.checker)
             print(json.dumps(row), file=log)
             print(json.dumps(row), flush=True)
 
