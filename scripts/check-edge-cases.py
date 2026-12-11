@@ -41,6 +41,12 @@ CASES = [
     ('observed_input_label', '0 1 A\n3 4 unused\n', '', [(0, 1)], 'A'),
     ('overlapping_relation_seeds', '0 1 A\n0 2 A\n0 3 A\n0 4 A\n0 5 A\n0 1 a\n',
      'A a\n', [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5)], 'A'),
+    ('shared_java_prefix', '0 1 link\n1 2 store_i_1\n2 3 tail\n',
+     'Al link\nPTh tail\nst_PTh_i store_i PTh\nAl_store_i Al store_i\nAl_st_PTh_i Al st_PTh_i\n',
+     [(0, 3)], 'Al_st_PTh_i_1'),
+    ('shared_java_prefix_with_extra_seed', '0 1 link\n1 2 store_i_1\n2 3 tail\n4 2 seed\n',
+     'Al link\nPTh tail\nst_PTh_i store_i PTh\nAl_store_i Al store_i\nAl_store_i_1 seed\n'
+     'Al_st_PTh_i Al st_PTh_i\n', [(0, 3)], 'Al_st_PTh_i_1'),
 ]
 
 

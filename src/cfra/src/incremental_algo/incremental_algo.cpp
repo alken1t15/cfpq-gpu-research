@@ -18,6 +18,62 @@ bool is_name_push(const std::string& a, const std::string& b, const std::string&
                         (a.starts_with("S#vpsh_i_") && b.starts_with("vpsh_i_")));
 }
 
+using BinaryRule = std::tuple<std::string, std::string, std::string>;
+
+bool uses_java_tail(const std::string& a, const std::string& b, const std::string& c) {
+    return b == "Al" && (c.starts_with("st_PTh_i_") || c.starts_with("ld_r_FTh_i_")) && a == "Al_" + c;
+}
+
+std::vector<BinaryRule> reuse_java_prefixes(const CnfGrammar& grammar, const LabeledGraph& graph) {
+    const auto& original = grammar.complex_rules();
+    if (std::none_of(original.begin(), original.end(), [](const auto& rule) {
+            return std::apply(uses_java_tail, rule);
+        })) return {};
+
+    std::unordered_map<std::string, const BinaryRule*> unique_definition;
+    for (const auto& rule : original) {
+        const auto [it, inserted] = unique_definition.try_emplace(std::get<0>(rule), &rule);
+        if (!inserted) it->second = nullptr;
+    }
+    for (const auto& a : grammar.epsilon_rules()) unique_definition.erase(a);
+    for (const auto& [a, b] : grammar.simple_rules()) unique_definition.erase(a);
+    for (const auto& [a, b] : grammar.terminal_rules()) unique_definition.erase(a);
+    const auto definition = [&](const std::string& symbol) -> const BinaryRule* {
+        if (graph.edges_by_label().contains(symbol)) return nullptr;
+        const auto it = unique_definition.find(symbol);
+        return it == unique_definition.end() ? nullptr : it->second;
+    };
+
+    auto rules = original;
+    std::unordered_set<std::string> unused_tails;
+    for (auto& [a, b, c] : rules) {
+        if (!uses_java_tail(a, b, c)) continue;
+        const auto* tail_rule = definition(c);
+        if (!tail_rule) continue;
+        const auto& [tail, middle, right] = *tail_rule;
+        const bool store = tail.starts_with("st_PTh_i_");
+        const auto middle_family = store ? "store_i_" : "load_r_i_";
+        const auto right_symbol = store ? "PTh" : "FTh";
+        if (!middle.starts_with(middle_family) || right != right_symbol) continue;
+        const auto prefix = "Al_" + middle;
+        const auto* prefix_rule = definition(prefix);
+        if (!prefix_rule || *prefix_rule != BinaryRule{prefix, b, middle}) continue;
+        // Al * (middle * right) = (Al * middle) * right.
+        unused_tails.insert(c);
+        b = prefix;
+        c = right;
+    }
+    if (unused_tails.empty()) return {};
+    for (const auto& [a, b, c] : rules) {
+        unused_tails.erase(b);
+        unused_tails.erase(c);
+    }
+    for (const auto& [a, b] : grammar.simple_rules()) unused_tails.erase(b);
+    unused_tails.erase(grammar.start_symbol());
+    std::erase_if(rules, [&](const auto& rule) { return unused_tails.contains(std::get<0>(rule)); });
+    return rules;
+}
+
 struct EndpointProjection {
     std::unordered_set<std::string> symbols;
     std::vector<cuBool_Index> endpoints;
@@ -85,12 +141,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
     MatrixStore M(n);
     MatrixStore DM(n);
+    const auto rewritten = start_relation_only ? reuse_java_prefixes(grammar, graph) : std::vector<BinaryRule>{};
+    const auto& complex_rules = rewritten.empty() ? grammar.complex_rules() : rewritten;
 
     std::unordered_set<std::string_view> matrix_labels;
     if (start_relation_only) {
         matrix_labels.insert(grammar.start_symbol());
         matrix_labels.insert(grammar.nonterminals().begin(), grammar.nonterminals().end());
-        for (const auto& [a, b, c] : grammar.complex_rules()) {
+        for (const auto& [a, b, c] : complex_rules) {
             matrix_labels.insert(b);
             matrix_labels.insert(c);
         }
@@ -144,14 +202,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         DM.invalidate(nt);
     }
 
-    for (auto& [a, b, c] : grammar.complex_rules()) {
+    for (auto& [a, b, c] : complex_rules) {
         if (!graph.edges_by_label().count(b) || !DM.is_empty(b)) continue;
         cuBool_Matrix dup;
         CB_CHECK(cuBool_Matrix_Duplicate(M.get(b), &dup));
         DM.replace(b, dup);
     }
 
-    for (auto& [a, b, c] : grammar.complex_rules()) {
+    for (auto& [a, b, c] : complex_rules) {
         if (!graph.edges_by_label().count(c) || !DM.is_empty(c)) continue;
         cuBool_Matrix dup;
         CB_CHECK(cuBool_Matrix_Duplicate(M.get(c), &dup));
@@ -170,7 +228,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         return b == "A" && a.starts_with("AR_i_") && c.starts_with("ret_i_");
     };
     bool has_fth_filter = false;
-    for (const auto& [a, b, c] : grammar.complex_rules()) {
+    for (const auto& [a, b, c] : complex_rules) {
         if (is_name_push(a, b, c))
             left_operand_columns.try_emplace(b);
         if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
@@ -192,7 +250,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (const auto& a : grammar.epsilon_rules()) erase_mutable(a);
         for (const auto& [a, b] : grammar.terminal_rules()) erase_mutable(a);
         for (const auto& [a, b] : grammar.simple_rules()) erase_mutable(a);
-        for (const auto& [a, b, c] : grammar.complex_rules()) erase_mutable(a);
+        for (const auto& [a, b, c] : complex_rules) erase_mutable(a);
         const auto fill_support = [&](auto& supports, auto endpoint) {
             for (auto& [label, indices] : supports) {
                 const auto edges = graph.edges_by_label().find(label);
@@ -247,7 +305,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         bool fth_ready = false;
         bool name_push_ready = false;
 
-        for (auto& [a, b, c] : grammar.complex_rules()) {
+        for (auto& [a, b, c] : complex_rules) {
             if (M.is_empty(b) || DM.is_empty(c)) continue;
 
             cuBool_Matrix mb = M.get(b);
@@ -316,7 +374,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
         bool columns_ready = false;
         bool return_columns_ready = false;
-        for (auto& [a, b, c] : grammar.complex_rules()) {
+        for (auto& [a, b, c] : complex_rules) {
             if (DM.is_empty(b) || M.is_empty(c)) continue;
 
             cuBool_Matrix dmb = DM.get(b);

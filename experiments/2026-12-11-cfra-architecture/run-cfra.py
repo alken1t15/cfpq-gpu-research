@@ -18,7 +18,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data/flpq-all/6.0.0"
-BUILD = ROOT / "build/gpu-name-push-support"
+BUILD = ROOT / "build/gpu-cubool-checked-axes"
 NVTX = Path("/opt/nvidia/nsight-systems/2026.1.3/target-linux-x64/nvtx/include")
 IMPORTER = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
 REFERENCE = ROOT / "data/flpq-all/name-push-support-relations/manifest.json"
