@@ -16,6 +16,7 @@ env -u LD_PRELOAD LD_LIBRARY_PATH="$(dirname "$library")" ldd "$build/cfra" >"$o
 grep -F "libcubool.so => $library " "$out/ldd.txt"
 
 python3 "$exp/check-transpose.py" "$library" >"$out/transpose.json"
+python3 "$exp/check-empty-csr.py" "$library" >"$out/empty-csr.log"
 python3 scripts/check-cubool-mxm-pairs.py "$library" --gpu >"$out/mxm.log"
 python3 scripts/check-gpu-mxm-boundaries.py "$library" "$out/mxm-boundaries.json" >"$out/mxm-boundaries.log"
 python3 scripts/probe-matrix-primitives.py "$library" --gpu --difference-boundaries --disjoint-union \
