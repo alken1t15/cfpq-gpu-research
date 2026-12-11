@@ -65,7 +65,7 @@ struct fill_nz_functor_t {
     if (count.known_empty)
       return {};
 
-    const bool direct_rows = count.permutation.get() == nullptr;
+    const bool direct_rows = count.direct_rows != 0;
     const index_type values_count = direct_rows ? count.direct_nvals : index_type(count.row_index.back());
     if (values_count == 0)
       return {};
@@ -77,11 +77,11 @@ struct fill_nz_functor_t {
       using small_bin = std::tuple_element_t<0, small_bins>;
       constexpr index_type lanes_per_row = 4;
       constexpr index_type block_size = small_bin::config_t::block_size;
-      const auto rows = static_cast<index_type>(count.row_index.size() - 1);
-      fill_nz_pwarp_row<index_type, lanes_per_row, block_size, small_bin::max_border, true>
+      const auto rows = count.direct_rows;
+      fill_nz_pwarp_row<index_type, lanes_per_row, block_size, small_bin::max_border>
           <<<util::div(rows, block_size / lanes_per_row), block_size>>>(
               a_row_idx.data(), a_col_idx.data(), b_row_idx.data(), b_col_idx.data(),
-              {}, col_idx.data(), count.row_index.data(), rows);
+              count.permutation, col_idx.data(), count.row_index.data(), rows);
       return col_idx;
     }
 

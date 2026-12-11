@@ -55,13 +55,15 @@ struct count_nz_functor_t {
     thrust::host_vector<index_type> bin_offsets;
     bool known_empty;
     index_type direct_nvals = 0;
+    index_type direct_rows = 0;
   };
 
   template <typename... Borders>
   static row_index_res_t direct_small_rows(index_type rows, const container_t<index_type>& a_cols,
                                           const container_t<index_type>& a_rows,
                                           const container_t<index_type>& b_cols,
-                                          const container_t<index_type>& b_rows, std::tuple<Borders...>) {
+                                          const container_t<index_type>& b_rows, thrust::device_ptr<index_type> permutation,
+                                          std::tuple<Borders...>) {
     using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
     using small_bin = std::tuple_element_t<0, small_bins>;
     constexpr index_type lanes_per_row = 4;
@@ -69,18 +71,30 @@ struct count_nz_functor_t {
     constexpr index_type rows_per_block = block_size / lanes_per_row;
 
     container_t<index_type> offsets(size_t(rows) + 1, 0);
+    auto owned_permutation = permutation.get() == nullptr
+        ? thrust::uninitialized_allocate_unique_n<index_type>(alloc_type{}, size_t(rows) + 2)
+        : permutation_t(nullptr, typename permutation_t::deleter_type(alloc_type{}, 0));
+    if (owned_permutation)
+      permutation = owned_permutation.get();
+    // The existing permutation workspace also holds the two counters.
+    auto counters = permutation + rows;
+    const auto status = cudaMemsetAsync(counters.get(), 0, 2 * sizeof(index_type));
+    if (status != cudaSuccess)
+      throw std::runtime_error(cudaGetErrorString(status));
+
     count_nz_pwarp_row<index_type, lanes_per_row, block_size, small_bin::max_border, true>
         <<<util::div(rows, rows_per_block), block_size>>>(a_rows.data(), a_cols.data(),
                                                          b_rows.data(), b_cols.data(), {},
-                                                         offsets.data(), rows);
-    // The final slot contains the exact total. Leave it intact when scanning
-    // row counts, and skip the scan altogether for an empty product.
-    const index_type nvals = offsets.back();
+                                                         offsets.data(), rows, permutation);
+    index_type totals[2];
+    thrust::copy_n(counters, 2, totals);
+    const auto nvals = totals[0];
+    const auto nonempty_rows = totals[1];
     if (nvals != 0)
-      thrust::exclusive_scan(offsets.begin(), offsets.end() - 1, offsets.begin());
+      thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
 
-    return {std::move(offsets), {}, permutation_t(nullptr, typename permutation_t::deleter_type(alloc_type{}, 0)),
-            {}, {}, {}, nvals == 0, nvals};
+    return {std::move(offsets), {}, std::move(owned_permutation), permutation,
+            {}, {}, nvals == 0, nvals, nonempty_rows};
   }
 
   template <typename... Borders>

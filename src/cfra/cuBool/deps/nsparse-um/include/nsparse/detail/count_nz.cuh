@@ -132,7 +132,8 @@ template <typename T, T pwarp, T block_sz, T max_per_row, bool direct_rows = fal
 __global__ void count_nz_pwarp_row(
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
-    thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> nz_per_row, T n_rows) {
+    thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> nz_per_row, T n_rows,
+    thrust::device_ptr<T> nonempty_rows = {}) {
   constexpr T hash_invalidated = std::numeric_limits<T>::max();
 
   static_assert(block_sz % pwarp == 0);
@@ -198,8 +199,11 @@ __global__ void count_nz_pwarp_row(
 
   if (i == 0) {
     nz_per_row[rid] = nz;
-    if (direct_rows && nz != 0)
-      atomicAdd(nz_per_row.get() + n_rows, nz);
+    if (direct_rows && nz != 0) {
+      atomicAdd(nonempty_rows.get() + n_rows, nz);
+      const auto slot = atomicAdd(nonempty_rows.get() + n_rows + 1, 1);
+      nonempty_rows[slot] = rid;
+    }
   }
 }
 }  // namespace nsparse
