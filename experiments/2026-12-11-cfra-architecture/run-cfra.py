@@ -80,7 +80,8 @@ def instrument(name, code, profile):
         anchor = "                cuBool_Matrix merged;"
         return insert_once("#include <nvtx3/nvtx3.hpp>\n" + code, anchor,
                            '                const nvtx3::scoped_range merge{"lazy merge"};\n' + anchor)
-    code = insert_once(code, "    return result;", EXPORT + "    return result;")
+    anchor = "    result.elapsed_secs = elapsed;"
+    code = insert_once(code, anchor, anchor + "\n" + EXPORT)
     code = "#include <cstdlib>\n#include <fstream>\n" + code
     if not profile:
         return code
