@@ -83,6 +83,14 @@ def instrument(name, code, profile):
     if not profile:
         return code
     code = "#include <nvtx3/nvtx3.hpp>\n#include <cstdio>\n" + code
+    for left, right, direction in (("mb", "dmc", "right delta"), ("dmb", "mc", "left delta")):
+        call = f"            CB_CHECK(cuBool_MxM(tmp.get_ensure(a), {left}, {right}, CUBOOL_HINT_ACCUMULATE));"
+        code = insert_once(code, call, '''            {
+                const auto family = c.starts_with("pp_i_") || c.starts_with("vpp_i_") ? "pop" :
+                    is_name_push(a, b, c) ? "push" : "other";
+                const auto range_name = std::string("MxM ''' + direction + ''' ") + family;
+                const nvtx3::scoped_range range{range_name.c_str()};
+''' + call + "\n            }")
     add = "            CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, hints));"
     code = insert_once(code, add, '''            {
                 const nvtx3::scoped_range range{nt.c_str()};
