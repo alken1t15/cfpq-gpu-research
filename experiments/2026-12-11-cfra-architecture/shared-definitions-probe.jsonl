@@ -1,0 +1,11 @@
+{"case": "two_uses", "shared": true, "pairs": [[0, 3], [3, 6], [7, 2]], "iterations": 3}
+{"case": "three_symbols", "shared": true, "pairs": [[0, 3], [3, 6], [7, 2]], "iterations": 3}
+{"case": "recursive_input", "shared": true, "pairs": [[0, 3], [3, 6], [7, 2]], "iterations": 4}
+{"case": "nullable_input", "shared": true, "pairs": [[0, 3], [3, 6], [7, 1], [7, 2]], "iterations": 3}
+{"case": "seeded_input", "shared": false, "pairs": [[0, 3], [3, 6], [7, 2]], "iterations": 3}
+{"case": "epsilon", "shared": false, "pairs": [[0, 3], [3, 6], [7, 0], [7, 2]], "iterations": 3}
+{"case": "terminal", "shared": false, "pairs": [[0, 3], [3, 6], [7, 2]], "iterations": 3}
+{"case": "chain_seed", "shared": false, "pairs": [[0, 3], [3, 6], [7, 1], [7, 2]], "iterations": 3}
+{"case": "chain_use", "shared": false, "pairs": [[0, 2], [3, 5]], "iterations": 3}
+{"case": "start", "shared": false, "pairs": [[0, 2], [3, 5]], "iterations": 3}
+{"case": "other_definition", "shared": false, "pairs": [[0, 3], [3, 6], [7, 2]], "iterations": 3}
