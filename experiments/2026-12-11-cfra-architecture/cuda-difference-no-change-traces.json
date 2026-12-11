@@ -1,0 +1,122 @@
+{
+  "baseline": {
+    "library": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7",
+    "diagnostic_binary": "dd652353f83a9bfb4333d3828666c8724cff7ee6381890ced909f89a686edc73",
+    "solve_nvtx_ns": 56761480069,
+    "gpu_active_ns": 7783731512,
+    "difference": {
+      "calls": 18666,
+      "ns": 5836756938
+    },
+    "multiplication": {
+      "calls": 37748,
+      "ns": 33535746405
+    },
+    "memory_and_sync_api": {
+      "cudaDeviceSynchronize_v3020": {
+        "calls": 9081,
+        "ns": 835043700
+      },
+      "cudaFree_v3020": {
+        "calls": 205125,
+        "ns": 9500867191
+      },
+      "cudaMalloc_v3020": {
+        "calls": 205125,
+        "ns": 10549626899
+      },
+      "cudaStreamSynchronize_v3020": {
+        "calls": 329136,
+        "ns": 16052382423
+      }
+    },
+    "peak_tracked_cuda_bytes": 4858731892,
+    "kernels": {
+      "difference_count": {
+        "calls": 17592,
+        "ns": 956941834
+      },
+      "difference_fill": {
+        "calls": 46,
+        "ns": 13590222
+      },
+      "scan_init": {
+        "calls": 53862,
+        "ns": 82606108
+      },
+      "scan": {
+        "calls": 53862,
+        "ns": 364612982
+      },
+      "scan_single_tile": {
+        "calls": 0,
+        "ns": 0
+      }
+    },
+    "total_kernels": 437650,
+    "device_to_host": {
+      "bytes": 3242284,
+      "copies": 91782
+    }
+  },
+  "candidate": {
+    "library": "bddc3161de5f911da1d7549a9d4e0f275f368c4ec53af57d27f0b73d91997226",
+    "diagnostic_binary": "dd652353f83a9bfb4333d3828666c8724cff7ee6381890ced909f89a686edc73",
+    "solve_nvtx_ns": 62985802883,
+    "gpu_active_ns": 7921490280,
+    "difference": {
+      "calls": 18666,
+      "ns": 4455020390
+    },
+    "multiplication": {
+      "calls": 37748,
+      "ns": 39376037261
+    },
+    "memory_and_sync_api": {
+      "cudaDeviceSynchronize_v3020": {
+        "calls": 9081,
+        "ns": 877380730
+      },
+      "cudaFree_v3020": {
+        "calls": 187579,
+        "ns": 9598787001
+      },
+      "cudaMalloc_v3020": {
+        "calls": 187579,
+        "ns": 11431155857
+      },
+      "cudaStreamSynchronize_v3020": {
+        "calls": 311590,
+        "ns": 17030177823
+      }
+    },
+    "peak_tracked_cuda_bytes": 4858731892,
+    "kernels": {
+      "difference_count": {
+        "calls": 17592,
+        "ns": 932814757
+      },
+      "difference_fill": {
+        "calls": 46,
+        "ns": 13275344
+      },
+      "scan_init": {
+        "calls": 36316,
+        "ns": 55288332
+      },
+      "scan": {
+        "calls": 36316,
+        "ns": 235857480
+      },
+      "scan_single_tile": {
+        "calls": 0,
+        "ns": 0
+      }
+    },
+    "total_kernels": 402558,
+    "device_to_host": {
+      "bytes": 3242284,
+      "copies": 91782
+    }
+  }
+}

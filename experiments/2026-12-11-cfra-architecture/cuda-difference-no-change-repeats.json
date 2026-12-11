@@ -1,0 +1,1045 @@
+{
+  "repeat": {
+    "manifest": {
+      "source": "0a709aa4c93f0fa5dd040aa8d2835c257b9a6412",
+      "variants": {
+        "baseline": {
+          "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cuBool/cubool/libcubool.so",
+          "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+        },
+        "candidate": {
+          "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+          "library_sha256": "bddc3161de5f911da1d7549a9d4e0f275f368c4ec53af57d27f0b73d91997226"
+        }
+      }
+    },
+    "paired": [
+      {
+        "graph": "avrora",
+        "grammar": "java_points_to.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+          "java_points_to.cnf": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 21532,
+            "analysis_seconds": 21.3625,
+            "wall_seconds": 22.068877192999935,
+            "peak_rss_kib": 139664
+          },
+          "candidate": {
+            "pairs": 21532,
+            "analysis_seconds": 24.0114,
+            "wall_seconds": 24.72843548900005,
+            "peak_rss_kib": 139796
+          }
+        }
+      },
+      {
+        "graph": "avrora",
+        "grammar": "java_points_to.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+          "java_points_to.cnf": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 21532,
+            "analysis_seconds": 23.8436,
+            "wall_seconds": 24.479880847999993,
+            "peak_rss_kib": 143644
+          },
+          "baseline": {
+            "pairs": 21532,
+            "analysis_seconds": 22.2088,
+            "wall_seconds": 22.92334242700008,
+            "peak_rss_kib": 147964
+          }
+        }
+      },
+      {
+        "graph": "jsonpath",
+        "grammar": "name_resolution.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "a9401fa8215d8c1d67fe19464a537c0012a7a346735e028214b434bd161a5ab1",
+          "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 59764,
+            "analysis_seconds": 47.1944,
+            "wall_seconds": 48.28335102200003,
+            "peak_rss_kib": 159212
+          },
+          "baseline": {
+            "pairs": 59764,
+            "analysis_seconds": 45.9206,
+            "wall_seconds": 47.07978659500009,
+            "peak_rss_kib": 155780
+          }
+        }
+      },
+      {
+        "graph": "jsonpath",
+        "grammar": "name_resolution.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "a9401fa8215d8c1d67fe19464a537c0012a7a346735e028214b434bd161a5ab1",
+          "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 59764,
+            "analysis_seconds": 47.7994,
+            "wall_seconds": 48.97523815599993,
+            "peak_rss_kib": 158912
+          },
+          "candidate": {
+            "pairs": 59764,
+            "analysis_seconds": 45.0437,
+            "wall_seconds": 46.20768837100013,
+            "peak_rss_kib": 158552
+          }
+        }
+      },
+      {
+        "graph": "jiaozi",
+        "grammar": "name_resolution.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "2412ae7800e892d2fa3c14d5b8a76b309108bb1a88939632b55bb5e57339ca0c",
+          "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 14435,
+            "analysis_seconds": 10.7864,
+            "wall_seconds": 11.566109445999928,
+            "peak_rss_kib": 131448
+          },
+          "candidate": {
+            "pairs": 14435,
+            "analysis_seconds": 10.5924,
+            "wall_seconds": 11.114123847999963,
+            "peak_rss_kib": 131448
+          }
+        }
+      },
+      {
+        "graph": "jiaozi",
+        "grammar": "name_resolution.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "2412ae7800e892d2fa3c14d5b8a76b309108bb1a88939632b55bb5e57339ca0c",
+          "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 14435,
+            "analysis_seconds": 9.61557,
+            "wall_seconds": 10.166726874000005,
+            "peak_rss_kib": 133632
+          },
+          "baseline": {
+            "pairs": 14435,
+            "analysis_seconds": 9.96364,
+            "wall_seconds": 10.667429978999962,
+            "peak_rss_kib": 131572
+          }
+        }
+      }
+    ]
+  },
+  "repeat-mixed": {
+    "manifest": {
+      "source": "0a709aa4c93f0fa5dd040aa8d2835c257b9a6412",
+      "variants": {
+        "baseline": {
+          "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cuBool/cubool/libcubool.so",
+          "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+        },
+        "candidate": {
+          "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/candidate/libcubool.so",
+          "library_sha256": "bddc3161de5f911da1d7549a9d4e0f275f368c4ec53af57d27f0b73d91997226"
+        }
+      }
+    },
+    "paired": [
+      {
+        "graph": "leela",
+        "grammar": "aa.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "feaef10bdc99236f0e05718149619f52aad4105dc70b2770180cc7b2f2820ecb",
+          "aa.cnf": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 662466,
+            "analysis_seconds": 6.18136,
+            "wall_seconds": 6.763947790999964,
+            "peak_rss_kib": 123800
+          },
+          "candidate": {
+            "pairs": 662466,
+            "analysis_seconds": 4.92687,
+            "wall_seconds": 5.643198873000074,
+            "peak_rss_kib": 125220
+          }
+        }
+      },
+      {
+        "graph": "leela",
+        "grammar": "aa.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "feaef10bdc99236f0e05718149619f52aad4105dc70b2770180cc7b2f2820ecb",
+          "aa.cnf": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 662466,
+            "analysis_seconds": 5.51324,
+            "wall_seconds": 6.041623402000141,
+            "peak_rss_kib": 124436
+          },
+          "baseline": {
+            "pairs": 662466,
+            "analysis_seconds": 5.07078,
+            "wall_seconds": 5.7402043290001075,
+            "peak_rss_kib": 124948
+          }
+        }
+      },
+      {
+        "graph": "xz_field_sensitive_alias",
+        "grammar": "vf.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "828feb039969b8c2027dca100adc483a9add01057250d485b7776eca777bfb67",
+          "vf.cnf": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 205164,
+            "analysis_seconds": 1.38761,
+            "wall_seconds": 1.8249004969998168,
+            "peak_rss_kib": 116776
+          },
+          "baseline": {
+            "pairs": 205164,
+            "analysis_seconds": 1.46519,
+            "wall_seconds": 1.9760920109999915,
+            "peak_rss_kib": 118704
+          }
+        }
+      },
+      {
+        "graph": "xz_field_sensitive_alias",
+        "grammar": "vf.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "828feb039969b8c2027dca100adc483a9add01057250d485b7776eca777bfb67",
+          "vf.cnf": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 205164,
+            "analysis_seconds": 1.6572,
+            "wall_seconds": 2.1768687070000396,
+            "peak_rss_kib": 114680
+          },
+          "candidate": {
+            "pairs": 205164,
+            "analysis_seconds": 1.68736,
+            "wall_seconds": 2.176426673000151,
+            "peak_rss_kib": 116936
+          }
+        }
+      },
+      {
+        "graph": "airflow",
+        "grammar": "prov_derivation.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "78fdb681bd864b9971c5dbe377b505877e9596c733d4517959a43ac0b81a6861",
+          "prov_derivation.cnf": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 91350,
+            "analysis_seconds": 0.28794,
+            "wall_seconds": 0.9738979510000263,
+            "peak_rss_kib": 121240
+          },
+          "candidate": {
+            "pairs": 91350,
+            "analysis_seconds": 0.343766,
+            "wall_seconds": 0.9209832609999467,
+            "peak_rss_kib": 120980
+          }
+        }
+      },
+      {
+        "graph": "airflow",
+        "grammar": "prov_derivation.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "78fdb681bd864b9971c5dbe377b505877e9596c733d4517959a43ac0b81a6861",
+          "prov_derivation.cnf": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 91350,
+            "analysis_seconds": 0.413188,
+            "wall_seconds": 1.222017451000056,
+            "peak_rss_kib": 121516
+          },
+          "baseline": {
+            "pairs": 91350,
+            "analysis_seconds": 0.303885,
+            "wall_seconds": 1.0791279959998974,
+            "peak_rss_kib": 119588
+          }
+        }
+      }
+    ]
+  },
+  "aa-avrora": {
+    "manifest": {
+      "source": "0a709aa4c93f0fa5dd040aa8d2835c257b9a6412",
+      "variants": {
+        "baseline": {
+          "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cuBool/cubool/libcubool.so",
+          "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+        },
+        "candidate": {
+          "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cuBool/cubool/libcubool.so",
+          "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+        }
+      }
+    },
+    "paired": [
+      {
+        "graph": "avrora",
+        "grammar": "java_points_to.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+          "java_points_to.cnf": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 21532,
+            "analysis_seconds": 23.8678,
+            "wall_seconds": 24.525213484999995,
+            "peak_rss_kib": 148260
+          },
+          "candidate": {
+            "pairs": 21532,
+            "analysis_seconds": 22.7527,
+            "wall_seconds": 23.465202047000048,
+            "peak_rss_kib": 146852
+          }
+        }
+      },
+      {
+        "graph": "avrora",
+        "grammar": "java_points_to.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+          "java_points_to.cnf": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 21532,
+            "analysis_seconds": 23.6449,
+            "wall_seconds": 24.572119832,
+            "peak_rss_kib": 146272
+          },
+          "baseline": {
+            "pairs": 21532,
+            "analysis_seconds": 21.906,
+            "wall_seconds": 22.7153418580001,
+            "peak_rss_kib": 148320
+          }
+        }
+      }
+    ]
+  },
+  "aa-airflow": {
+    "manifest": {
+      "source": "0a709aa4c93f0fa5dd040aa8d2835c257b9a6412",
+      "variants": {
+        "baseline": {
+          "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cuBool/cubool/libcubool.so",
+          "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+        },
+        "candidate": {
+          "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cfra",
+          "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+          "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-difference-no-change/baseline/cuBool/cubool/libcubool.so",
+          "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+        }
+      }
+    },
+    "paired": [
+      {
+        "graph": "airflow",
+        "grammar": "prov_derivation.cnf",
+        "pair": 1,
+        "inputs": {
+          "graph.txt": "78fdb681bd864b9971c5dbe377b505877e9596c733d4517959a43ac0b81a6861",
+          "prov_derivation.cnf": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba"
+        },
+        "order": [
+          "baseline",
+          "candidate"
+        ],
+        "variants": {
+          "baseline": {
+            "pairs": 91350,
+            "analysis_seconds": 0.408998,
+            "wall_seconds": 1.0754266400001598,
+            "peak_rss_kib": 121364
+          },
+          "candidate": {
+            "pairs": 91350,
+            "analysis_seconds": 0.356637,
+            "wall_seconds": 1.023108197000056,
+            "peak_rss_kib": 119212
+          }
+        }
+      },
+      {
+        "graph": "airflow",
+        "grammar": "prov_derivation.cnf",
+        "pair": 2,
+        "inputs": {
+          "graph.txt": "78fdb681bd864b9971c5dbe377b505877e9596c733d4517959a43ac0b81a6861",
+          "prov_derivation.cnf": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba"
+        },
+        "order": [
+          "candidate",
+          "baseline"
+        ],
+        "variants": {
+          "candidate": {
+            "pairs": 91350,
+            "analysis_seconds": 0.349993,
+            "wall_seconds": 0.9705331569998634,
+            "peak_rss_kib": 123112
+          },
+          "baseline": {
+            "pairs": 91350,
+            "analysis_seconds": 0.363667,
+            "wall_seconds": 1.0228825870001401,
+            "peak_rss_kib": 120776
+          }
+        }
+      }
+    ]
+  },
+  "aliases": {
+    "avrora": {
+      "inplace": 0,
+      "total": 9038,
+      "pairs": 21532,
+      "inputs": {
+        "graph.txt": "4895df01e4b9b84cd713f627a8a3af4737044840f324fc33ac7bc9a9eb24c080",
+        "java_points_to.cnf": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a"
+      }
+    },
+    "leela": {
+      "inplace": 2961,
+      "total": 2961,
+      "pairs": 662466,
+      "inputs": {
+        "graph.txt": "feaef10bdc99236f0e05718149619f52aad4105dc70b2770180cc7b2f2820ecb",
+        "aa.cnf": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483"
+      }
+    },
+    "airflow": {
+      "inplace": 21,
+      "total": 21,
+      "pairs": 91350,
+      "inputs": {
+        "graph.txt": "78fdb681bd864b9971c5dbe377b505877e9596c733d4517959a43ac0b81a6861",
+        "prov_derivation.cnf": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba"
+      }
+    }
+  },
+  "airflow_api": [
+    {
+      "variant": "baseline",
+      "analysis_seconds": 0.344498,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          95549289
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          15127372
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          7108014
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          218127
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          6425357
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2010074
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          218281488
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          31470
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "candidate",
+      "analysis_seconds": 0.337893,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          104770512
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          15064739
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          13295432
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          372263
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          7966456
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2408485
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          193511260
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          43887
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "candidate",
+      "analysis_seconds": 0.338248,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          105326958
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          17537002
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          12110728
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          333254
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          7821150
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2241822
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          193368641
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          52407
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "baseline",
+      "analysis_seconds": 0.451774,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          131800067
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          15776479
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          12094215
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          366853
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          8046588
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2516378
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          281640466
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          33680
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "candidate",
+      "analysis_seconds": 0.304325,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          89887815
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          14500108
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          11337035
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          393770
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          12249234
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2554088
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          172947940
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          37884
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "baseline",
+      "analysis_seconds": 0.283246,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          91456903
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          16217665
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          4424624
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          282138
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          6694043
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2533233
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          161473976
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          26097
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "baseline",
+      "analysis_seconds": 0.336188,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          97569538
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          14358815
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          14157214
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          350358
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          6800900
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2488258
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          199057939
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          55028
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "candidate",
+      "analysis_seconds": 0.310139,
+      "operations": {
+        "cuBool_MxM": [
+          38,
+          92814686
+        ],
+        "cuBool_Matrix_EWiseAdd": [
+          21,
+          17527301
+        ],
+        "cuBool_Matrix_EWiseMulInverted": [
+          21,
+          9410094
+        ],
+        "cuBool_Matrix_Transpose": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractSubMatrix": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_Reduce": [
+          0,
+          0
+        ],
+        "cuBool_Vector_ExtractValues": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_ExtractPairs": [
+          0,
+          0
+        ],
+        "cuBool_Matrix_New": [
+          95,
+          396375
+        ],
+        "cuBool_Matrix_Free": [
+          105,
+          9333727
+        ],
+        "cuBool_Matrix_Duplicate": [
+          10,
+          2157645
+        ],
+        "cuBool_Matrix_Build": [
+          11,
+          179373776
+        ],
+        "cuBool_Matrix_Nvals": [
+          140,
+          42053
+        ],
+        "cuBool_Matrix_SetElement": [
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}
