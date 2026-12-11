@@ -1,0 +1,29 @@
+{
+  "transpose": {
+    "passed": 62
+  },
+  "mxm": {
+    "passed": 864,
+    "total": 864
+  },
+  "mxm_boundaries": {
+    "passed": 142,
+    "total": 142
+  },
+  "matrix_primitives": {
+    "total": 44,
+    "passed": 44
+  },
+  "edge_cases": {
+    "passed": 54,
+    "total": 54
+  },
+  "empty_csr": {
+    "passed": 12,
+    "total": 12
+  },
+  "materialization": {
+    "passed": 10,
+    "total": 10
+  }
+}

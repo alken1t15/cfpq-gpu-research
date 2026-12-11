@@ -1,0 +1,8 @@
+{
+  "source": "689c88107f187c34d7b3a396e7eeff1135450b20",
+  "binary": "/mnt/d/semen_task_avtomat/build/gpu-cubool-validated-primitives/cfra",
+  "executable": "50908da49e359bb2d1853d2e6828adaf66251ad9996b25bf11c681e1a72965cf",
+  "library_path": "/mnt/d/semen_task_avtomat/build/gpu-cubool-validated-primitives/cuBool/cubool/libcubool.so",
+  "library": "90d57d55e335e37b3d466be6c4914e40b0d288d15a1f427d95a23c816d1906af",
+  "algo": "incremental"
+}

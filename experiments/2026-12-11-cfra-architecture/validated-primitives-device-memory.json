@@ -1,0 +1,66 @@
+{
+  "atom": {
+    "observations": 0,
+    "observed_max_device_mib": null
+  },
+  "airflow": {
+    "observations": 0,
+    "observed_max_device_mib": null
+  },
+  "apache": {
+    "observations": 23,
+    "observed_max_device_mib": 5715
+  },
+  "luindex": {
+    "observations": 5,
+    "observed_max_device_mib": 439
+  },
+  "unigraph_3": {
+    "observations": 5,
+    "observed_max_device_mib": 2387
+  },
+  "xz": {
+    "observations": 2,
+    "observed_max_device_mib": 353
+  },
+  "xz_field_sensitive_alias": {
+    "observations": 1,
+    "observed_max_device_mib": 153
+  },
+  "arch": {
+    "observations": 4,
+    "observed_max_device_mib": 845
+  },
+  "avrora": {
+    "observations": 14,
+    "observed_max_device_mib": 889
+  },
+  "django": {
+    "observations": 0,
+    "observed_max_device_mib": null
+  },
+  "generations": {
+    "observations": 0,
+    "observed_max_device_mib": null
+  },
+  "jiaozi": {
+    "observations": 5,
+    "observed_max_device_mib": 565
+  },
+  "jsonpath": {
+    "observations": 31,
+    "observed_max_device_mib": 4833
+  },
+  "leela": {
+    "observations": 2,
+    "observed_max_device_mib": 561
+  },
+  "nab_field_sensitive_alias": {
+    "observations": 1,
+    "observed_max_device_mib": 39
+  },
+  "unigraph_1": {
+    "observations": 1,
+    "observed_max_device_mib": 151
+  }
+}
