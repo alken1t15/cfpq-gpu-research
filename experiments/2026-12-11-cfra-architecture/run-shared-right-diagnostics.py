@@ -76,16 +76,28 @@ def profile_summary(folder):
                                           ns=sum(t for t, _ in classified))
         ends = [finish for finish, _, _, _ in kernels]
         counters = Counter()
-        for begin, size in db.execute("""
-            SELECT m.start,m.bytes FROM CUPTI_ACTIVITY_KIND_MEMCPY m
+        copy_device_ns = 0
+        runtime = {}
+        for begin, duration, size, api, api_ns in db.execute("""
+            SELECT m.start,m.end-m.start,m.bytes,s.value,r.end-r.start
+            FROM CUPTI_ACTIVITY_KIND_MEMCPY m
             JOIN ENUM_CUDA_MEMCPY_OPER e ON e.id=m.copyKind
+            LEFT JOIN CUPTI_ACTIVITY_KIND_RUNTIME r ON r.correlationId=m.correlationId
+            LEFT JOIN StringIds s ON s.id=r.nameId
             WHERE e.label='Device-to-Host' AND m.start>=? AND m.end<=?
               AND m.bytes BETWEEN 36 AND 576 AND m.bytes%36=0
         """, (start, end)):
             previous = bisect_right(ends, begin) - 1
             if previous >= 0 and kernels[previous][3]:
                 counters[size] += 1
+                copy_device_ns += duration
+                if api is not None:
+                    metric = runtime.setdefault(api, dict(calls=0, ns=0))
+                    metric["calls"] += 1
+                    metric["ns"] += api_ns
         result["bin_counter_copies_by_size"] = dict(sorted(counters.items()))
+        result["bin_counter_copy_device_ns"] = copy_device_ns
+        result["bin_counter_copy_runtime"] = runtime
     return result
 
 
