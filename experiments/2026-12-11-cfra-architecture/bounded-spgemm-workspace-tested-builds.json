@@ -1,0 +1,51 @@
+{
+  "baseline_source": "a5496c3d55068b91054a16e56291bec03352fba0",
+  "first": {
+    "source": "84df9e1bed4b83928a20e59dff37e49ba82ab522",
+    "variants": {
+      "baseline": {
+        "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cfra",
+        "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+        "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cuBool/cubool/libcubool.so",
+        "library_sha256": "636b82b698184ffd309153e41108aff27e2e4fddf69273613a757ac17f0a1e87"
+      },
+      "candidate": {
+        "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+        "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+        "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+        "library_sha256": "710224fecfd05f991049dffff4faa2f88a157f894532afbd958642fceb895fdf"
+      }
+    }
+  },
+  "final": {
+    "source": "3323652a979b5751073b9fe984eb6368fb21b37a",
+    "variants": {
+      "baseline": {
+        "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cfra",
+        "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+        "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cuBool/cubool/libcubool.so",
+        "library_sha256": "636b82b698184ffd309153e41108aff27e2e4fddf69273613a757ac17f0a1e87"
+      },
+      "candidate": {
+        "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+        "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+        "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+        "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+      }
+    }
+  },
+  "exact": {
+    "sources": {
+      "baseline": "3323652a979b5751073b9fe984eb6368fb21b37a",
+      "candidate": "3323652a979b5751073b9fe984eb6368fb21b37a"
+    },
+    "library": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7",
+    "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+    "executables": {
+      "baseline": "658c8b09a6d4acb826979d61e7a515f8dcb8434fef73f7a968ac138c92868d8b",
+      "candidate": "658c8b09a6d4acb826979d61e7a515f8dcb8434fef73f7a968ac138c92868d8b"
+    },
+    "baseline_library": "636b82b698184ffd309153e41108aff27e2e4fddf69273613a757ac17f0a1e87",
+    "baseline_library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cuBool/cubool/libcubool.so"
+  }
+}

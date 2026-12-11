@@ -1,0 +1,158 @@
+{
+  "baseline": {
+    "memory_and_sync_api": {
+      "cudaDeviceSynchronize_v3020": {
+        "calls": 2180,
+        "ns": 144529249
+      },
+      "cudaFree_v3020": {
+        "calls": 79212,
+        "ns": 1589674047
+      },
+      "cudaMalloc_v3020": {
+        "calls": 79212,
+        "ns": 1435909454
+      },
+      "cudaStreamSynchronize_v3020": {
+        "calls": 106075,
+        "ns": 2079058477
+      }
+    },
+    "peak_tracked_cuda_bytes": 686437828,
+    "gpu_active_ns": 1583274048,
+    "solve_nvtx_ns": 9539163993,
+    "copy_totals": [
+      {
+        "kind": "Device-to-Host",
+        "calls": 29527,
+        "bytes": 880884,
+        "ns": 57525569
+      },
+      {
+        "kind": "Host-to-Device",
+        "calls": 2364,
+        "bytes": 260012264,
+        "ns": 55460577
+      },
+      {
+        "kind": "Device-to-Device",
+        "calls": 3145,
+        "bytes": 335100044,
+        "ns": 7163759
+      }
+    ],
+    "MxM": {
+      "calls": 12531,
+      "ns": 5145160462
+    },
+    "build": {
+      "sources": {
+        "candidate": "86006742babb6547e8304e42fadd4827a277ae14"
+      },
+      "library": "636b82b698184ffd309153e41108aff27e2e4fddf69273613a757ac17f0a1e87",
+      "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cuBool/cubool/libcubool.so",
+      "executables": {
+        "candidate": "112c0ce275f52087020c598cf71f3e1d10fa31ac1b5c9ff8b83164ef0eb1af02"
+      }
+    },
+    "result": {
+      "graph": "jiaozi",
+      "pair": 1,
+      "inputs": {
+        "graph.txt": "2412ae7800e892d2fa3c14d5b8a76b309108bb1a88939632b55bb5e57339ca0c",
+        "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+      },
+      "order": [
+        "candidate"
+      ],
+      "variants": {
+        "candidate": {
+          "pairs": 14435,
+          "analysis_seconds": 9.47021,
+          "wall_seconds": 21.69724415999997,
+          "iterations": 105,
+          "storedpairs": 7489779,
+          "peak_rss_kib": 80444
+        }
+      }
+    }
+  },
+  "candidate": {
+    "memory_and_sync_api": {
+      "cudaDeviceSynchronize_v3020": {
+        "calls": 2180,
+        "ns": 154172464
+      },
+      "cudaFree_v3020": {
+        "calls": 66682,
+        "ns": 1287749013
+      },
+      "cudaMalloc_v3020": {
+        "calls": 66682,
+        "ns": 1175306273
+      },
+      "cudaStreamSynchronize_v3020": {
+        "calls": 106075,
+        "ns": 2350139746
+      }
+    },
+    "peak_tracked_cuda_bytes": 686437828,
+    "gpu_active_ns": 1558807954,
+    "solve_nvtx_ns": 9421207497,
+    "copy_totals": [
+      {
+        "kind": "Device-to-Host",
+        "calls": 29527,
+        "bytes": 880884,
+        "ns": 57571886
+      },
+      {
+        "kind": "Host-to-Device",
+        "calls": 2364,
+        "bytes": 260012264,
+        "ns": 52412519
+      },
+      {
+        "kind": "Device-to-Device",
+        "calls": 3145,
+        "bytes": 335100044,
+        "ns": 7175809
+      }
+    ],
+    "MxM": {
+      "calls": 12531,
+      "ns": 5088027211
+    },
+    "build": {
+      "sources": {
+        "candidate": "3323652a979b5751073b9fe984eb6368fb21b37a"
+      },
+      "library": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7",
+      "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+      "executables": {
+        "candidate": "0426d9259858b5f24eabe77ca833a0b35e9571cb1002fc09bfe8e73fa8db0709"
+      }
+    },
+    "result": {
+      "graph": "jiaozi",
+      "pair": 1,
+      "inputs": {
+        "graph.txt": "2412ae7800e892d2fa3c14d5b8a76b309108bb1a88939632b55bb5e57339ca0c",
+        "name_resolution.cnf": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb"
+      },
+      "order": [
+        "candidate"
+      ],
+      "variants": {
+        "candidate": {
+          "pairs": 14435,
+          "analysis_seconds": 9.35415,
+          "wall_seconds": 20.944807371000024,
+          "iterations": 105,
+          "storedpairs": 7489779,
+          "peak_rss_kib": 82924
+        }
+      }
+    }
+  }
+}

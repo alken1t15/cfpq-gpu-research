@@ -1,0 +1,18 @@
+{
+  "oracle": {
+    "passed": 864,
+    "total": 864
+  },
+  "boundaries": {
+    "passed": 148,
+    "total": 148
+  },
+  "large_rows": {
+    "passed": 8,
+    "total": 8
+  },
+  "CFRA": {
+    "passed": 60,
+    "total": 60
+  }
+}
