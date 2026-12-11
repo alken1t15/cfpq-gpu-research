@@ -2,6 +2,22 @@
 
 Исследование корректности и производительности GPU-алгоритма контекстно-свободной достижимости (CFPQ) на основе [CFRA](https://github.com/vano105/cfra).
 
+## Рабочая CUDA-сборка
+
+Сборка в WSL из корня проекта.
+
+```bash
+bash scripts/build-wsl-gpu.sh
+```
+
+Запуск общего исполняемого файла для любого входного графа.
+
+```bash
+src/cfra/build-gpu-cuda124/cfra --algo incremental --grammar path/to/grammar.cnf --graph path/to/graph.txt
+```
+
+CFRA выбирает оптимизированный путь по грамматике. [Исходники, проверка и замеры](experiments/2026-12-11-cfra-architecture/unified-gpu.md).
+
 ## Результаты
 
 - Исправлено раскрытие индексированных шаблонов грамматики. На luindex после адаптации меток ответ изменился с 7472 на эталонные 9677 пар во всех трёх алгоритмах. [Протокол](experiments/2026-11-03-java/README.md).

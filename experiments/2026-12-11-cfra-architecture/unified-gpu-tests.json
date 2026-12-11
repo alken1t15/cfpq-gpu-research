@@ -1,0 +1,14 @@
+{
+  "cfra": {
+    "passed": 60,
+    "total": 60
+  },
+  "cuBool": {
+    "passed": 48,
+    "total": 48
+  },
+  "difference_dimensions": [
+    "A 2x3, B 2x5, output 2x5: status 1",
+    "Difference dimension and pair checks passed"
+  ]
+}
