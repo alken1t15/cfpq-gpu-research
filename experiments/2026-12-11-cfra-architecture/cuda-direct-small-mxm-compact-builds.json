@@ -1,0 +1,17 @@
+{
+  "source": "de95fadfc632f7d15c10c7a0fed914ba984775bc",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-direct-small-mxm/baseline/cfra",
+      "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+      "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-direct-small-mxm/baseline/cuBool/cubool/libcubool.so",
+      "library_sha256": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+      "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+      "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+      "library_sha256": "d3bdd3a37541cc87a14990f9aa2f53058da89adddbdfce4f1e9ff423aafe5476"
+    }
+  }
+}

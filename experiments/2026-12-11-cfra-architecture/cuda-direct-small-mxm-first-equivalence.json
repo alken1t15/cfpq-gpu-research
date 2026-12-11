@@ -1,0 +1,53 @@
+[
+  {
+    "graph": "jsonpath",
+    "reference": {
+      "answer_sha256": "bafb396b85d9f6ded5b5853c893d629f6b67290edadcb6b99cbfa2434fd78b6a",
+      "pairs": 59764,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\cuda-direct-small-mxm\\exact-relations\\jsonpath\\1-baseline\\pairs.bin",
+          "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\cuda-direct-small-mxm\\exact-relations\\jsonpath\\1-candidate\\pairs.bin",
+          "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+        }
+      ]
+    }
+  },
+  {
+    "graph": "jiaozi",
+    "reference": {
+      "answer_sha256": "8d8d961dc7776c6d24e5b76fdde29bfe8c7778c89f94a11439dd6319338b26cd",
+      "pairs": 14435,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\cuda-direct-small-mxm\\exact-relations\\jiaozi\\1-baseline\\pairs.bin",
+          "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\cuda-direct-small-mxm\\exact-relations\\jiaozi\\1-candidate\\pairs.bin",
+          "sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f"
+        }
+      ]
+    }
+  },
+  {
+    "graph": "avrora",
+    "reference": {
+      "answer_sha256": "0d3f7b4231f862635da08742238d1ce047006d35f88002b17bfea9d9ccf27d7e",
+      "pairs": 21532,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\cuda-direct-small-mxm\\exact-relations\\avrora\\1-baseline\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\cuda-direct-small-mxm\\exact-relations\\avrora\\1-candidate\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        }
+      ]
+    }
+  }
+]
