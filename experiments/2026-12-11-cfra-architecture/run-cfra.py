@@ -23,7 +23,7 @@ NVTX = Path("/opt/nvidia/nsight-systems/2026.1.3/target-linux-x64/nvtx/include")
 IMPORTER = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
 REFERENCE = ROOT / "data/flpq-all/name-push-support-relations/manifest.json"
 PROFILE = ROOT / "experiments/2026-12-01-java-profile/profile-heavy-graphs.py"
-SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp")
+SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp", "matrix_store/matrix_store.cpp")
 LAZY_SOURCES = ("lazy_algo/lazy_algo.cpp", "lazy_algo/chunked_store.cpp")
 EXPORT = r'''
     if (const char* path = std::getenv("CFRA_PAIRS")) {
@@ -53,6 +53,8 @@ def insert_once(code, anchor, change):
 
 
 def instrument(name, code, profile):
+    if name == "matrix_store/matrix_store.cpp":
+        return code
     if name == "main.cpp":
         anchor = '        std::cout << "AnalysisTime: "'
         if profile:
@@ -131,7 +133,7 @@ def prepare(graph, directory, grammar=None):
         cases = {row["grammar"]: int(row["num_reachable_pairs"]) for row in csv.DictReader(catalog)
                  if row["graph"] == graph and row["query_class"] == "cfpq" and row["num_reachable_pairs"]}
     grammar = grammar or {"jsonpath": "name_resolution.cnf", "jiaozi": "name_resolution.cnf",
-                          "arch": "c_alias.cnf"}.get(graph, "java_points_to.cnf")
+                          "arch": "c_alias.cnf", "apache": "c_alias.cnf"}.get(graph, "java_points_to.cnf")
     graph_path, grammars = IMPORTER["prepare"](DATA / "graph" / f"{graph}.tar.gz", graph, {grammar}, directory)
     args = ["--graph", str(graph_path), "--grammar", str(grammars[grammar])]
     digest = IMPORTER["sha256"]

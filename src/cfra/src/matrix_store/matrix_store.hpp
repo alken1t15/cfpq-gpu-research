@@ -22,6 +22,7 @@ public:
     cuBool_Matrix get(const std::string& sym) const;
     cuBool_Matrix get_ensure(const std::string& sym);
     void replace(const std::string& sym, cuBool_Matrix new_m);
+    void move_to(MatrixStore& target, const std::string& sym);
     cuBool_Index nvals_of(const std::string& sym) const;
     bool is_empty(const std::string& sym) const;
     uint64_t total_nvals() const;

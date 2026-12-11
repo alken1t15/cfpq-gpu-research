@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "baseline": "1387d945d60bea4b61bb7e052d0723f164682aec",
+    "candidate": "a64c2428e7a80dd4679403dc19926f6ca48458c2"
+  },
+  "library": "be817108ca95b07fcce8fa1b7c9900ff0ca0f50df143bc935aff3b9820b34e05",
+  "library_path": "/mnt/d/semen_task_avtomat/build/gpu-cubool-inplace-difference/libcubool.so",
+  "executables": {
+    "baseline": "da473751309bcaa90e7122151ebaf105e5e7cbcf6ed79396f03d6bbcd999f930",
+    "candidate": "c7fe8026de3432d8ec5e710cdb46233f2ba0142c1d528adb24ab90c302e2defa"
+  }
+}

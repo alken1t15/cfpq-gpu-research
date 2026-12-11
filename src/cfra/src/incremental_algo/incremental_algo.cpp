@@ -426,18 +426,13 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix ma = M.get(nt);
             if (!t || !ma) continue;
 
-            cuBool_Matrix diff;
-            CB_CHECK(cuBool_Matrix_New(&diff, n, n));
-            CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, t, ma, CUBOOL_HINT_NO));
+            CB_CHECK(cuBool_Matrix_EWiseMulInverted(t, t, ma, CUBOOL_HINT_NO));
 
             cuBool_Index dnv = 0;
-            CB_CHECK(cuBool_Matrix_Nvals(diff, &dnv));
-
+            CB_CHECK(cuBool_Matrix_Nvals(t, &dnv));
             if (dnv > 0) {
-                DM.replace(nt, diff);
+                tmp.move_to(DM, nt);
                 dm_total += dnv;
-            } else {
-                cuBool_Matrix_Free(diff);
             }
         }
 

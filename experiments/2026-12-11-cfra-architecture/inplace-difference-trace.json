@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "library": "dba4dd2ed2fb0398b76d1b8343d3d8f0f767784ae64e72a71c8d83ab9c9c55a6",
+    "difference_api": {
+      "calls": 18666,
+      "ns": 11783750437
+    },
+    "count_kernel": {
+      "calls": 17592,
+      "ns": 961159136
+    },
+    "fill_kernel": {
+      "calls": 17592,
+      "ns": 853517397
+    },
+    "cuda_malloc": {
+      "calls": 262566,
+      "ns": 16007055214
+    },
+    "cuda_free": {
+      "calls": 262566,
+      "ns": 14894099968
+    },
+    "solve_ns": 71509930719,
+    "gpu_active_ns": 8829737958
+  },
+  "inplace": {
+    "library": "be817108ca95b07fcce8fa1b7c9900ff0ca0f50df143bc935aff3b9820b34e05",
+    "difference_api": {
+      "calls": 18666,
+      "ns": 6260209701
+    },
+    "count_kernel": {
+      "calls": 17592,
+      "ns": 995079004
+    },
+    "fill_kernel": {
+      "calls": 46,
+      "ns": 15691576
+    },
+    "cuda_malloc": {
+      "calls": 242872,
+      "ns": 15110961579
+    },
+    "cuda_free": {
+      "calls": 242872,
+      "ns": 14512106239
+    },
+    "solve_ns": 73250582169,
+    "gpu_active_ns": 8313716384
+  }
+}
