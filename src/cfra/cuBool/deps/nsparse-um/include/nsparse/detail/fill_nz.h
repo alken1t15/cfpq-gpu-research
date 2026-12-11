@@ -74,11 +74,11 @@ struct fill_nz_functor_t {
     // The candidate count bounds the number of unique columns in each row.
     // Reuse the count phase's bins. Global rows are copied from its sorted buffer.
     exec_pwarp_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   count.permutation.get(), count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
+                   count.permutation, count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::pwarp_row, Borders...>);
 
     exec_block_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   count.permutation.get(), count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
+                   count.permutation, count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::block_row, Borders...>);
 
     return col_idx;

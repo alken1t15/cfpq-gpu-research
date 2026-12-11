@@ -2,7 +2,8 @@
 set -euo pipefail
 
 exp=experiments/2026-12-11-cfra-architecture
-baseline=build/gpu-name-push-support/cuBool/cubool/libcubool.so
+baseline_dir=${4:-build/gpu-name-push-support/cuBool/cubool}
+baseline=$baseline_dir/libcubool.so
 primitive=$1
 out=$2
 build=${3:-build/gpu-primitive-$primitive}
@@ -10,12 +11,13 @@ candidate=$build/libcubool.so
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock 9
 mkdir "$out"
-python3 "$exp/rebuild-primitive.py" "$primitive" "$build" >"$out/build.log" 2>&1
+python3 "$exp/rebuild-primitive.py" "$primitive" "$build" --baseline-dir "$baseline_dir" >"$out/build.log" 2>&1
 if [[ $primitive == transpose ]]; then
     python3 "$exp/check-transpose.py" "$baseline" >"$out/transpose-original.log" 2>&1 || {
         grep -q 'Unexpected nnz 0, expected 1' "$out/transpose-original.log" || exit 1
     }
-    python3 "$exp/rebuild-primitive.py" transpose --core-only "$build-core" >"$out/build-core.log" 2>&1
+    python3 "$exp/rebuild-primitive.py" transpose --core-only "$build-core" \
+        --baseline-dir "$baseline_dir" >"$out/build-core.log" 2>&1
     baseline=$build-core/libcubool.so
     python3 "$exp/check-transpose.py" "$baseline" >"$out/transpose-base.json"
     python3 "$exp/check-transpose.py" "$candidate" >"$out/transpose-trial.json"
