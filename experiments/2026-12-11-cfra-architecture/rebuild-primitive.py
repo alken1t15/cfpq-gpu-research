@@ -20,16 +20,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("primitive", choices=("transpose", "multiply"))
     parser.add_argument("--core-only", action="store_true", help="Keep the original transpose kernel")
+    parser.add_argument("--baseline-dir", type=Path, default=BASE)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     out = args.out.resolve()
-    original = BASE / "libcubool.so"
-    if sha256(original) != "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02":
+    baseline = args.baseline_dir.resolve(strict=True)
+    original = baseline / "libcubool.so"
+    if sha256(original) not in {
+        "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
+        "90d57d55e335e37b3d466be6c4914e40b0d288d15a1f427d95a23c816d1906af",
+    }:
         raise ValueError("Unexpected baseline cuBool")
     out.mkdir()
     cu_bool = ROOT / "src/cfra/cuBool"
     flags = []
-    for line in (BASE / "CMakeFiles/cubool.dir/flags.make").read_text().splitlines():
+    for line in (baseline / "CMakeFiles/cubool.dir/flags.make").read_text().splitlines():
         if line.startswith(("CUDA_DEFINES =", "CUDA_INCLUDES =", "CUDA_FLAGS =")):
             flags.extend(shlex.split(line.split("=", 1)[1]))
     flags = ["-I" + str(cu_bool / flag.rsplit("/cuBool/", 1)[1])
@@ -39,12 +44,12 @@ def main():
     obj = out / f"{args.primitive}.o"
     compile_cmd = ["/usr/local/cuda-12.4/bin/nvcc", "-forward-unknown-to-host-compiler", "-ccbin=/usr/bin/g++-11",
                    *flags, "-x", "cu", "-c", str(source), "-o", str(obj)]
-    link_cmd = shlex.split((BASE / "CMakeFiles/cubool.dir/link.txt").read_text())
+    link_cmd = shlex.split((baseline / "CMakeFiles/cubool.dir/link.txt").read_text())
     commands = []
     if args.primitive == "transpose":
         core = cu_bool / "cubool/sources/core/matrix.cpp"
         core_flags = []
-        for line in (BASE / "CMakeFiles/cubool.dir/flags.make").read_text().splitlines():
+        for line in (baseline / "CMakeFiles/cubool.dir/flags.make").read_text().splitlines():
             if line.startswith(("CXX_DEFINES =", "CXX_INCLUDES =", "CXX_FLAGS =")):
                 core_flags.extend(shlex.split(line.split("=", 1)[1]))
         core_flags = ["-I" + str(cu_bool / flag.rsplit("/cuBool/", 1)[1])
@@ -55,10 +60,10 @@ def main():
         commands.append(compile_cmd)
         link_cmd[link_cmd.index(f"CMakeFiles/cubool.dir/{relative}.o")] = str(obj)
     for command in commands:
-        subprocess.run(command, cwd=BASE, check=True, timeout=180)
+        subprocess.run(command, cwd=baseline, check=True, timeout=180)
     library = out / "libcubool.so"
     link_cmd[link_cmd.index("-o") + 1] = str(library)
-    subprocess.run(link_cmd, cwd=BASE, check=True, timeout=180)
+    subprocess.run(link_cmd, cwd=baseline, check=True, timeout=180)
     (out / "manifest.json").write_text(json.dumps({
         "baseline": sha256(original), "candidate": sha256(library), "source": sha256(source),
         "compile": commands, "link": link_cmd,
