@@ -75,7 +75,24 @@ def main(library):
         batch([intermediate, final], [first, intermediate], right)
         check(intermediate, {(1, 1)})
         check(final, {(1, 2)})
-        print("5 exact relations OK")
+        # Crossing 32 entries changes the number of blocks assigned to an input.
+        # The last input is just below the maximum size for a 1 MiB workspace.
+        widths = [1, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 511, 512, 1025, 2047]
+        right_pairs = {(0, 0), (1, 0), (2, 1)} | {(3, j) for j in range(34)}
+        shared = matrix(4, 34, right_pairs)
+        inputs, outputs, answers = [], [], []
+        for j, width in enumerate(widths):
+            n = 128 * width + j
+            # A row crossing a block boundary must be counted only once.
+            pairs = {(n - 1 - width // 2 + (i + 1) // 2, i % 4) for i in range(width)}
+            inputs.append(matrix(n, 4, pairs))
+            outputs.append(matrix(n, 34, set()))
+            answers.append({(r, c) for r, k in pairs for t, c in right_pairs if t == k})
+        batch(outputs, inputs, shared)
+        for obj, answer in zip(outputs, answers):
+            check(obj, answer)
+        # Error codes for excessive width are checked separately in check-status-codes.py.
+        print("21 exact relations OK")
     finally:
         for obj in reversed(allocated):
             call("Matrix_Free", obj)

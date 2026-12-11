@@ -1,0 +1,4 @@
+{"graph": "jsonpath", "variant": "baseline", "groups": [{"batch": false, "calls": 37748, "blocks": 12167192, "device_ns": 1021022333, "runtime_ns": 388305730}]}
+{"graph": "jsonpath", "variant": "candidate", "groups": [{"batch": false, "calls": 18052, "blocks": 12128380, "device_ns": 666340753, "runtime_ns": 270922581}, {"batch": true, "calls": 1300, "blocks": 38812, "device_ns": 31107308, "runtime_ns": 18972917}]}
+{"graph": "avrora", "variant": "candidate", "groups": [{"batch": false, "calls": 15178, "blocks": 5325538, "device_ns": 207025148, "runtime_ns": 172606207}, {"batch": true, "calls": 2953, "blocks": 64208, "device_ns": 77989481, "runtime_ns": 30158391}]}
+{"graph": "avrora", "variant": "baseline", "groups": [{"batch": false, "calls": 61404, "blocks": 5389746, "device_ns": 811941356, "runtime_ns": 557792610}]}

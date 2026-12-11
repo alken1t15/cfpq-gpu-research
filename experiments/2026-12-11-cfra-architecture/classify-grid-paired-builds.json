@@ -1,0 +1,17 @@
+{
+  "source": "2da598529b22c005dc60aa0d5708a0bb317f8d71",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-functional-delta/cfra",
+      "binary_sha256": "0338efb78f9f7a088fab2bb0971adcc4b065c3302928176e4044c00da54881ea",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-functional-delta/cuBool/cubool/libcubool.so",
+      "library_sha256": "4068329b8520656925ea6544882b0d0f8170decbd72c0f8d102adb9ee826dc19"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-functional-delta/cfra",
+      "binary_sha256": "0338efb78f9f7a088fab2bb0971adcc4b065c3302928176e4044c00da54881ea",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-classify-cuda124/cuBool/cubool/libcubool.so",
+      "library_sha256": "59914ce54be56dd21d69c51b045ec67f619cc1bb29204359a00ca3bc2964ea8a"
+    }
+  }
+}
