@@ -56,7 +56,7 @@ void testMatrixExtractCol(cuBool_Index m, cuBool_Index n, float density, cuBool_
     ASSERT_EQ(cuBool_Matrix_New(&a, m, n), CUBOOL_STATUS_SUCCESS);
     ASSERT_EQ(cuBool_Matrix_Build(a, ta.rowsIndex.data(), ta.colsIndex.data(), ta.nvals, CUBOOL_HINT_VALUES_SORTED), CUBOOL_STATUS_SUCCESS);
 
-    for (cuBool_Index j = 0; j < m; j++) {
+    for (cuBool_Index j = 0; j < n; j++) {
         cuBool_Vector r;
 
         ASSERT_EQ(cuBool_Vector_New(&r, m), CUBOOL_STATUS_SUCCESS);
