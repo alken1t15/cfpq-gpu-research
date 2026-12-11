@@ -114,10 +114,15 @@ def main():
         for name, (source, build, library_build) in variants.items():
             binary = RUNNER["relink"](source, work / name, diagnostic=True, profile=profile, build=build)
             lib = library_build / "cuBool/cubool/libcubool.so"
+            git_args = ["git"]
+            if name == "baseline":
+                git_args += ["--git-dir", str(ROOT / ".git/worktrees" / source.name), "--work-tree", str(source)]
             builds[name] = dict(binary=str(binary), binary_sha256=sha256(binary),
                                 library=str(lib), library_sha256=sha256(lib),
                                 source=subprocess.check_output(
-                                    ["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip())
+                                    [*git_args, "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
+            if name == "baseline" and builds[name]["source"] != (baseline / "source.txt").read_text().strip():
+                raise ValueError("Baseline diagnostic source differs from the saved build")
         (out / "manifest.json").write_text(json.dumps(builds, indent=2) + "\n")
         for i, graph in enumerate(args.graphs):
             print(f"START {args.mode} {graph}", flush=True)
