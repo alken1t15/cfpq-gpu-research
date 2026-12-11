@@ -83,7 +83,7 @@ namespace nsparse {
                                      rows <= std::numeric_limits<index_type>::max() / small_row_capacity;
             auto res = direct_rows
                     ? count_nz_functor.direct_small_rows(rows, a.m_col_index, a.m_row_index,
-                                                        b.m_col_index, b.m_row_index, workspace, config_find_nz)
+                                                        b.m_col_index, b.m_row_index, config_find_nz)
                     : count_nz_functor(rows, cols, a.m_col_index, a.m_row_index,
                                        b.m_col_index, b.m_row_index, workspace, config_find_nz);
 
