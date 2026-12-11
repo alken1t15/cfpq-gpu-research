@@ -42,6 +42,12 @@ def main():
         disjoint = {(row, 1024) for row in (0, 31, 32, 127, 128)}
         fixtures.extend((1025, a, mask, difference, alias, 0)
                         for mask in (b, set(), disjoint, a) for alias in (0, 1))
+        # Exercise removal counters on multiple blocks and the final partial block.
+        dense_rows = {(row, col) for row in range(129) for col in range(17)}
+        across_blocks = {(row, row % 17) for row in range(129)}
+        last_row = {(128, 16)}
+        fixtures.extend((129, dense_rows, mask, difference, alias, 0)
+                        for mask in (across_blocks, last_row, dense_rows) for alias in (0, 1))
     if args.disjoint_union:
         union = (operations[0],)
         disjoint_hint = 2048

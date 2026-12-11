@@ -54,17 +54,29 @@ namespace cubool {
             }
 
             void operator()(MatrixType& result, const MatrixType& a, const MatrixType& b) {
-                ContainerType<IndexType> offsets(size_t(a.m_rows) + 1, 0);
+                const bool inplace = &result == &a;
+                const auto offsetCount = size_t(a.m_rows) + 1;
+                ContainerType<IndexType> offsets(offsetCount + inplace, 0);
                 const auto rows = a.m_rows;
                 constexpr unsigned rowsPerBlock = blockSize / lanesPerRow;
                 const auto blocks = rows / rowsPerBlock + (rows % rowsPerBlock != 0);
 
-                launch<false>(a, b, offsets, nullptr, blocks);
-                thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
-                const IndexType nvals = offsets.back();
-                // Difference cannot add entries. Equal counts imply equal structural patterns.
-                if (&result == &a && nvals == a.m_vals)
-                    return;
+                IndexType nvals;
+                if (inplace) {
+                    // Keep the removal count after the zero sentinel for the scan.
+                    launch<false, true>(a, b, offsets, nullptr, blocks);
+                    const IndexType removed = offsets.back();
+                    if (removed == 0)
+                        return;
+                    nvals = a.m_vals - removed;
+                    offsets.resize(offsetCount);
+                    if (nvals != 0)
+                        thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
+                } else {
+                    launch<false>(a, b, offsets, nullptr, blocks);
+                    thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
+                    nvals = offsets.back();
+                }
                 ContainerType<IndexType> columns(nvals);
                 if (nvals != 0)
                     launch<true>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
@@ -73,7 +85,7 @@ namespace cubool {
             }
 
             // CUDA extended device lambdas require an accessible enclosing function.
-            template<bool Fill>
+            template<bool Fill, bool CountRemoved = false>
             static void launch(const MatrixType& a, const MatrixType& b,
                                ContainerType<IndexType>& offsets, IndexType* columns,
                                IndexType blocks) {
@@ -123,8 +135,11 @@ namespace cubool {
                             count += !contains(bCols, bBegin, bEnd, aCols[j]);
                         for (unsigned delta = lanesPerRow / 2; delta > 0; delta /= 2)
                             count += __shfl_xor_sync(mask, count, delta, lanesPerRow);
-                        if (lane == 0)
+                        if (lane == 0) {
                             outOffsets[row] = count;
+                            if (CountRemoved && count != end - begin)
+                                atomicAdd(outOffsets + size_t(rows) + 1, end - begin - count);
+                        }
                     }
                 });
             }
