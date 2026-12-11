@@ -28,6 +28,17 @@ def cases():
         left = {(0, 0), (m // 2, 1), (m - 1, 0)}
         right = {(0, 2)} | {(1, col) for col in range(33)}
         yield f'workspace-{m}', (m, 2, 33), left, right
+    for m in (511, 512, 513):
+        left = {(0, 0), (m // 2, 0), (m // 2, 1), (m - 1, 1)}
+        right = {(0, 0)} | {(1, col) for col in range(33)}
+        yield f'sparse-left-{m}', (m, 3, 33), left, right
+        yield f'sparse-left-empty-{m}', (m, 3, 33), left, {(2, 32)}
+    right = {(0, 4096)} | {(1, col) for col in range(4097)}
+    yield 'sparse-left-global-bin', (4096, 2, 4097), {(1, 0), (4095, 1)}, right
+    for left_nnz in (2048, 2049):
+        m = 128 * left_nnz
+        left = {(128 * i + 127, i % 2) for i in range(left_nnz)}
+        yield f'sparse-left-count-{left_nnz}', (m, 2, 2), left, {(0, 0), (1, 1)}
     for i in range(24):
         m,k,n = (rng.choice((1,3,7,17,33,65)) for _ in range(3))
         a = {(u,v) for u in range(m) for v in range(k) if rng.random() < .12}

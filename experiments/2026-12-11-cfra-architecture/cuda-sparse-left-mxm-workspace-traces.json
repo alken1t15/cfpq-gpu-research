@@ -1,0 +1,176 @@
+[
+  {
+    "graph": "jsonpath",
+    "baseline": {
+      "library": "bddc3161de5f911da1d7549a9d4e0f275f368c4ec53af57d27f0b73d91997226",
+      "diagnostic_binary": "520fecc0bfed0c706f375a5889cf2249635e17a26c65925abadec9e5c50c1137",
+      "solve_nvtx_ns": 90130097232,
+      "gpu_active_ns": 6662354945,
+      "multiplication": {
+        "calls": 37748,
+        "ns": 58092587322
+      },
+      "kernel_launches": 402558,
+      "stages": {
+        "estimate": {
+          "calls": 37748,
+          "blocks": 218749660,
+          "ns": 1502830193
+        },
+        "reclassify": {
+          "calls": 9081,
+          "blocks": 3296403,
+          "ns": 232074236
+        }
+      },
+      "memory_and_sync_api": {
+        "cudaDeviceSynchronize_v3020": {
+          "calls": 9081,
+          "ns": 1024880882
+        },
+        "cudaFree_v3020": {
+          "calls": 187579,
+          "ns": 11844887275
+        },
+        "cudaMalloc_v3020": {
+          "calls": 187579,
+          "ns": 16698082204
+        },
+        "cudaStreamSynchronize_v3020": {
+          "calls": 311590,
+          "ns": 28927624589
+        }
+      },
+      "peak_tracked_cuda_bytes": 4858731892
+    },
+    "candidate": {
+      "library": "9196181ff757932aeb6851f9c4ee23c9887e4fbc7cfac61c64ad1dbfabb9959b",
+      "diagnostic_binary": "520fecc0bfed0c706f375a5889cf2249635e17a26c65925abadec9e5c50c1137",
+      "solve_nvtx_ns": 52353630393,
+      "gpu_active_ns": 6080642996,
+      "multiplication": {
+        "calls": 37748,
+        "ns": 30709650686
+      },
+      "kernel_launches": 390011,
+      "stages": {
+        "estimate": {
+          "calls": 37748,
+          "blocks": 12167192,
+          "ns": 504051324
+        },
+        "reclassify": {
+          "calls": 9081,
+          "blocks": 132742,
+          "ns": 42065415
+        }
+      },
+      "memory_and_sync_api": {
+        "cudaDeviceSynchronize_v3020": {
+          "calls": 9081,
+          "ns": 789286284
+        },
+        "cudaFree_v3020": {
+          "calls": 175032,
+          "ns": 8475963242
+        },
+        "cudaMalloc_v3020": {
+          "calls": 175032,
+          "ns": 10000810360
+        },
+        "cudaStreamSynchronize_v3020": {
+          "calls": 299043,
+          "ns": 13202502054
+        }
+      },
+      "peak_tracked_cuda_bytes": 3817447728
+    }
+  },
+  {
+    "graph": "avrora",
+    "baseline": {
+      "library": "bddc3161de5f911da1d7549a9d4e0f275f368c4ec53af57d27f0b73d91997226",
+      "diagnostic_binary": "520fecc0bfed0c706f375a5889cf2249635e17a26c65925abadec9e5c50c1137",
+      "solve_nvtx_ns": 19055423467,
+      "gpu_active_ns": 3174232629,
+      "multiplication": {
+        "calls": 61404,
+        "ns": 12923882265
+      },
+      "kernel_launches": 273194,
+      "stages": {
+        "estimate": {
+          "calls": 61404,
+          "blocks": 47403888,
+          "ns": 1419283613
+        },
+        "reclassify": {
+          "calls": 349,
+          "blocks": 17005,
+          "ns": 6091507
+        }
+      },
+      "memory_and_sync_api": {
+        "cudaDeviceSynchronize_v3020": {
+          "calls": 347,
+          "ns": 26241213
+        },
+        "cudaFree_v3020": {
+          "calls": 147224,
+          "ns": 1563944665
+        },
+        "cudaMalloc_v3020": {
+          "calls": 147224,
+          "ns": 1814991769
+        },
+        "cudaStreamSynchronize_v3020": {
+          "calls": 240571,
+          "ns": 4131941472
+        }
+      },
+      "peak_tracked_cuda_bytes": 641547775
+    },
+    "candidate": {
+      "library": "9196181ff757932aeb6851f9c4ee23c9887e4fbc7cfac61c64ad1dbfabb9959b",
+      "diagnostic_binary": "520fecc0bfed0c706f375a5889cf2249635e17a26c65925abadec9e5c50c1137",
+      "solve_nvtx_ns": 14342735404,
+      "gpu_active_ns": 2388034172,
+      "multiplication": {
+        "calls": 61404,
+        "ns": 8695144131
+      },
+      "kernel_launches": 223748,
+      "stages": {
+        "estimate": {
+          "calls": 61404,
+          "blocks": 5389746,
+          "ns": 1173483741
+        },
+        "reclassify": {
+          "calls": 349,
+          "blocks": 6013,
+          "ns": 2332299
+        }
+      },
+      "memory_and_sync_api": {
+        "cudaDeviceSynchronize_v3020": {
+          "calls": 347,
+          "ns": 19860983
+        },
+        "cudaFree_v3020": {
+          "calls": 97778,
+          "ns": 1064075155
+        },
+        "cudaMalloc_v3020": {
+          "calls": 97778,
+          "ns": 1361857239
+        },
+        "cudaStreamSynchronize_v3020": {
+          "calls": 191125,
+          "ns": 2701919553
+        }
+      },
+      "peak_tracked_cuda_bytes": 621998588
+    }
+  }
+]

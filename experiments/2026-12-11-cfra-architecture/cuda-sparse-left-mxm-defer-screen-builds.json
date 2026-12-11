@@ -1,0 +1,17 @@
+{
+  "source": "dba7db006cde123b6f752b736cb93bc94b2f32da",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+      "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+      "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-sparse-left-mxm/candidate/libcubool.so",
+      "library_sha256": "b4dd0f616efd4e69dcc81a949aceb3efa4e19725666271bd6438f0cb2e259e58"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+      "binary_sha256": "ea801ad5341e8da40b341403f7ae20e3c1050f3affcf2f6e58ea86f67a9d83ed",
+      "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/cuda-sparse-left-mxm-defer-offsets/candidate/libcubool.so",
+      "library_sha256": "c8286c4b679355f25cd4106d2c9357e1b3c4cad2d143362db5e2af547e8844a4"
+    }
+  }
+}

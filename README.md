@@ -18,6 +18,8 @@ src/cfra/build-gpu-cuda124/cfra --algo incremental --grammar path/to/grammar.cnf
 
 CFRA выбирает оптимизированный путь по грамматике. [Исходники, проверка и замеры](experiments/2026-12-11-cfra-architecture/unified-gpu.md).
 
+cuBool использует компактный обход строк при разреженном левом операнде и доступном рабочем буфере CUDA. [Последний каталог замеров и проверка пар](experiments/2026-12-11-cfra-architecture/cuda-sparse-left-mxm.md).
+
 ## Результаты
 
 - Исправлено раскрытие индексированных шаблонов грамматики. На luindex после адаптации меток ответ изменился с 7472 на эталонные 9677 пар во всех трёх алгоритмах. [Протокол](experiments/2026-11-03-java/README.md).

@@ -165,7 +165,7 @@ struct count_nz_functor_t {
   }
 
   template <typename... Borders>
-  row_index_res_t operator()(index_type n_rows, index_type n_cols,
+  row_index_res_t operator()(index_type n_rows, index_type n_cols, index_type left_nnz,
                              const container_t<index_type>& a_col_idx,
                              const container_t<index_type>& a_row_idx,
                              const container_t<index_type>& b_col_idx,
@@ -177,7 +177,13 @@ struct count_nz_functor_t {
     static_assert(std::tuple_size<small_bins>::value == 1);
     constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
 
-    container_t<index_type> products_per_row(n_rows + 1, 0);
+    // At low density, a binary search per entry visits fewer CSR offsets than
+    // walking every row. Keep this path within the reusable workspace budget.
+    const bool sparse_left = permutation.get() != nullptr && left_nnz != 0 &&
+                             left_nnz <= 2048 && left_nnz <= n_rows / 128;
+    container_t<index_type> products_per_row;
+    if (!sparse_left)
+      products_per_row.resize(n_rows + 1, 0);
     // Every slot consumed by a bin is written during the permutation pass.
     // Keep counters in the tail so both temporary arrays share one allocation.
     auto owned_permutation = permutation.get() == nullptr
@@ -187,20 +193,50 @@ struct count_nz_functor_t {
       permutation = owned_permutation.get();
     auto bin_size = permutation + n_rows;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
+    // Keep sparse estimates between the front and back permutation regions.
+    // Both regions consume at most left_nnz slots each in this path.
+    const auto sparse_counts = sparse_left ? permutation + left_nnz : thrust::device_ptr<index_type>{};
+    const auto sparse_rows = sparse_left ? sparse_counts + left_nnz : thrust::device_ptr<index_type>{};
 
     constexpr unsigned lanes_per_row = 4;
     constexpr unsigned threads_per_block = 128;
     constexpr unsigned rows_per_block = threads_per_block / lanes_per_row;
-    const auto blocks = n_rows / rows_per_block + (n_rows % rows_per_block != 0);
+    const auto work_items = sparse_left ? left_nnz : n_rows;
+    const auto blocks = work_items / rows_per_block + (work_items % rows_per_block != 0);
     util::kernel_call(
         blocks, threads_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         n_rows, row_per_bin = bin_size, permutation,
+         n_rows, work_items, sparse_left, row_per_bin = bin_size, permutation, sparse_counts, sparse_rows,
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
-          const auto rid = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
-          if (rid >= n_rows)
+          const auto item = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
+          if (item >= work_items)
             return;
           const auto lane = threadIdx.x % lanes_per_row;
+          const unsigned tile_start = (threadIdx.x % 32) / lanes_per_row * lanes_per_row;
+          const unsigned mask = ((1u << lanes_per_row) - 1) << tile_start;
+
+          index_type rid = item;
+          if (sparse_left) {
+            if (lane == 0) {
+              // Find the row containing this entry, skipping equal offsets.
+              index_type end = n_rows;
+              rid = 0;
+              while (rid < end) {
+                const index_type mid = rid + (end - rid) / 2;
+                if (rpt_a[mid + 1] <= item)
+                  rid = mid + 1;
+                else
+                  end = mid;
+              }
+            }
+            rid = __shfl_sync(mask, rid, 0, lanes_per_row);
+            // Only the first entry classifies the row.
+            if (rpt_a[rid] != item) {
+              if (lane == 0)
+                sparse_counts[item] = 0;
+              return;
+            }
+          }
 
           index_type prod = 0;
 
@@ -213,14 +249,17 @@ struct count_nz_functor_t {
           }
 
           // A row owns an aligned four-lane tile, including the last partial block.
-          const unsigned tile_start = (threadIdx.x % 32) / lanes_per_row * lanes_per_row;
-          const unsigned mask = ((1u << lanes_per_row) - 1) << tile_start;
           for (unsigned delta = lanes_per_row / 2; delta > 0; delta /= 2)
             prod += __shfl_xor_sync(mask, prod, delta, lanes_per_row);
           prod = min(max_c_cols, prod);
 
           if (lane == 0) {
-            prod_per_row[rid] = prod;
+            if (sparse_left) {
+              sparse_counts[item] = prod;
+              sparse_rows[item] = rid;
+            } else {
+              prod_per_row[rid] = prod;
+            }
             size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
             if (bin != unused_bin) {
               const auto position = atomicAdd(row_per_bin.get() + bin, 1);
@@ -244,22 +283,28 @@ struct count_nz_functor_t {
     offsets.values[small_bin] = n_rows - host_bin_size[small_bin];
     thrust::host_vector<index_type> host_bin_offset(offsets.values, offsets.values + bin_count);
 
-    // Zero-size bins mean every row estimate is zero. The row counts already
-    // form the CSR offsets for an empty product, including the zero sentinel.
+    // Zero-size bins mean every row estimate is zero. Any allocated row counts
+    // already form CSR offsets for an empty product.
     if (larger_rows == 0 && host_bin_size[small_bin] == 0) {
       return {std::move(products_per_row), {}, std::move(owned_permutation), permutation,
               std::move(host_bin_size), std::move(host_bin_offset), true};
     }
 
+    if (sparse_left)
+      products_per_row.resize(n_rows + 1, 0);
     if (larger_rows != 0) {
       cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
       thrust::for_each(thrust::counting_iterator<index_type>(0),
-                       thrust::counting_iterator<index_type>(n_rows),
-                       [prod_per_row = products_per_row.data(), offsets, bin_size,
-                        rows_in_bins = permutation] __device__(index_type row) {
-                         const auto bin = meta::select_bin<Borders...>(prod_per_row[row], unused_bin);
+                       thrust::counting_iterator<index_type>(work_items),
+                       [prod_per_row = products_per_row.data(), offsets, bin_size, sparse_left,
+                        sparse_counts, sparse_rows, rows_in_bins = permutation] __device__(index_type item) {
+                         const auto count = sparse_left ? sparse_counts[item] : prod_per_row[item];
+                         const auto bin = meta::select_bin<Borders...>(count, unused_bin);
                          if (bin == unused_bin || bin == small_bin)
                            return;
+                         const auto row = sparse_left ? sparse_rows[item] : item;
+                         if (sparse_left)
+                           prod_per_row[row] = count;
                          const auto position = atomicAdd(bin_size.get() + bin, 1);
                          rows_in_bins[offsets.values[bin] + position] = row;
                        });

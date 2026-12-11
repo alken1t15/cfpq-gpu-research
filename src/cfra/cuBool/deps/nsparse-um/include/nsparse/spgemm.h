@@ -46,7 +46,7 @@ namespace nsparse {
             bool unchanged = false;
             auto result = compute(c, a, b, unchanged);
             if (unchanged)
-                return c;
+                return c.m_vals != 0 ? c : matrix_t(a.m_rows, b.m_cols);
             return result;
         }
 
@@ -73,8 +73,14 @@ namespace nsparse {
             constexpr auto config_find_nz = row_bins();
 
             typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
-                    count_nz_functor(rows, cols, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
+                    count_nz_functor(rows, cols, a.m_vals, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
                                      workspace, config_find_nz);
+
+            if (res.known_empty && res.row_index.empty()) {
+                // Sparse classification established an empty product before CSR allocation.
+                unchanged = true;
+                return {};
+            }
 
             auto col_index = fill_nz_functor(a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
                                             res, config_find_nz);
