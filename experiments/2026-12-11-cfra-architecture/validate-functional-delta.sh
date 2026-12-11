@@ -2,8 +2,8 @@
 # Compare a CFRA-only change to a fixed CUDA build, retaining all outputs.
 # Run from the repository root in WSL. The baseline must provide both runtime files.
 set -euo pipefail
-if (($# != 4)); then
-    echo "Usage: $0 BASE_BUILD BASE_REVISION TRIAL_BUILD NEW_OUTPUT_DIR" >&2
+if (($# != 4 && $# != 5)); then
+    echo "Usage: $0 BASE_BUILD BASE_REVISION TRIAL_BUILD NEW_OUTPUT_DIR [shared-definitions]" >&2
     exit 2
 fi
 base=$1
@@ -11,6 +11,21 @@ revision=$(git rev-parse --verify "$2^{commit}")
 trial=$3
 out=$4
 suite=experiments/2026-12-11-cfra-architecture
+case ${5:-functional-delta} in
+    functional-delta)
+        first=(jiaozi jsonpath avrora)
+        rest=(atom airflow luindex xz xz_field_sensitive_alias django generations leela nab_field_sensitive_alias unigraph_1 gson arch unigraph_3 apache)
+        profile=(jsonpath jiaozi)
+        controls=(airflow generations leela luindex jiaozi jsonpath)
+        ;;
+    shared-definitions)
+        first=(airflow django arch apache)
+        rest=(atom luindex xz xz_field_sensitive_alias generations leela nab_field_sensitive_alias unigraph_1 gson avrora jiaozi jsonpath unigraph_3)
+        profile=(arch apache)
+        controls=(arch apache)
+        ;;
+    *) exit 2 ;;
+esac
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock 9
 mkdir "$out"
@@ -41,7 +56,8 @@ g++-13 -O3 -std=c++20 -Wall -Wextra "$suite/check-large-reference.cpp" -o "$out/
 sha256sum -c "$out/base.sha256"
 sha256sum -c "$out/candidate.sha256"
 diag=(--checkpoint "$base" --base-tree "$out/base-src" --trial "$trial")
-python3 -u "$suite/run-shared-right-diagnostics.py" exact "${diag[@]}" --graphs jiaozi jsonpath avrora --out "$out/exact-pairs" > "$out/exact-pairs.log"
+python3 -u "$suite/check-${5:-functional-delta}.py" --out "$out/probe" > "$out/probe.jsonl"
+python3 -u "$suite/run-shared-right-diagnostics.py" exact "${diag[@]}" --checker "$out/check-large-reference" --graphs "${first[@]}" --out "$out/exact-pairs" > "$out/exact-pairs.log"
 pair=(--baseline "$base/cfra" --candidate "$trial/cfra")
 python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" --out "$out/paired"
 python3 "$suite/summarize-shared-right.py" "$out/paired/results.jsonl" --slow > "$out/repeat-graphs.txt"
@@ -49,9 +65,9 @@ read -r -a repeat < "$out/repeat-graphs.txt" || true
 if (("${#repeat[@]}" > 0)); then
   python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" --out "$out/repeat" --graphs "${repeat[@]}"
 fi
-python3 -u "$suite/run-shared-right-diagnostics.py" profile "${diag[@]}" --graphs jsonpath jiaozi --out "$out/profile" > "$out/profile.log"
+python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" --out "$out/control" --graphs "${controls[@]}"
+python3 -u "$suite/run-shared-right-diagnostics.py" profile "${diag[@]}" --graphs "${profile[@]}" --out "$out/profile" > "$out/profile.log"
 sha256sum -c "$out/base.sha256"
 sha256sum -c "$out/candidate.sha256"
-python3 -u "$suite/check-functional-delta.py" --out "$out/probe" > "$out/probe.jsonl"
 python3 -u "$suite/run-shared-right-diagnostics.py" exact "${diag[@]}" --checker "$out/check-large-reference" \
-    --graphs atom airflow luindex xz xz_field_sensitive_alias django generations leela nab_field_sensitive_alias unigraph_1 gson arch unigraph_3 apache --out "$out/exact-rest" > "$out/exact-rest.log"
+    --graphs "${rest[@]}" --out "$out/exact-rest" > "$out/exact-rest.log"

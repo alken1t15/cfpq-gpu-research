@@ -4,6 +4,7 @@
 #include <cubool/cubool.h>
 #include <algorithm>
 #include <array>
+#include <map>
 #include <memory>
 #include <string_view>
 #include <unordered_map>
@@ -20,6 +21,44 @@ bool is_name_push(const std::string& a, const std::string& b, const std::string&
 }
 
 using BinaryRule = std::tuple<std::string, std::string, std::string>;
+
+// If two internal symbols have just the same binary definition, they
+// start empty and receive the same contributions in both delta phases.
+// Use one representative for their products, accumulated pairs and deltas.
+std::vector<BinaryRule> share_definitions(const CnfGrammar& grammar,
+                                          const LabeledGraph& graph,
+                                          const std::vector<BinaryRule>& rules) {
+    std::unordered_set<std::string_view> excluded{grammar.start_symbol()};
+    for (const auto& a : grammar.epsilon_rules()) excluded.insert(a);
+    for (const auto& [a, b] : grammar.terminal_rules()) excluded.insert(a);
+    for (const auto& [a, b] : grammar.simple_rules()) {
+        excluded.insert(a);
+        excluded.insert(b); // Only binary consumers are rewritten below.
+    }
+    std::unordered_set<std::string_view> defined;
+    for (const auto& [a, b, c] : rules)
+        if (!defined.insert(a).second) excluded.insert(a);
+
+    using Operands = std::pair<std::string_view, std::string_view>;
+    std::map<Operands, std::string_view> first;
+    std::unordered_map<std::string_view, std::string_view> aliases;
+    for (const auto& [a, b, c] : rules) {
+        if (excluded.contains(a) || graph.edges_by_label().contains(a)) continue;
+        const auto [it, inserted] = first.try_emplace(Operands{b, c}, a);
+        if (!inserted) aliases.emplace(a, it->second);
+    }
+    if (aliases.empty()) return {};
+
+    std::vector<BinaryRule> shared;
+    shared.reserve(rules.size() - aliases.size());
+    const auto canonical = [&](std::string_view name) {
+        const auto it = aliases.find(name);
+        return it == aliases.end() ? name : it->second;
+    };
+    for (const auto& [a, b, c] : rules)
+        if (!aliases.contains(a)) shared.emplace_back(a, canonical(b), canonical(c));
+    return shared;
+}
 
 // For X -> L S with a fixed partial function L, row i of L * delta(S)
 // copies at most one row of delta(S). Different rounds thus give disjoint
@@ -188,7 +227,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     MatrixStore M(n);
     MatrixStore DM(n);
     const auto rewritten = start_relation_only ? reuse_java_prefixes(grammar, graph) : std::vector<BinaryRule>{};
-    const auto& complex_rules = rewritten.empty() ? grammar.complex_rules() : rewritten;
+    const auto& planned = rewritten.empty() ? grammar.complex_rules() : rewritten;
+    const auto shared = start_relation_only ? share_definitions(grammar, graph, planned) : std::vector<BinaryRule>{};
+    const auto& complex_rules = shared.empty() ? planned : shared;
     const auto delta_only = start_relation_only ? delta_only_symbols(grammar, graph, complex_rules)
                                                 : std::unordered_set<std::string_view>{};
     // Keep the measured distinct-output path when Java relation prefixes are reused.
