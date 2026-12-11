@@ -52,8 +52,9 @@ namespace cubool {
         std::vector<index> data;
         DataUtils::buildVectorFromData(getNrows(), rows, nvals, data, isSorted, noDuplicates);
 
-        // Initialize the device buffer directly from the host indices.
-        thrust::device_vector<index, DeviceAlloc<index>> deviceData(data.begin(), data.end());
+        // Transfer data to GPU
+        thrust::device_vector<index, DeviceAlloc<index>> deviceData(data.size());
+        thrust::copy(data.begin(), data.end(), deviceData.begin());
 
         // New vec instance
         mVectorImpl = VectorImplType(std::move(deviceData), getNrows(), data.size());
