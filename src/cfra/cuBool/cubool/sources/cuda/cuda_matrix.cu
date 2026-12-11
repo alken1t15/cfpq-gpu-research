@@ -126,12 +126,9 @@ namespace cubool {
     }
 
     void CudaMatrix::transferToDevice(const std::vector<index>& rowOffsets, const std::vector<index>& colIndices) const {
-        // Create device buffers and copy data from the cpu side
-        thrust::device_vector<index, DeviceAlloc<index>> rowsDeviceVec(rowOffsets.size());
-        thrust::device_vector<index, DeviceAlloc<index>> colsDeviceVec(colIndices.size());
-
-        thrust::copy(rowOffsets.begin(), rowOffsets.end(), rowsDeviceVec.begin());
-        thrust::copy(colIndices.begin(), colIndices.end(), colsDeviceVec.begin());
+        // Initialize device buffers directly from the host CSR.
+        thrust::device_vector<index, DeviceAlloc<index>> rowsDeviceVec(rowOffsets.begin(), rowOffsets.end());
+        thrust::device_vector<index, DeviceAlloc<index>> colsDeviceVec(colIndices.begin(), colIndices.end());
 
         // Move actual data to the matrix implementation
         mMatrixImpl = std::move(MatrixImplType(std::move(colsDeviceVec), std::move(rowsDeviceVec), getNrows(), getNcols(), colIndices.size()));
