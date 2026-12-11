@@ -23,6 +23,11 @@ def cases():
     yield 'mixed-bins-no-gap', (33, 3, 129), {(row, row % 3) for row in range(33)}, {
         (inner, col) for inner, length in enumerate((4, 33, 129)) for col in range(length)
     }
+    # Grow the workspace, fall back above 1 MiB, and use the cache again.
+    for m in (260_000, 262_144, 33):
+        left = {(0, 0), (m // 2, 1), (m - 1, 0)}
+        right = {(0, 2)} | {(1, col) for col in range(33)}
+        yield f'workspace-{m}', (m, 2, 33), left, right
     for i in range(24):
         m,k,n = (rng.choice((1,3,7,17,33,65)) for _ in range(3))
         a = {(u,v) for u in range(m) for v in range(k) if rng.random() < .12}
