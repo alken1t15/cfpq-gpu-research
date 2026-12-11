@@ -1,0 +1,282 @@
+[
+  {
+    "backend": "cpu",
+    "library": "build\\cubool-checked-axes-cpu\\libcubool.so",
+    "sha256": "bd31dd0237f54b20196bb8d166f9c3a46ed56e72715cbdfeac6d843fab2240ef",
+    "passed": 33,
+    "tests": [
+      {
+        "name": "cuBool_Matrix.EWiseAddSmallFallback",
+        "elapsed_ms": 2
+      },
+      {
+        "name": "cuBool_Matrix.EWiseAddMediumFallback",
+        "elapsed_ms": 670
+      },
+      {
+        "name": "cuBool_Matrix.EWiseAddLargeFallback",
+        "elapsed_ms": 10309
+      },
+      {
+        "name": "cuBool_Matrix.EWiseMultSmallFallback",
+        "elapsed_ms": 2
+      },
+      {
+        "name": "cuBool_Matrix.EWiseMultMediumFallback",
+        "elapsed_ms": 335
+      },
+      {
+        "name": "cuBool_Matrix.EWiseMultLargeFallback",
+        "elapsed_ms": 11767
+      },
+      {
+        "name": "cuBool_Matrix.MatrixExtractVectorSmallFallback",
+        "elapsed_ms": 147
+      },
+      {
+        "name": "cuBool_Matrix.MatrixExtractVectorMediumFallback",
+        "elapsed_ms": 6152
+      },
+      {
+        "name": "cuBool_Matrix.MatrixExtractVectorLargeFallback",
+        "elapsed_ms": 21909
+      },
+      {
+        "name": "cuBool_Matrix.KroneckerSmallFallback",
+        "elapsed_ms": 0
+      },
+      {
+        "name": "cuBool_Matrix.KroneckerMediumFallback",
+        "elapsed_ms": 191
+      },
+      {
+        "name": "cuBool_Matrix.KroneckerLargeFallback",
+        "elapsed_ms": 45392
+      },
+      {
+        "name": "cuBool_Matrix.ReduceSmallFallback",
+        "elapsed_ms": 26
+      },
+      {
+        "name": "cuBool_Matrix.ReduceMediumFallback",
+        "elapsed_ms": 706
+      },
+      {
+        "name": "cuBool_Matrix.ReduceLargeFallback",
+        "elapsed_ms": 15918
+      },
+      {
+        "name": "cuBool_Matrix.SubMatrixExtractSmallFallback",
+        "elapsed_ms": 20
+      },
+      {
+        "name": "cuBool_Matrix.SubMatrixExtractMediumFallback",
+        "elapsed_ms": 379
+      },
+      {
+        "name": "cuBool_Matrix.SubMatrixExtractLargeFallback",
+        "elapsed_ms": 6208
+      },
+      {
+        "name": "cuBool_Vector.EWiseAddSmallFallback",
+        "elapsed_ms": 18
+      },
+      {
+        "name": "cuBool_Vector.EWiseAddMediumFallback",
+        "elapsed_ms": 147
+      },
+      {
+        "name": "cuBool_Vector.EWiseAddLargeFallback",
+        "elapsed_ms": 582
+      },
+      {
+        "name": "cuBool_Vector.EWiseMultSmallFallback",
+        "elapsed_ms": 0
+      },
+      {
+        "name": "cuBool_Vector.EWiseMultMediumFallback",
+        "elapsed_ms": 97
+      },
+      {
+        "name": "cuBool_Vector.EWiseMultLargeFallback",
+        "elapsed_ms": 484
+      },
+      {
+        "name": "cuBool_Vector.MultiplyMatrixVectorSmallFallback",
+        "elapsed_ms": 5
+      },
+      {
+        "name": "cuBool_Vector.MultiplyMatrixVectorMediumFallback",
+        "elapsed_ms": 272
+      },
+      {
+        "name": "cuBool_Vector.MultiplyMatrixVectorLargeFallback",
+        "elapsed_ms": 2867
+      },
+      {
+        "name": "cuBool_Vector.SubVectorExtractSmallFallback",
+        "elapsed_ms": 3
+      },
+      {
+        "name": "cuBool_Vector.SubVectorExtractMediumFallback",
+        "elapsed_ms": 28
+      },
+      {
+        "name": "cuBool_Vector.SubVectorExtractLargeFallback",
+        "elapsed_ms": 66
+      },
+      {
+        "name": "cuBool_Vector.MultiplyVectorMatrixSmallFallback",
+        "elapsed_ms": 8
+      },
+      {
+        "name": "cuBool_Vector.MultiplyVectorMatrixMediumFallback",
+        "elapsed_ms": 450
+      },
+      {
+        "name": "cuBool_Vector.MultiplyVectorMatrixLargeFallback",
+        "elapsed_ms": 2919
+      }
+    ]
+  },
+  {
+    "backend": "cuda",
+    "library": "build\\gpu-cubool-checked-axes\\cuBool\\cubool\\libcubool.so",
+    "sha256": "dba4dd2ed2fb0398b76d1b8343d3d8f0f767784ae64e72a71c8d83ab9c9c55a6",
+    "passed": 33,
+    "tests": [
+      {
+        "name": "cuBool_Matrix.EWiseAddSmall",
+        "elapsed_ms": 352
+      },
+      {
+        "name": "cuBool_Matrix.EWiseAddMedium",
+        "elapsed_ms": 171
+      },
+      {
+        "name": "cuBool_Matrix.EWiseAddLarge",
+        "elapsed_ms": 3654
+      },
+      {
+        "name": "cuBool_Matrix.EWiseMultSmall",
+        "elapsed_ms": 317
+      },
+      {
+        "name": "cuBool_Matrix.EWiseMultMedium",
+        "elapsed_ms": 184
+      },
+      {
+        "name": "cuBool_Matrix.EWiseMultLarge",
+        "elapsed_ms": 4365
+      },
+      {
+        "name": "cuBool_Matrix.MatrixExtractVectorSmall",
+        "elapsed_ms": 3350
+      },
+      {
+        "name": "cuBool_Matrix.MatrixExtractVectorMedium",
+        "elapsed_ms": 18263
+      },
+      {
+        "name": "cuBool_Matrix.MatrixExtractVectorLarge",
+        "elapsed_ms": 39034
+      },
+      {
+        "name": "cuBool_Matrix.KroneckerSmall",
+        "elapsed_ms": 347
+      },
+      {
+        "name": "cuBool_Matrix.KroneckerMedium",
+        "elapsed_ms": 93
+      },
+      {
+        "name": "cuBool_Matrix.KroneckerLarge",
+        "elapsed_ms": 20555
+      },
+      {
+        "name": "cuBool_Matrix.ReduceSmall",
+        "elapsed_ms": 514
+      },
+      {
+        "name": "cuBool_Matrix.ReduceMedium",
+        "elapsed_ms": 433
+      },
+      {
+        "name": "cuBool_Matrix.ReduceLarge",
+        "elapsed_ms": 8841
+      },
+      {
+        "name": "cuBool_Matrix.SubMatrixExtractSmall",
+        "elapsed_ms": 1141
+      },
+      {
+        "name": "cuBool_Matrix.SubMatrixExtractMedium",
+        "elapsed_ms": 837
+      },
+      {
+        "name": "cuBool_Matrix.SubMatrixExtractLarge",
+        "elapsed_ms": 3655
+      },
+      {
+        "name": "cuBool_Vector.EWiseAddSmall",
+        "elapsed_ms": 443
+      },
+      {
+        "name": "cuBool_Vector.EWiseAddMedium",
+        "elapsed_ms": 98
+      },
+      {
+        "name": "cuBool_Vector.EWiseAddLarge",
+        "elapsed_ms": 333
+      },
+      {
+        "name": "cuBool_Vector.EWiseMultSmall",
+        "elapsed_ms": 478
+      },
+      {
+        "name": "cuBool_Vector.EWiseMultMedium",
+        "elapsed_ms": 103
+      },
+      {
+        "name": "cuBool_Vector.EWiseMultLarge",
+        "elapsed_ms": 322
+      },
+      {
+        "name": "cuBool_Vector.MultiplyMatrixVectorSmall",
+        "elapsed_ms": 499
+      },
+      {
+        "name": "cuBool_Vector.MultiplyMatrixVectorMedium",
+        "elapsed_ms": 153
+      },
+      {
+        "name": "cuBool_Vector.MultiplyMatrixVectorLarge",
+        "elapsed_ms": 1673
+      },
+      {
+        "name": "cuBool_Vector.SubVectorExtractSmall",
+        "elapsed_ms": 492
+      },
+      {
+        "name": "cuBool_Vector.SubVectorExtractMedium",
+        "elapsed_ms": 81
+      },
+      {
+        "name": "cuBool_Vector.SubVectorExtractLarge",
+        "elapsed_ms": 100
+      },
+      {
+        "name": "cuBool_Vector.MultiplyVectorMatrixSmall",
+        "elapsed_ms": 437
+      },
+      {
+        "name": "cuBool_Vector.MultiplyVectorMatrixMedium",
+        "elapsed_ms": 147
+      },
+      {
+        "name": "cuBool_Vector.MultiplyVectorMatrixLarge",
+        "elapsed_ms": 1621
+      }
+    ]
+  }
+]
