@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
     parser.add_argument("--cpu", action="store_true")
+    parser.add_argument("--materialize-output", action="store_true")
     parser.add_argument("--case", choices=("dimensions", "empty-row", "empty-col"), required=True)
     parser.add_argument("--reproduce", action="store_true")
     args = parser.parse_args()
@@ -46,6 +47,10 @@ def main():
             vector_new(C.byref(vec), length)
             context.callback(vector_free, vec)
             vector_set(vec, 0)
+            if args.materialize_output:
+                initial = index()
+                vector_nvals(vec, C.byref(initial))
+                assert initial.value == 1
             extract = getattr(lib, "cuBool_Matrix_Extract" + axis)
             extract.argtypes, extract.restype = [handle, handle, index, index], C.c_int
             status = extract(vec, matrix, 0, 0)
