@@ -13,9 +13,8 @@ trial=build/gpu-shared-right-candidate
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock 9
 
-sha256sum -c "$suite/cuda-sparse-left-mxm-workspace-installed.sha256"
-cmp "$base/cfra" src/cfra/build-gpu-cuda124/cfra
-cmp "$base/cuBool/cubool/libcubool.so" src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so
+sed "s|  src/cfra/build-gpu-cuda124/|  $base/|" \
+    "$suite/cuda-sparse-left-mxm-workspace-installed.sha256" | sha256sum -c -
 sha256sum "$base/cfra" "$base/cuBool/cubool/libcubool.so" "$trial/cfra" "$trial/cuBool/cubool/libcubool.so" > "$out/builds.sha256"
 nvidia-smi > "$out/device.txt"
 python3 "$suite/check-shared-right.py" "$trial/cuBool/cubool/libcubool.so"

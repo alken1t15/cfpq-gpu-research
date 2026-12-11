@@ -1,0 +1,16 @@
+{
+  "build/gpu-shared-right-candidate/cfra": {
+    ".text": "f5ce41c0ca1eb7652c171d92ad18d26e134db5e432b5e12328ccb7835a2a9e98",
+    ".rodata": "88c13bb9caedc2fa50ebd6b2d73e127f82b67bbda20b91ac0b45f52b60beb51d",
+    ".data": "fc50bd009abf5210268e24c99d2fec19b8c0b7decac5dd2f4352e90066fd4884",
+    ".rela.dyn": "5f500f1b10438fb4feefad963daab07df41484e8caab8a5ab73d747807af33a9",
+    ".rela.plt": "0d8020247af80b540bf29b28c67e2ee7d494e97294bf9d22c8327b45d7fc1e55"
+  },
+  "src/cfra/build-gpu-cuda124/cfra": {
+    ".text": "f5ce41c0ca1eb7652c171d92ad18d26e134db5e432b5e12328ccb7835a2a9e98",
+    ".rodata": "88c13bb9caedc2fa50ebd6b2d73e127f82b67bbda20b91ac0b45f52b60beb51d",
+    ".data": "fc50bd009abf5210268e24c99d2fec19b8c0b7decac5dd2f4352e90066fd4884",
+    ".rela.dyn": "5f500f1b10438fb4feefad963daab07df41484e8caab8a5ab73d747807af33a9",
+    ".rela.plt": "0d8020247af80b540bf29b28c67e2ee7d494e97294bf9d22c8327b45d7fc1e55"
+  }
+}
