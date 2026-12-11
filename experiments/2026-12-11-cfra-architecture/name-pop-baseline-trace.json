@@ -1,0 +1,159 @@
+{
+  "solve_nvtx_ns": 71509930719,
+  "gpu_active_ns": 8829737958,
+  "gpu_no_recorded_activity_ns": 62680192761,
+  "copy_totals": [
+    {
+      "kind": "Host-to-Device",
+      "calls": 5140,
+      "bytes": 1906818232,
+      "ns": 464421320
+    },
+    {
+      "kind": "Device-to-Host",
+      "calls": 91782,
+      "bytes": 3242284,
+      "ns": 200167333
+    },
+    {
+      "kind": "Device-to-Device",
+      "calls": 9497,
+      "bytes": 3500385704,
+      "ns": 36457659
+    }
+  ],
+  "matrix_api": {
+    "cuBool_MxM": {
+      "calls": 37748,
+      "ns": 41223131788
+    },
+    "cuBool_Matrix_EWiseAdd": {
+      "calls": 18667,
+      "ns": 4551816614
+    },
+    "cuBool_Matrix_EWiseMulInverted": {
+      "calls": 18666,
+      "ns": 11783750437
+    },
+    "cuBool_Matrix_Transpose": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_ExtractSubMatrix": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_Reduce": {
+      "calls": 86,
+      "ns": 90296907
+    },
+    "cuBool_Vector_ExtractValues": {
+      "calls": 86,
+      "ns": 4789096
+    },
+    "cuBool_Matrix_ExtractPairs": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_New": {
+      "calls": 71706,
+      "ns": 264445648
+    },
+    "cuBool_Matrix_Free": {
+      "calls": 74275,
+      "ns": 8820396686
+    },
+    "cuBool_Matrix_Duplicate": {
+      "calls": 2569,
+      "ns": 916098634
+    },
+    "cuBool_Matrix_Build": {
+      "calls": 2569,
+      "ns": 2461225856
+    },
+    "cuBool_Matrix_Nvals": {
+      "calls": 88340,
+      "ns": 43766551
+    },
+    "cuBool_Matrix_SetElement": {
+      "calls": 8530,
+      "ns": 247132
+    }
+  },
+  "memory_and_sync_api": {
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 9081,
+      "ns": 843464377
+    },
+    "cudaFree_v3020": {
+      "calls": 262566,
+      "ns": 14894099968
+    },
+    "cudaMalloc_v3020": {
+      "calls": 262566,
+      "ns": 16007055214
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 348830,
+      "ns": 17343889806
+    }
+  },
+  "peak_tracked_cuda_bytes": 4858731892,
+  "runtime_api": [
+    {
+      "name": "cudaStreamSynchronize_v3020",
+      "calls": 348830,
+      "ns": 17343889806
+    },
+    {
+      "name": "cudaMalloc_v3020",
+      "calls": 262566,
+      "ns": 16007055214
+    },
+    {
+      "name": "cudaFree_v3020",
+      "calls": 262566,
+      "ns": 14894099968
+    },
+    {
+      "name": "cudaMemcpyAsync_v3020",
+      "calls": 106419,
+      "ns": 8901102157
+    },
+    {
+      "name": "cudaLaunchKernel_v7000",
+      "calls": 472742,
+      "ns": 7382756289
+    },
+    {
+      "name": "cudaDeviceSynchronize_v3020",
+      "calls": 9081,
+      "ns": 843464377
+    },
+    {
+      "name": "cudaMemsetAsync_v3020",
+      "calls": 52847,
+      "ns": 722555293
+    },
+    {
+      "name": "cudaStreamCreate_v3020",
+      "calls": 12025,
+      "ns": 102174130
+    },
+    {
+      "name": "cudaStreamDestroy_v5050",
+      "calls": 12025,
+      "ns": 46603426
+    },
+    {
+      "name": "cuModuleGetLoadingMode",
+      "calls": 1,
+      "ns": 4145
+    },
+    {
+      "name": "cudaGetDeviceProperties_v12000",
+      "calls": 1,
+      "ns": 2966
+    }
+  ]
+}

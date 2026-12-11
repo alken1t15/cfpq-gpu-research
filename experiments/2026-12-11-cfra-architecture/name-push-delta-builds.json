@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "baseline": "1387d945d60bea4b61bb7e052d0723f164682aec",
+    "candidate": "675d2cdc0d98a7b72db97f517378806b974059e1"
+  },
+  "library": "dba4dd2ed2fb0398b76d1b8343d3d8f0f767784ae64e72a71c8d83ab9c9c55a6",
+  "library_path": "/mnt/d/semen_task_avtomat/build/gpu-cubool-checked-axes/cuBool/cubool/libcubool.so",
+  "executables": {
+    "baseline": "dc203cb63e51633315018fc0c7324bad879f2099a8f7a22a0c38e0deb7e2f483",
+    "candidate": "434c5d1ebc75164124fdf9e210c266c700ee16c525cda3610e5e328d197ecb71"
+  }
+}

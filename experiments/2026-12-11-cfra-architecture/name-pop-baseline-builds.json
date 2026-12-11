@@ -1,0 +1,10 @@
+{
+  "sources": {
+    "candidate": "6ced1bcc1280f26349fa9e1163bf89a33f05f017"
+  },
+  "library": "dba4dd2ed2fb0398b76d1b8343d3d8f0f767784ae64e72a71c8d83ab9c9c55a6",
+  "library_path": "/mnt/d/semen_task_avtomat/build/gpu-cubool-checked-axes/cuBool/cubool/libcubool.so",
+  "executables": {
+    "candidate": "a0a41dcd2765be82878e56d6ad55b0407d0b81e987579c3dc5fed15c22fd5822"
+  }
+}

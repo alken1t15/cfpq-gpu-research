@@ -1,0 +1,32 @@
+{
+  "MxM left delta other": {
+    "calls": 155,
+    "empty": 8,
+    "evaluated": 155,
+    "host_ns": 377947037
+  },
+  "MxM left delta pop": {
+    "calls": 17517,
+    "empty": 11663,
+    "evaluated": 17517,
+    "host_ns": 15161954705
+  },
+  "MxM left delta push": {
+    "calls": 1407,
+    "empty": 1407,
+    "evaluated": 1407,
+    "host_ns": 2694046236
+  },
+  "MxM right delta other": {
+    "calls": 242,
+    "empty": 136,
+    "evaluated": 242,
+    "host_ns": 284972499
+  },
+  "MxM right delta push": {
+    "calls": 18427,
+    "empty": 0,
+    "evaluated": 18427,
+    "host_ns": 23001390092
+  }
+}
