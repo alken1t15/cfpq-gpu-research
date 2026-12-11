@@ -265,7 +265,10 @@ def main():
     selection.add_argument("--candidate-only", action="store_true", help="Profile candidate sources only")
     parser.add_argument("--binary", type=Path, help="Use this existing executable in catalog mode")
     parser.add_argument("--library-dir", type=Path, help="Load libcubool.so from this directory")
+    parser.add_argument("--baseline-library-dir", type=Path, help="Override the library for the baseline")
     args = parser.parse_args()
+    if args.baseline_library_dir and (args.mode not in ("compare", "profile") or args.candidate_only):
+        parser.error("--baseline-library-dir requires a baseline in compare or profile mode")
     if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
         parser.error("compare requires the incremental algorithm and a positive pair count")
     if args.mode == "catalog" and not args.binary:
@@ -313,20 +316,29 @@ def main():
             if not profile:
                 parser.error("Single-variant selection requires profile")
             trees.pop("candidate" if args.baseline_only else "baseline")
-        binaries = {name: relink(tree, scratch / name, diagnostic=True, profile=profile)
-                    for name, tree in trees.items()}
+        binaries = {}
+        for name, tree in trees.items():
+            previous = next((binary for variant, binary in binaries.items() if trees[variant] == tree), None)
+            binaries[name] = previous or relink(tree, scratch / name, diagnostic=True, profile=profile)
         sources = {name: subprocess.check_output(["git", "-C", str(tree), "rev-parse", "HEAD"],
                                                   text=True).strip() for name, tree in trees.items()}
         library_dir = (args.library_dir or BUILD / "cuBool/cubool").resolve(strict=True)
         library = library_dir / "libcubool.so"
-        for binary in binaries.values():
-            env = dict(os.environ, LD_LIBRARY_PATH=str(library_dir))
+        library_dirs = dict.fromkeys(binaries, library_dir)
+        if args.baseline_library_dir:
+            library_dirs["baseline"] = args.baseline_library_dir.resolve(strict=True)
+        for name, binary in binaries.items():
+            env = dict(os.environ, LD_LIBRARY_PATH=str(library_dirs[name]))
             env.pop("LD_PRELOAD", None)
             resolved = subprocess.check_output(["ldd", str(binary)], env=env, text=True)
-            if f"libcubool.so => {library} " not in resolved:
+            if f"libcubool.so => {library_dirs[name] / 'libcubool.so'} " not in resolved:
                 raise ValueError(f"Unexpected cuBool resolution: {resolved}")
         manifest = dict(sources=sources, library=IMPORTER["sha256"](library), library_path=str(library),
                         executables={name: IMPORTER["sha256"](binary) for name, binary in binaries.items()})
+        if args.baseline_library_dir:
+            baseline_library = library_dirs["baseline"] / "libcubool.so"
+            manifest.update(baseline_library=IMPORTER["sha256"](baseline_library),
+                            baseline_library_path=str(baseline_library))
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         if profile:
             timer = out / "cubool-timer.so"
@@ -353,7 +365,7 @@ def main():
                                       "--cuda-memory-usage=true", "--export=sqlite", f"--output={folder / 'cuda'}",
                                       f"--env-var=LD_PRELOAD={timer}")
                         metrics[name] = run(binaries[name], solver_args, folder, expected, export=not profile,
-                                            profiler=tracer, algo=args.algo, library_dir=library_dir)
+                                            profiler=tracer, algo=args.algo, library_dir=library_dirs[name])
                         if profile:
                             trace = summarize(folder / "cuda.sqlite")
                             trace.update(trace_metrics(folder))
