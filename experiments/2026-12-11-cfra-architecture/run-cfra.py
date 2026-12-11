@@ -262,14 +262,14 @@ def main():
     selection.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
     selection.add_argument("--candidate-only", action="store_true", help="Profile candidate sources only")
     parser.add_argument("--binary", type=Path, help="Use this existing executable in catalog mode")
-    parser.add_argument("--library-dir", type=Path, help="Load libcubool.so from this directory in catalog mode")
+    parser.add_argument("--library-dir", type=Path, help="Load libcubool.so from this directory")
     args = parser.parse_args()
     if args.mode == "compare" and (args.algo != "incremental" or args.pairs < 1):
         parser.error("compare requires the incremental algorithm and a positive pair count")
     if args.mode == "catalog" and not args.binary:
         parser.error("catalog requires --binary")
-    if args.library_dir is not None and args.mode != "catalog":
-        parser.error("--library-dir requires catalog mode")
+    if args.library_dir is not None and args.mode == "build":
+        parser.error("--library-dir requires catalog, compare or profile mode")
     out = args.out.resolve()
     manifest = json.loads(REFERENCE.read_text())
     for path, digest in manifest["builds"]["trial"].items():
@@ -315,7 +315,15 @@ def main():
                     for name, tree in trees.items()}
         sources = {name: subprocess.check_output(["git", "-C", str(tree), "rev-parse", "HEAD"],
                                                   text=True).strip() for name, tree in trees.items()}
-        manifest = dict(sources=sources, library=IMPORTER["sha256"](BUILD / "cuBool/cubool/libcubool.so"),
+        library_dir = (args.library_dir or BUILD / "cuBool/cubool").resolve(strict=True)
+        library = library_dir / "libcubool.so"
+        for binary in binaries.values():
+            env = dict(os.environ, LD_LIBRARY_PATH=str(library_dir))
+            env.pop("LD_PRELOAD", None)
+            resolved = subprocess.check_output(["ldd", str(binary)], env=env, text=True)
+            if f"libcubool.so => {library} " not in resolved:
+                raise ValueError(f"Unexpected cuBool resolution: {resolved}")
+        manifest = dict(sources=sources, library=IMPORTER["sha256"](library), library_path=str(library),
                         executables={name: IMPORTER["sha256"](binary) for name, binary in binaries.items()})
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         if profile:
@@ -343,7 +351,7 @@ def main():
                                       "--cuda-memory-usage=true", "--export=sqlite", f"--output={folder / 'cuda'}",
                                       f"--env-var=LD_PRELOAD={timer}")
                         metrics[name] = run(binaries[name], solver_args, folder, expected, export=not profile,
-                                            profiler=tracer, algo=args.algo)
+                                            profiler=tracer, algo=args.algo, library_dir=library_dir)
                         if profile:
                             trace = summarize(folder / "cuda.sqlite")
                             trace.update(trace_metrics(folder))
