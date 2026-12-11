@@ -1,0 +1,148 @@
+{
+  "run": {
+    "graph": "arch",
+    "pair": 1,
+    "inputs": {
+      "graph.txt": "0aeadf4976ec43ae802d40f0723c062e5f13bb04ce0f94e21fc1a1688bc21a75",
+      "c_alias.cnf": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8"
+    },
+    "order": [
+      "baseline"
+    ],
+    "variants": {
+      "baseline": {
+        "pairs": 5339563,
+        "analysis_seconds": 45.6859,
+        "wall_seconds": 50.26865058200019,
+        "iterations": 58,
+        "storedpairs": 70512250,
+        "peak_rss_kib": 81040
+      }
+    }
+  },
+  "build": {
+    "sources": {
+      "baseline": "8f0939b370ad568e746001ee174e9c2f68c6bf7c"
+    },
+    "library": "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
+    "executables": {
+      "baseline": "90d9424c1638b90938fe393b3854b2baa6351143b0295c4c3533a041b081c5c5"
+    }
+  },
+  "solve_nvtx_ns": 45694182230,
+  "gpu_active_ns": 36918206138,
+  "peak_tracked_cuda_bytes": 646248675,
+  "activity": {
+    "kernel": {
+      "calls": 16248,
+      "sum_ns": 36978503280,
+      "union_ns": 36871155510
+    },
+    "memcpy": {
+      "calls": 2044,
+      "sum_ns": 44884893,
+      "union_ns": 44884893
+    },
+    "memset": {
+      "calls": 1462,
+      "sum_ns": 2165735,
+      "union_ns": 2165735
+    }
+  },
+  "copy_totals": [
+    {
+      "kind": "Host-to-Device",
+      "calls": 20,
+      "bytes": 161698892,
+      "ns": 38785547
+    },
+    {
+      "kind": "Device-to-Host",
+      "calls": 1973,
+      "bytes": 32788,
+      "ns": 5954034
+    },
+    {
+      "kind": "Device-to-Device",
+      "calls": 51,
+      "bytes": 204,
+      "ns": 145312
+    }
+  ],
+  "memory_and_sync_api": {
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 456,
+      "ns": 2113278901
+    },
+    "cudaFree_v3020": {
+      "calls": 5231,
+      "ns": 12234144123
+    },
+    "cudaMalloc_v3020": {
+      "calls": 5231,
+      "ns": 2314804655
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 8778,
+      "ns": 25361698797
+    }
+  },
+  "matrix_api": {
+    "cuBool_MxM": {
+      "calls": 456,
+      "ns": 40963045274
+    },
+    "cuBool_Matrix_EWiseAdd": {
+      "calls": 55,
+      "ns": 3306872917
+    },
+    "cuBool_Matrix_EWiseMulInverted": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_Transpose": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_ExtractSubMatrix": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_Reduce": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Vector_ExtractValues": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_ExtractPairs": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_New": {
+      "calls": 68,
+      "ns": 925303
+    },
+    "cuBool_Matrix_Free": {
+      "calls": 68,
+      "ns": 46087466
+    },
+    "cuBool_Matrix_Duplicate": {
+      "calls": 0,
+      "ns": 0
+    },
+    "cuBool_Matrix_Build": {
+      "calls": 4,
+      "ns": 632713606
+    },
+    "cuBool_Matrix_Nvals": {
+      "calls": 1279,
+      "ns": 275918959
+    },
+    "cuBool_Matrix_SetElement": {
+      "calls": 10345266,
+      "ns": 282732582
+    }
+  }
+}
