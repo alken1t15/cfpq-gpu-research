@@ -21,6 +21,51 @@ bool is_name_push(const std::string& a, const std::string& b, const std::string&
 
 using BinaryRule = std::tuple<std::string, std::string, std::string>;
 
+// For X -> L S with a fixed partial function L, row i of L * delta(S)
+// copies at most one row of delta(S). Different rounds thus give disjoint
+// pairs for X. If X only feeds Y -> X R with fixed R, no round needs old X.
+std::unordered_set<std::string_view> delta_only_symbols(
+        const CnfGrammar& grammar, const LabeledGraph& graph, const std::vector<BinaryRule>& rules) {
+    const auto& derived = grammar.nonterminals();
+    const auto& labels = graph.edges_by_label();
+    std::unordered_set<std::string_view> excluded{grammar.start_symbol()};
+    for (const auto& a : grammar.epsilon_rules()) excluded.insert(a);
+    for (const auto& [a, b] : grammar.terminal_rules()) excluded.insert(a);
+    for (const auto& [a, b] : grammar.simple_rules()) {
+        excluded.insert(a);
+        excluded.insert(b);
+    }
+
+    std::unordered_set<std::string_view> defined;
+    for (const auto& [a, b, c] : rules) {
+        if (!defined.insert(a).second) excluded.insert(a);
+        excluded.insert(c);
+        if (derived.contains(c)) excluded.insert(b);
+    }
+
+    std::unordered_set<std::string_view> result;
+    std::unordered_map<std::string_view, bool> functional;
+    for (const auto& [x, left, source] : rules) {
+        if (excluded.contains(x) || labels.contains(x) || derived.contains(left) ||
+            labels.contains(source) || !derived.contains(source)) continue;
+        const auto edges = labels.find(left);
+        if (edges == labels.end()) continue;
+        auto [it, first] = functional.try_emplace(left, true);
+        if (first) {
+            std::unordered_map<VertexId, VertexId> targets;
+            for (const auto& edge : edges->second) {
+                const auto [pos, added] = targets.try_emplace(edge.src, edge.dst);
+                if (!added && pos->second != edge.dst) {
+                    it->second = false;
+                    break;
+                }
+            }
+        }
+        if (it->second) result.insert(x);
+    }
+    return result;
+}
+
 bool uses_java_tail(const std::string& a, const std::string& b, const std::string& c) {
     return b == "Al" && (c.starts_with("st_PTh_i_") || c.starts_with("ld_r_FTh_i_")) && a == "Al_" + c;
 }
@@ -144,6 +189,8 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     MatrixStore DM(n);
     const auto rewritten = start_relation_only ? reuse_java_prefixes(grammar, graph) : std::vector<BinaryRule>{};
     const auto& complex_rules = rewritten.empty() ? grammar.complex_rules() : rewritten;
+    const auto delta_only = start_relation_only ? delta_only_symbols(grammar, graph, complex_rules)
+                                                : std::unordered_set<std::string_view>{};
     // Keep the measured distinct-output path when Java relation prefixes are reused.
     const bool reuse_delta_storage = rewritten.empty();
 
@@ -408,6 +455,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
         for (auto& nt : grammar.nonterminals()) {
             if (DM.is_empty(nt)) continue;
+            if (delta_only.contains(nt)) continue;
 
             cuBool_Matrix dm = DM.get(nt);
             cuBool_Matrix ma = M.get(nt);
@@ -474,6 +522,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
         for (auto& nt : grammar.nonterminals()) {
             if (tmp.is_empty(nt)) continue;
+            if (delta_only.contains(nt)) {
+                dm_total += tmp.nvals_of(nt);
+                tmp.move_to(DM, nt);
+                continue;
+            }
 
             cuBool_Matrix t = tmp.get(nt);
             cuBool_Matrix ma = M.get(nt);

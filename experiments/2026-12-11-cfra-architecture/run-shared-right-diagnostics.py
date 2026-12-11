@@ -106,6 +106,9 @@ def main():
     parser.add_argument("mode", choices=("exact", "profile"))
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--graphs", nargs="+", required=True)
+    parser.add_argument("--checkpoint", type=Path, help="Verified build with sources-*.tar.gz extracted to --base-tree")
+    parser.add_argument("--base-tree", type=Path)
+    parser.add_argument("--trial", type=Path)
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True)
@@ -117,6 +120,15 @@ def main():
                      ROOT / "src/cfra/build-gpu-cuda124", baseline),
         "candidate": (ROOT, candidate, candidate),
     }
+    if any((args.checkpoint, args.base_tree, args.trial)):
+        if not all((args.checkpoint, args.base_tree, args.trial)):
+            parser.error("--checkpoint, --base-tree and --trial must be specified together")
+        installed = ROOT / "src/cfra/build-gpu-cuda124"
+        baseline = args.checkpoint.resolve()
+        variants = {
+            "baseline": (args.base_tree.resolve(), installed, baseline),
+            "candidate": (ROOT, installed, args.trial.resolve()),
+        }
     known = {row["graph"]: row for row in map(json.loads, (
         HERE / "cuda-sparse-left-mxm-workspace-paired.jsonl").read_text().splitlines())}
     profile = args.mode == "profile"
@@ -127,13 +139,21 @@ def main():
             binary = RUNNER["relink"](source, work / name, diagnostic=True, profile=profile, build=build)
             lib = library_build / "cuBool/cubool/libcubool.so"
             git_args = ["git"]
-            if name == "baseline":
+            if name == "baseline" and not args.checkpoint:
                 git_args += ["--git-dir", str(ROOT / ".git/worktrees" / source.name), "--work-tree", str(source)]
+            revision = "HEAD"
+            if name == "baseline" and args.checkpoint:
+                revision = (out.parent / "base-source.txt").read_text().strip()
+                for file in RUNNER["SOURCES"] + RUNNER["LAZY_SOURCES"]:
+                    path = "src/cfra/src/" + file
+                    saved = subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT)
+                    if saved.replace(b"\r\n", b"\n") != (source / path).read_bytes().replace(b"\r\n", b"\n"):
+                        raise ValueError(f"Different baseline source: {file}")
             builds[name] = dict(binary=str(binary), binary_sha256=sha256(binary),
                                 library=str(lib), library_sha256=sha256(lib),
                                 source=subprocess.check_output(
-                                    [*git_args, "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
-            if name == "baseline" and builds[name]["source"] != (baseline / "source.txt").read_text().strip():
+                                    [*git_args, "rev-parse", revision], cwd=ROOT, text=True).strip())
+            if name == "baseline" and not args.checkpoint and builds[name]["source"] != (baseline / "source.txt").read_text().strip():
                 raise ValueError("Baseline diagnostic source differs from the saved build")
         (out / "manifest.json").write_text(json.dumps(builds, indent=2) + "\n")
         for i, graph in enumerate(args.graphs):
