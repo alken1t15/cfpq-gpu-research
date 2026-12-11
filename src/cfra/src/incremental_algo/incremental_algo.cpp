@@ -428,22 +428,26 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix ma = M.get(nt);
             if (!t || !ma) continue;
 
+            std::unique_ptr<std::remove_pointer_t<cuBool_Matrix>, decltype(&cuBool_Matrix_Free)>
+                separate_output(nullptr, &cuBool_Matrix_Free);
             cuBool_Matrix diff = t;
-            if (!reuse_delta_storage)
+            if (!reuse_delta_storage) {
                 CB_CHECK(cuBool_Matrix_New(&diff, n, n));
+                separate_output.reset(diff);
+            }
 
             CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, t, ma, CUBOOL_HINT_NO));
             cuBool_Index dnv = 0;
             CB_CHECK(cuBool_Matrix_Nvals(diff, &dnv));
-            if (dnv > 0) {
-                if (reuse_delta_storage)
-                    tmp.move_to(DM, nt);
-                else
-                    DM.replace(nt, diff);
-                dm_total += dnv;
-            } else if (!reuse_delta_storage) {
-                CB_CHECK(cuBool_Matrix_Free(diff));
+            if (dnv == 0) continue;
+
+            if (reuse_delta_storage) {
+                tmp.move_to(DM, nt);
+            } else {
+                DM.replace(nt, diff);
+                separate_output.release();
             }
+            dm_total += dnv;
         }
 
         if (dm_total == 0) {
