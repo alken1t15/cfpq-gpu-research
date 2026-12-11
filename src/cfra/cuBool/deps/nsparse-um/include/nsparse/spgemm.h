@@ -141,7 +141,7 @@ namespace nsparse {
             using namespace meta;
             constexpr auto config_merge =
                     make_bin_seq<
-                        bin_info_t<merge_conf_t<128>, 64, max>,
+                        bin_info_t<merge_conf_t<128>, 64, std::numeric_limits<size_t>::max()>,
                         bin_info_t<merge_conf_t<64>, 32, 64>,
                         bin_info_t<merge_conf_t<32>, 0, 32>>;
 
