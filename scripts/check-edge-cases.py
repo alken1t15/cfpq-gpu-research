@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'experiments/2026-11-03-edge-cases'
 CASES = [
+    ('name_push_with_existing_s', '0 1 psh_i_1\n1 2 S\n2 3 pp_i_1\n4 5 seed\n',
+     'S seed\nS#psh_i psh_i S\nQ S#psh_i pp_i\n', [(0, 3)], 'Q'),
     ('chain', '0 1 a\n1 2 a\n', 'S A\nA a\n', [(0, 1), (1, 2)]),
     ('epsilon_chain', '0 1 a\n', 'S A\nA\n', [(0, 0), (1, 1)]),
     ('epsilon_product', '0 1 a\n', 'S A B\nA\nB a\n', [(0, 1)]),

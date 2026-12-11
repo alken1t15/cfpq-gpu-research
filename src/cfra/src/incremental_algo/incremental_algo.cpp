@@ -246,6 +246,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         bool rows_ready = false;
         bool fth_ready = false;
         bool name_push_ready = false;
+        const bool merge_creates_s = has_name_push_support && M.is_empty("S");
 
         for (auto& [a, b, c] : grammar.complex_rules()) {
             if (M.is_empty(b) || DM.is_empty(c)) continue;
@@ -324,6 +325,15 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             if (!dmb || !mc) continue;
 
             const bool filter_return = has_return_support && is_indexed_return(a, b, c);
+            if (merge_creates_s && name_push_ready && is_name_push(a, b, c)) {
+                const auto support = left_operand_columns.find(b);
+                // Before the merge S was empty. Its complete row support now equals that of the delta.
+                // The columns of the left delta are a subset of the immutable input label's columns.
+                if (support != left_operand_columns.end() && !support->second.empty() &&
+                    std::none_of(support->second.begin(), support->second.end(),
+                                 [&](cuBool_Index row) { return name_push_rows[row]; }))
+                    continue;
+            }
             if (filter_return ||
                 (b == "Al" && ((a.starts_with("Al_store_i_") && c.starts_with("store_i_")) ||
                                (a.starts_with("Al_load_r_i_") && c.starts_with("load_r_i_"))))) {
