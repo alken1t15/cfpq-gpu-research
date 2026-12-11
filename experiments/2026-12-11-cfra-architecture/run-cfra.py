@@ -234,6 +234,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path, default=ROOT.parent / "cubool-name-push-support-src")
     parser.add_argument("--pairs", type=int, default=2)
+    parser.add_argument("--baseline-first", action="store_true")
     parser.add_argument("--graphs", nargs="+", default=["jsonpath", "jiaozi", "avrora"])
     parser.add_argument("--algo", choices=("base", "incremental", "lazy"), default="incremental")
     parser.add_argument("--baseline-only", action="store_true", help="Profile baseline sources only")
@@ -302,7 +303,7 @@ def main():
                 solver_args, expected, inputs = prepare(graph, directory)
                 for index in range(1 if profile else args.pairs):
                     order = list(binaries)
-                    if not profile and index % 2 == 0:
+                    if not profile and (index + args.baseline_first) % 2 == 0:
                         order.reverse()
                     metrics, files = {}, {}
                     for name in order:
