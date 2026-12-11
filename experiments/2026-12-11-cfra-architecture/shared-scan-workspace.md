@@ -53,3 +53,14 @@ flock "$lock" python3 "$exp/run-cfra.py" profile --candidate-only --library-dir 
 | `jiaozi` | 14 435 | 7,150 → 7,783 (+8,8%) | 8,342 → 8,566 |
 
 В шести парах результаты совпали побайтово. Все четыре выгрузки `jsonpath` сверены по координатам с `results.mtx` FLPQ_Data 6.0.0. Выигрыш `jsonpath` и замедление `avrora` повторились в обоих порядках. Изменение осталось в экспериментальной ветке. [Сырые пары](shared-scan-workspace-relations.jsonl) · [Библиотеки](shared-scan-workspace-relations-builds.json) · [Сверка с эталоном](shared-scan-workspace-jsonpath-equivalence.json).
+
+Проверка каталога через `run-cfra.py catalog --binary build/gpu-cubool-validated-primitives/cfra --library-dir build/gpu-cubool-shared-scan-workspace` прошла 16/16. У исполняемого файла, графов и грамматик совпали SHA256 с проверенной сборкой. `jsonpath` занял 42,205 с анализа и 43,595 с от старта нового процесса. Каталожные запуски выполнены по одному разу, оценка изменения времени дана по парной серии. [Все 16 графов](shared-scan-workspace-catalog.jsonl) · [Манифест](shared-scan-workspace-catalog-builds.json).
+
+## Контроль аллокаций в Nsight Systems
+
+| Граф | `cudaMalloc` и `cudaFree`, каждого, база → кандидат | `cudaStreamSynchronize`, база → кандидат | API MxM, с, база → кандидат |
+|---|---:|---:|---:|
+| `jsonpath` | 262 566 → 238 032 | 348 830 → 324 296 | 28,627 → 28,194 |
+| `avrora` | 261 014 → 245 253 | 307 813 → 292 052 | 17,604 → 14,735 |
+
+Число вызовов MxM и запусков ядер совпало на каждом графе. Дополнительная память на пике зарегистрированных CUDA-выделений составила 1 536 байт на `jsonpath` и 73 байта на `avrora`. Для `avrora` отдельная трасса кандидата через `run-cfra.py profile --candidate-only --library-dir build/gpu-cubool-shared-scan-workspace --graphs avrora --out data/flpq-all/architecture-2026-12-11/shared-scan-workspace-avrora-trace` показала сокращение времени API, тогда как оба парных прогона без профилировщика показали увеличение времени анализа. Эти трассы подтверждают сокращение аллокаций. Причина замедления `avrora` в парных прогонах остаётся открытой. [Трассы кандидата](shared-scan-workspace-profile.jsonl) · [Трассы базы](https://github.com/alken1t15/cfpq-gpu-research/blob/research/cubool-validated-primitives/experiments/2026-12-11-cfra-architecture/validated-primitives-trace.jsonl).
