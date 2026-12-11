@@ -1,10 +1,13 @@
 """Verify exported pairs and profile independently of the uninstrumented catalog."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import runpy
 import sqlite3
+import struct
 import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 
 
@@ -12,6 +15,34 @@ HERE = Path(__file__).resolve().parent
 RUNNER = runpy.run_path(str(HERE / "run-cfra.py"))
 ROOT = RUNNER["ROOT"]
 sha256 = RUNNER["IMPORTER"]["sha256"]
+
+
+def verify_reference(graph, grammar, expected, paths):
+    archive = RUNNER["DATA"] / "graph" / f"{graph}.tar.gz"
+    member = f"{graph}/queries/cfpq/{Path(grammar).stem}/results.mtx"
+    with tarfile.open(archive, "r|gz") as source:
+        for entry in source:
+            if entry.name == member:
+                matrix = source.extractfile(entry).read()
+                break
+        else:
+            raise ValueError(f"Missing catalog relation for {graph}")
+    header, *body = matrix.splitlines()
+    if header.lower() != b"%%matrixmarket matrix coordinate pattern general":
+        raise ValueError(f"Unexpected Matrix Market header for {graph}")
+    dimensions, *coordinates = (line for line in body if line and not line.startswith(b"%"))
+    rows, cols, size = map(int, dimensions.split())
+    pairs = {tuple(map(int, line.split())) for line in coordinates}
+    if len(coordinates) != size or len(pairs) != size or size != expected:
+        raise ValueError(f"Unexpected coordinate count for {graph}")
+    if any(not (0 <= i < rows and 0 <= j < cols) for i, j in pairs):
+        raise ValueError(f"Coordinate out of range for {graph}")
+    canonical = b"".join(struct.pack("<II", i, j) for i, j in sorted(pairs))
+    for path in paths:
+        if path.read_bytes() != canonical:
+            raise ValueError(f"Different catalog relation in {path}")
+    return dict(pairs=size, answer_sha256=hashlib.sha256(matrix).hexdigest(),
+                exports=[dict(path=str(path), sha256=sha256(path)) for path in paths])
 
 
 def profile_summary(folder):
@@ -96,11 +127,7 @@ def main():
                     paths.append(folder / "pairs.bin")
                 row["variants"][name] = metrics
             if not profile:
-                archive = RUNNER["DATA"] / "graph" / f"{graph}.tar.gz"
-                member = f"{graph}/queries/cfpq/{Path(grammar).stem}/results.mtx"
-                row["reference"] = json.loads(subprocess.check_output(
-                    ["python3", str(HERE / "verify-large-cfra-relation.py"), str(archive), member,
-                     *map(str, paths)], text=True))
+                row["reference"] = verify_reference(graph, grammar, expected, paths)
             print(json.dumps(row), file=log)
             print(json.dumps(row), flush=True)
 
