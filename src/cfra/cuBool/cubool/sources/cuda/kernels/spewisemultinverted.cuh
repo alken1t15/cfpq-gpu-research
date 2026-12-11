@@ -60,7 +60,8 @@ namespace cubool {
                 const auto blocks = rows / rowsPerBlock + (rows % rowsPerBlock != 0);
 
                 launch<false>(a, b, offsets, nullptr, blocks);
-                thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
+                thrust::exclusive_scan(nsparse::util::queue_on_default_stream,
+                                       offsets.begin(), offsets.end(), offsets.begin());
                 const IndexType nvals = offsets.back();
                 // Difference cannot add entries. Equal counts imply equal structural patterns.
                 if (&result == &a && nvals == a.m_vals)

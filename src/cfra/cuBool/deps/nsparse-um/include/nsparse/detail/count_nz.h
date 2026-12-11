@@ -114,7 +114,7 @@ struct count_nz_functor_t {
 
     container_t<index_type> hash_table_offsets(size + 1);
 
-    thrust::transform(aka_fail_stat.begin(), aka_fail_stat.end(), hash_table_offsets.begin(),
+    thrust::transform(util::queue_on_default_stream, aka_fail_stat.begin(), aka_fail_stat.end(), hash_table_offsets.begin(),
                       [prod = row_idx.data()] __device__(auto row_id) { return prod[row_id]; });
 
     // The CUDA 12.4 segmented sort takes an int item count.
@@ -126,7 +126,7 @@ struct count_nz_functor_t {
         candidate_count > std::numeric_limits<index_type>::max())
       throw std::overflow_error("CUDA SpGEMM candidate count exceeds segmented sort capacity");
 
-    thrust::exclusive_scan(hash_table_offsets.begin(), hash_table_offsets.end(),
+    thrust::exclusive_scan(util::queue_on_default_stream, hash_table_offsets.begin(), hash_table_offsets.end(),
                            hash_table_offsets.begin());
 
     using namespace util;
@@ -253,7 +253,7 @@ struct count_nz_functor_t {
 
     if (larger_rows != 0) {
       cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
-      thrust::for_each(thrust::counting_iterator<index_type>(0),
+      thrust::for_each(util::queue_on_default_stream, thrust::counting_iterator<index_type>(0),
                        thrust::counting_iterator<index_type>(n_rows),
                        [prod_per_row = products_per_row.data(), offsets, bin_size,
                         rows_in_bins = permutation] __device__(index_type row) {
@@ -284,7 +284,7 @@ struct count_nz_functor_t {
       if (status != cudaSuccess)
         throw std::runtime_error(cudaGetErrorString(status));
     }
-    thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
+    thrust::exclusive_scan(util::queue_on_default_stream, products_per_row.begin(), products_per_row.end(),
                            products_per_row.begin());
 
     return {std::move(products_per_row), std::move(global_hash_table_state),

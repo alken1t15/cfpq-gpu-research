@@ -2,10 +2,19 @@
 #include <cmath>
 #include <ostream>
 #include <thrust/device_vector.h>
+#include <thrust/system/cuda/execution_policy.h>
+#include <thrust/version.h>
 
 
 namespace nsparse {
 namespace util {
+
+// Use only when the result is consumed on the default stream or by a later host read.
+#if THRUST_VERSION >= 101600 && !defined(CUDA_API_PER_THREAD_DEFAULT_STREAM)
+static constexpr auto queue_on_default_stream = thrust::cuda::par_nosync;
+#else
+static constexpr auto queue_on_default_stream = thrust::cuda::par;
+#endif
 
 template <typename T>
 struct bucket_info_t {
