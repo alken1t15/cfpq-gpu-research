@@ -29,6 +29,7 @@ def main():
     if sha256(original) not in {
         "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
         "90d57d55e335e37b3d466be6c4914e40b0d288d15a1f427d95a23c816d1906af",
+        "dba4dd2ed2fb0398b76d1b8343d3d8f0f767784ae64e72a71c8d83ab9c9c55a6",
     }:
         raise ValueError("Unexpected baseline cuBool")
     out.mkdir()
