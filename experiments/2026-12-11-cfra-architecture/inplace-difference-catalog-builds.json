@@ -1,0 +1,7 @@
+{
+  "binary": "/mnt/d/semen_task_avtomat/build/gpu-cfra-inplace-difference/cfra",
+  "executable": "24d12c824608f64b74c098a2e8787af8f72da57d123cfa65ec410e70334ccc03",
+  "library_path": "/mnt/d/semen_task_avtomat/build/gpu-cubool-inplace-difference/libcubool.so",
+  "library": "be817108ca95b07fcce8fa1b7c9900ff0ca0f50df143bc935aff3b9820b34e05",
+  "algo": "incremental"
+}

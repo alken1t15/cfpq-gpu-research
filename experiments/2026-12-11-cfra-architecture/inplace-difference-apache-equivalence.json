@@ -1,0 +1,22 @@
+{
+  "pairs": 92806768,
+  "answer_sha256": "86c611b919f6f6f24959b8836575cba9b855bb64dde95e12b3586130a9f78457",
+  "exports": [
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\apache\\1-baseline\\pairs.bin",
+      "sha256": "a9f069bcced34c2611698fce98379b8db6633979cdbcbcfdd136fbe0ca0513f8"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\apache\\1-candidate\\pairs.bin",
+      "sha256": "a9f069bcced34c2611698fce98379b8db6633979cdbcbcfdd136fbe0ca0513f8"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\apache\\2-baseline\\pairs.bin",
+      "sha256": "a9f069bcced34c2611698fce98379b8db6633979cdbcbcfdd136fbe0ca0513f8"
+    },
+    {
+      "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\apache\\2-candidate\\pairs.bin",
+      "sha256": "a9f069bcced34c2611698fce98379b8db6633979cdbcbcfdd136fbe0ca0513f8"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "graph": "jsonpath",
+    "reference": {
+      "answer_sha256": "bafb396b85d9f6ded5b5853c893d629f6b67290edadcb6b99cbfa2434fd78b6a",
+      "pairs": 59764,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\jsonpath\\1-baseline\\pairs.bin",
+          "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\jsonpath\\1-candidate\\pairs.bin",
+          "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\jsonpath\\2-baseline\\pairs.bin",
+          "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\jsonpath\\2-candidate\\pairs.bin",
+          "sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19"
+        }
+      ]
+    }
+  },
+  {
+    "graph": "avrora",
+    "reference": {
+      "answer_sha256": "0d3f7b4231f862635da08742238d1ce047006d35f88002b17bfea9d9ccf27d7e",
+      "pairs": 21532,
+      "exports": [
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\avrora\\1-baseline\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\avrora\\1-candidate\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\avrora\\2-baseline\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        },
+        {
+          "path": "data\\flpq-all\\architecture-2026-12-11\\inplace-difference\\relations\\avrora\\2-candidate\\pairs.bin",
+          "sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0"
+        }
+      ]
+    }
+  }
+]
