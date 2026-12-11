@@ -359,7 +359,7 @@ namespace cubool {
         CHECK_RAISE_ERROR(msk != nullptr, InvalidArgument, "Passed matrix does not belong to core matrix class");
 
         index M = mat->getNrows();
-        index N = msk->getNcols();
+        index N = mat->getNcols();
 
         CHECK_RAISE_ERROR(M == msk->getNrows(), InvalidArgument, "Passed matrices have incompatible size");
         CHECK_RAISE_ERROR(N == msk->getNcols(), InvalidArgument, "Passed matrices have incompatible size");
@@ -379,7 +379,7 @@ namespace cubool {
                    << "Time: " << timer.getElapsedTimeMs() << " ms "
                    << "Matrix::eWiseMultInverted: "
                    << this->getDebugMarker() << " = "
-                   << mat->getDebugMarker() << " + "
+                   << mat->getDebugMarker() << " - "
                    << msk->getDebugMarker() << LogStream::cmt;
 
             return;
