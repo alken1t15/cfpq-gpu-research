@@ -42,11 +42,12 @@ namespace nsparse {
         using PreparedRows = typename RowCounter::prepared_rows_t;
         static constexpr size_t bin_count = std::tuple_size<decltype(row_bins())>::value;
 
-        static void prepare(const matrix_t& a, const matrix_t& b, const PreparedRows& prepared) {
-            const auto nnz = a.m_vals;
-            RowCounter::classify(a.m_rows, b.m_cols, nnz, true, a.m_col_index, a.m_row_index,
-                                 b.m_row_index, prepared.permutation, 4 * nnz, prepared.device_bins,
-                                 prepared.permutation + nnz, prepared.permutation + 2 * nnz, {}, row_bins());
+        template <size_t Capacity>
+        using CompactBatch = typename RowCounter::template compact_batch_t<Capacity>;
+
+        template <size_t Capacity>
+        static void prepare_batch(const CompactBatch<Capacity>& batch, const matrix_t& b) {
+            RowCounter::classify_batch(batch, b.m_row_index.data().get(), b.m_cols, row_bins());
         }
 
         static constexpr size_t workspace_bytes(index_type rows) {

@@ -164,6 +164,81 @@ struct count_nz_functor_t {
     return {std::move(sorted_hash_table), std::move(hash_table_offsets), std::move(aka_fail_stat)};
   }
 
+  static constexpr unsigned lanes_per_row = 4;
+  static constexpr unsigned threads_per_block = 128;
+  static constexpr unsigned rows_per_block = threads_per_block / lanes_per_row;
+
+  template <typename... Borders>
+  static __device__ void classify_item(index_type item, index_type n_rows, index_type work_items,
+                                      bool sparse_left, index_type max_c_cols,
+                                      const index_type* rpt_a, const index_type* col_a, const index_type* rpt_b,
+                                      index_type* bin_size, index_type* permutation, index_type permutation_size,
+                                      index_type* sparse_counts, index_type* sparse_rows, index_type* prod_per_row) {
+    constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
+    using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
+    static_assert(std::tuple_size<small_bins>::value == 1);
+    constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
+    if (item >= work_items)
+      return;
+    const auto lane = threadIdx.x % lanes_per_row;
+    const unsigned tile_start = (threadIdx.x % 32) / lanes_per_row * lanes_per_row;
+    const unsigned mask = ((1u << lanes_per_row) - 1) << tile_start;
+
+    index_type rid = item;
+    if (sparse_left) {
+      if (lane == 0) {
+        // Find the row containing this entry, skipping equal offsets.
+        index_type end = n_rows;
+        rid = 0;
+        while (rid < end) {
+          const index_type mid = rid + (end - rid) / 2;
+          if (rpt_a[mid + 1] <= item)
+            rid = mid + 1;
+          else
+            end = mid;
+        }
+      }
+      rid = __shfl_sync(mask, rid, 0, lanes_per_row);
+      // Only the first entry classifies the row.
+      if (rpt_a[rid] != item) {
+        if (lane == 0)
+          sparse_counts[item] = 0;
+        return;
+      }
+    }
+
+    index_type prod = 0;
+
+    index_type a_begin = rpt_a[rid];
+    index_type a_end = rpt_a[rid + 1];
+
+    for (size_t j = size_t(a_begin) + lane; j < a_end; j += lanes_per_row) {
+      index_type val_a = col_a[j];
+      prod += rpt_b[val_a + 1] - rpt_b[val_a];
+    }
+
+    // A row owns an aligned four-lane tile, including the last partial block.
+    for (unsigned delta = lanes_per_row / 2; delta > 0; delta /= 2)
+      prod += __shfl_xor_sync(mask, prod, delta, lanes_per_row);
+    prod = min(max_c_cols, prod);
+
+    if (lane == 0) {
+      if (sparse_left) {
+        sparse_counts[item] = prod;
+        sparse_rows[item] = rid;
+      } else {
+        prod_per_row[rid] = prod;
+      }
+      size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
+      if (bin != unused_bin) {
+        const auto position = atomicAdd(bin_size + bin, 1);
+        // Compact short rows from the end. Any other bins will occupy the front.
+        if (bin == small_bin)
+          permutation[permutation_size - 1 - position] = rid;
+      }
+    }
+  }
+
   template <typename... Borders>
   static void classify(index_type n_rows, index_type n_cols, index_type work_items, bool sparse_left,
                        const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
@@ -172,13 +247,6 @@ struct count_nz_functor_t {
                        thrust::device_ptr<index_type> bin_size,
                        thrust::device_ptr<index_type> sparse_counts, thrust::device_ptr<index_type> sparse_rows,
                        thrust::device_ptr<index_type> prod_per_row, std::tuple<Borders...>) {
-    constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
-    using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
-    static_assert(std::tuple_size<small_bins>::value == 1);
-    constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
-    constexpr unsigned lanes_per_row = 4;
-    constexpr unsigned threads_per_block = 128;
-    constexpr unsigned rows_per_block = threads_per_block / lanes_per_row;
     const auto blocks = work_items / rows_per_block + (work_items % rows_per_block != 0);
     util::kernel_call(
         blocks, threads_per_block,
@@ -186,66 +254,52 @@ struct count_nz_functor_t {
          n_rows, work_items, sparse_left, bin_size, permutation, permutation_size, sparse_counts, sparse_rows,
          max_c_cols = n_cols, prod_per_row] __device__() {
           const auto item = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
-          if (item >= work_items)
-            return;
-          const auto lane = threadIdx.x % lanes_per_row;
-          const unsigned tile_start = (threadIdx.x % 32) / lanes_per_row * lanes_per_row;
-          const unsigned mask = ((1u << lanes_per_row) - 1) << tile_start;
-
-          index_type rid = item;
-          if (sparse_left) {
-            if (lane == 0) {
-              // Find the row containing this entry, skipping equal offsets.
-              index_type end = n_rows;
-              rid = 0;
-              while (rid < end) {
-                const index_type mid = rid + (end - rid) / 2;
-                if (rpt_a[mid + 1] <= item)
-                  rid = mid + 1;
-                else
-                  end = mid;
-              }
-            }
-            rid = __shfl_sync(mask, rid, 0, lanes_per_row);
-            // Only the first entry classifies the row.
-            if (rpt_a[rid] != item) {
-              if (lane == 0)
-                sparse_counts[item] = 0;
-              return;
-            }
-          }
-
-          index_type prod = 0;
-
-          index_type a_begin = rpt_a[rid];
-          index_type a_end = rpt_a[rid + 1];
-
-          for (size_t j = size_t(a_begin) + lane; j < a_end; j += lanes_per_row) {
-            index_type val_a = col_a[j];
-            prod += rpt_b[val_a + 1] - rpt_b[val_a];
-          }
-
-          // A row owns an aligned four-lane tile, including the last partial block.
-          for (unsigned delta = lanes_per_row / 2; delta > 0; delta /= 2)
-            prod += __shfl_xor_sync(mask, prod, delta, lanes_per_row);
-          prod = min(max_c_cols, prod);
-
-          if (lane == 0) {
-            if (sparse_left) {
-              sparse_counts[item] = prod;
-              sparse_rows[item] = rid;
-            } else {
-              prod_per_row[rid] = prod;
-            }
-            size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
-            if (bin != unused_bin) {
-              const auto position = atomicAdd(bin_size.get() + bin, 1);
-              // Compact short rows from the end. Any other bins will occupy the front.
-              if (bin == small_bin)
-                permutation[permutation_size - 1 - position] = rid;
-            }
-          }
+          classify_item<Borders...>(item, n_rows, work_items, sparse_left, max_c_cols,
+                                    rpt_a.get(), col_a.get(), rpt_b.get(), bin_size.get(),
+                                    permutation.get(), permutation_size, sparse_counts.get(),
+                                    sparse_rows.get(), prod_per_row.get());
         });
+  }
+
+  // Descriptor storage is passed by value with the launch. The prefix of
+  // block counts partitions a single grid, even for very uneven inputs.
+  struct compact_input_t {
+    const index_type* rows;
+    const index_type* columns;
+    index_type* permutation;
+    index_type* bins;
+    index_type n_rows;
+    index_type nnz;
+    unsigned end_block;
+  };
+
+  template <size_t Capacity>
+  struct compact_batch_t {
+    compact_input_t inputs[Capacity];
+    unsigned blocks;
+
+    void add(size_t i, const index_type* rows, const index_type* columns, index_type* permutation,
+             index_type* bins, index_type n_rows, index_type nnz) {
+      blocks += nnz / rows_per_block + (nnz % rows_per_block != 0);
+      inputs[i] = {rows, columns, permutation, bins, n_rows, nnz, blocks};
+    }
+  };
+
+  template <size_t Capacity, typename... Borders>
+  static void classify_batch(const compact_batch_t<Capacity>& batch, const index_type* right_rows,
+                             index_type n_cols, std::tuple<Borders...>) {
+    static_assert(sizeof(batch) + sizeof(right_rows) + 16 <= 4096);
+    util::kernel_call(batch.blocks, threads_per_block, [batch, right_rows, n_cols] __device__() {
+      unsigned i = 0, begin = 0;
+      while (blockIdx.x >= batch.inputs[i].end_block)
+        begin = batch.inputs[i++].end_block;
+      const auto& input = batch.inputs[i];
+      const auto item = (blockIdx.x - begin) * rows_per_block + threadIdx.x / lanes_per_row;
+      auto* perm = input.permutation;
+      classify_item<Borders...>(item, input.n_rows, input.nnz, true, n_cols, input.rows, input.columns,
+                                right_rows, input.bins, perm, 4 * input.nnz, perm + input.nnz,
+                                perm + 2 * input.nnz, nullptr);
+    });
   }
 
   struct prepared_rows_t {

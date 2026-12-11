@@ -121,13 +121,18 @@ namespace cubool {
                     throw std::runtime_error(cudaGetErrorString(status));
             };
             const auto counter_bytes = counter_count * sizeof(index);
+            Spgemm::CompactBatch<limit> batch{};
             check(cudaMemsetAsync(counters.get(), 0, counter_bytes));
             for (size_t i = 0; i < count; ++i) {
                 const auto offset = i * Spgemm::bin_count;
                 prepared[i] = {permutation, counters + offset, host_bins.data() + offset};
-                Spgemm::prepare(inputs[i]->mMatrixImpl, b->mMatrixImpl, prepared[i]);
-                permutation += 4 * inputs[i]->mMatrixImpl.m_vals;
+                const auto& a = inputs[i]->mMatrixImpl;
+                batch.add(i, a.m_row_index.data().get(), a.m_col_index.data().get(), permutation.get(),
+                          prepared[i].device_bins.get(), a.m_rows, a.m_vals);
+                permutation += 4 * a.m_vals;
             }
+            Spgemm::prepare_batch<limit>(batch, b->mMatrixImpl);
+            check(cudaGetLastError());
             check(cudaMemcpy(host_bins.data(), counters.get(), counter_bytes, cudaMemcpyDeviceToHost));
             for (size_t i = 0; i < count; ++i) {
                 Spgemm spgemm;
