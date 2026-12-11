@@ -47,7 +47,7 @@
 
 #define CUBOOL_END_BODY                    \
     }                                      \
-    catch (const cubool::Error& err) {     \
+    catch (const cubool::Exception& err) { \
         cubool::Library::handleError(err); \
         return err.getStatus();            \
     }                                      \
