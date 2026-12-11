@@ -3,7 +3,7 @@
 # Run from the repository root in WSL. The baseline must provide both runtime files.
 set -euo pipefail
 if (($# != 4 && $# != 5)); then
-    echo "Usage: $0 BASE_BUILD BASE_REVISION TRIAL_BUILD NEW_OUTPUT_DIR [shared-definitions]" >&2
+    echo "Usage: $0 BASE_BUILD BASE_REVISION TRIAL_BUILD NEW_OUTPUT_DIR [shared-definitions|recursive-factor]" >&2
     exit 2
 fi
 base=$1
@@ -23,6 +23,12 @@ case ${5:-functional-delta} in
         rest=(atom luindex xz xz_field_sensitive_alias generations leela nab_field_sensitive_alias unigraph_1 gson avrora jiaozi jsonpath unigraph_3)
         profile=(arch apache)
         controls=(arch apache)
+        ;;
+    recursive-factor)
+        first=(avrora luindex gson)
+        rest=(jiaozi jsonpath atom airflow xz xz_field_sensitive_alias django generations leela nab_field_sensitive_alias unigraph_1 arch unigraph_3 apache)
+        profile=(avrora gson)
+        controls=(luindex avrora gson)
         ;;
     *) exit 2 ;;
 esac

@@ -22,6 +22,76 @@ bool is_name_push(const std::string& a, const std::string& b, const std::string&
 
 using BinaryRule = std::tuple<std::string, std::string, std::string>;
 
+// Factor A -> L_i C_i | L_i D_i, D_i -> C_i A, when each D_i is private.
+// F = union_i L_i C_i gives exactly F | F A by distributivity. Reuse one
+// retired symbol as F so MatrixStore and the delta loops need no new entries.
+std::vector<BinaryRule> factor_recursive_products(
+        const CnfGrammar& grammar, const LabeledGraph& graph, const std::vector<BinaryRule>& rules,
+        std::vector<std::pair<std::string, std::string>>& chains) {
+    using Symbol = std::string_view;
+    std::unordered_set<Symbol> blocked{grammar.start_symbol()};
+    for (const auto& a : grammar.epsilon_rules()) blocked.insert(a);
+    for (const auto& [a, b] : grammar.terminal_rules()) blocked.insert(a);
+    for (const auto& [a, b] : chains) {
+        blocked.insert(a);
+        blocked.insert(b);
+    }
+
+    std::unordered_map<Symbol, const BinaryRule*> definitions;
+    std::unordered_set<Symbol> used;
+    for (const auto& [a, b, c] : rules) {
+        if (!used.insert(b).second) blocked.insert(b);
+        if (!used.insert(c).second) blocked.insert(c);
+    }
+    for (const auto& rule : rules) {
+        const auto& a = std::get<0>(rule);
+        if (!definitions.try_emplace(a, &rule).second) blocked.insert(a);
+    }
+
+    using Key = std::tuple<Symbol, Symbol, Symbol>;
+    std::map<Key, const BinaryRule*> direct;
+    for (const auto& rule : rules) direct.try_emplace(rule, &rule);
+    struct Match {
+        const BinaryRule* direct;
+        const BinaryRule* recursive;
+        const BinaryRule* intermediate;
+    };
+    std::map<Symbol, std::vector<Match>> groups;
+    for (const auto& rule : rules) {
+        const auto& [a, left, d] = rule;
+        const auto def = definitions.find(d);
+        if (def == definitions.end() || blocked.contains(d) || graph.edges_by_label().contains(d)) continue;
+        const auto& [symbol, middle, tail] = *def->second;
+        if (tail != a) continue;
+        const auto entry = direct.find(Key{a, left, middle});
+        if (entry != direct.end())
+            groups[a].push_back({entry->second, &rule, def->second});
+    }
+
+    std::unordered_set<const BinaryRule*> removed;
+    std::unordered_map<const BinaryRule*, Symbol> redirect;
+    std::vector<BinaryRule> result;
+    for (const auto& [a, matches] : groups) {
+        if (matches.size() < 2) continue;
+        const auto& hub = std::get<0>(*matches.front().intermediate);
+        for (const auto& m : matches) {
+            removed.insert(m.recursive);
+            removed.insert(m.intermediate);
+            redirect.emplace(m.direct, hub);
+        }
+        chains.emplace_back(a, hub);
+        result.emplace_back(a, hub, a);
+    }
+    if (removed.empty()) return {};
+    for (const auto& rule : rules) {
+        if (removed.contains(&rule)) continue;
+        const auto it = redirect.find(&rule);
+        if (it == redirect.end()) result.push_back(rule);
+        else result.emplace_back(it->second, std::get<1>(rule), std::get<2>(rule));
+    }
+    return result;
+}
+
 // If two internal symbols have just the same binary definition, they
 // start empty and receive the same contributions in both delta phases.
 // Use one representative for their products, accumulated pairs and deltas.
@@ -229,7 +299,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     const auto rewritten = start_relation_only ? reuse_java_prefixes(grammar, graph) : std::vector<BinaryRule>{};
     const auto& planned = rewritten.empty() ? grammar.complex_rules() : rewritten;
     const auto shared = start_relation_only ? share_definitions(grammar, graph, planned) : std::vector<BinaryRule>{};
-    const auto& complex_rules = shared.empty() ? planned : shared;
+    const auto& distinct = shared.empty() ? planned : shared;
+    auto chains = grammar.simple_rules();
+    const auto factored = start_relation_only ? factor_recursive_products(grammar, graph, distinct, chains)
+                                              : std::vector<BinaryRule>{};
+    const auto& complex_rules = factored.empty() ? distinct : factored;
     const auto delta_only = start_relation_only ? delta_only_symbols(grammar, graph, complex_rules)
                                                 : std::unordered_set<std::string_view>{};
     // Keep the measured distinct-output path when Java relation prefixes are reused.
@@ -545,7 +619,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         }
         finish_phase(tmp);
 
-        for (auto& [a, b] : grammar.simple_rules()) {
+        for (const auto& [a, b] : chains) {
             if (DM.is_empty(b)) continue;
 
             cuBool_Matrix dmb = DM.get(b);
