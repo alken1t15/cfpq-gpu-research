@@ -1,0 +1,15 @@
+{"case": "fixed", "delta_only": true, "pairs": [[0, 4], [0, 5]], "iterations": 4}
+{"case": "epsilon", "delta_only": true, "pairs": [[0, 4], [0, 5]], "iterations": 4}
+{"case": "two_consumers", "delta_only": true, "pairs": [[0, 4], [0, 5], [0, 6]], "iterations": 4}
+{"case": "recursion", "delta_only": true, "pairs": [[0, 4], [0, 5], [4, 5]], "iterations": 5}
+{"case": "non_function", "delta_only": false, "pairs": [[0, 4], [0, 5]], "iterations": 3}
+{"case": "observed", "delta_only": false, "pairs": [[0, 2], [0, 3]], "iterations": 4}
+{"case": "chain", "delta_only": false, "pairs": [[0, 2], [0, 3]], "iterations": 4}
+{"case": "right_use", "delta_only": false, "pairs": [[6, 2], [6, 3]], "iterations": 4}
+{"case": "alternative", "delta_only": false, "pairs": [[0, 4], [0, 5], [6, 4]], "iterations": 4}
+{"case": "second_product", "delta_only": false, "pairs": [[0, 4], [0, 5], [6, 5]], "iterations": 4}
+{"case": "epsilon_seed", "delta_only": false, "pairs": [[0, 4], [0, 5], [2, 4], [3, 5]], "iterations": 4}
+{"case": "input_seed", "delta_only": false, "pairs": [[0, 4], [0, 5], [6, 4]], "iterations": 4}
+{"case": "mutable_left", "delta_only": false, "pairs": [[0, 4], [0, 5], [6, 4], [6, 5]], "iterations": 4}
+{"case": "mutable_right", "delta_only": false, "pairs": [[0, 4], [0, 5], [0, 6]], "iterations": 4}
+{"case": "late_right", "delta_only": false, "pairs": [[0, 7]], "iterations": 4}

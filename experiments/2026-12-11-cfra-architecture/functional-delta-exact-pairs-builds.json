@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "binary": "/tmp/tmpr0et3d2u/baseline/cfra",
+    "binary_sha256": "354bd268ed741788476a66e800b0fe0755ebeb2bdeff90528dbe60182daa783d",
+    "library": "/mnt/d/semen_task_avtomat/build/checkpoints/cfra-cuda124-2026-12-12-080c018/cuBool/cubool/libcubool.so",
+    "library_sha256": "4068329b8520656925ea6544882b0d0f8170decbd72c0f8d102adb9ee826dc19",
+    "source": "5339dc0237818d291c111c7d512337d37e1af2f4"
+  },
+  "candidate": {
+    "binary": "/tmp/tmpr0et3d2u/candidate/cfra",
+    "binary_sha256": "cade0739da0b145e237fefe1acd756ba5a089f6981e00994cbde0de150261f31",
+    "library": "/mnt/d/semen_task_avtomat/build/gpu-functional-delta/cuBool/cubool/libcubool.so",
+    "library_sha256": "4068329b8520656925ea6544882b0d0f8170decbd72c0f8d102adb9ee826dc19",
+    "source": "1ab20b22ac633e977b3e313eab2f6f9c77ac6f73"
+  }
+}
