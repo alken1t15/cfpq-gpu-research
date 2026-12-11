@@ -1,0 +1,138 @@
+{
+  "MxM left delta other": {
+    "D2H 36 bytes": {
+      "calls": 155,
+      "ns": 11993334
+    },
+    "D2H 4 bytes": {
+      "calls": 292,
+      "ns": 13863599
+    },
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 109,
+      "ns": 12600196
+    },
+    "cudaFree_v3020": {
+      "calls": 1470,
+      "ns": 46653896
+    },
+    "cudaLaunchKernel_v7000": {
+      "calls": 4059,
+      "ns": 53854016
+    },
+    "cudaMalloc_v3020": {
+      "calls": 1474,
+      "ns": 48591793
+    },
+    "cudaMemcpyAsync_v3020": {
+      "calls": 592,
+      "ns": 33001118
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 2455,
+      "ns": 81026983
+    }
+  },
+  "MxM left delta pop": {
+    "D2H 36 bytes": {
+      "calls": 17517,
+      "ns": 1391685949
+    },
+    "D2H 4 bytes": {
+      "calls": 11554,
+      "ns": 445077344
+    },
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 82,
+      "ns": 17435865
+    },
+    "cudaFree_v3020": {
+      "calls": 80624,
+      "ns": 1466611233
+    },
+    "cudaLaunchKernel_v7000": {
+      "calls": 143474,
+      "ns": 1504984576
+    },
+    "cudaMalloc_v3020": {
+      "calls": 80942,
+      "ns": 1807718025
+    },
+    "cudaMemcpyAsync_v3020": {
+      "calls": 34771,
+      "ns": 2097394955
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 115378,
+      "ns": 2387364946
+    }
+  },
+  "MxM right delta other": {
+    "D2H 36 bytes": {
+      "calls": 242,
+      "ns": 19366334
+    },
+    "D2H 4 bytes": {
+      "calls": 129,
+      "ns": 5499505
+    },
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 97,
+      "ns": 12431681
+    },
+    "cudaFree_v3020": {
+      "calls": 665,
+      "ns": 37763824
+    },
+    "cudaLaunchKernel_v7000": {
+      "calls": 1976,
+      "ns": 50118401
+    },
+    "cudaMalloc_v3020": {
+      "calls": 834,
+      "ns": 25472275
+    },
+    "cudaMemcpyAsync_v3020": {
+      "calls": 394,
+      "ns": 25895093
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 1152,
+      "ns": 38294789
+    }
+  },
+  "MxM right delta push": {
+    "D2H 36 bytes": {
+      "calls": 18427,
+      "ns": 1881881810
+    },
+    "D2H 4 bytes": {
+      "calls": 18427,
+      "ns": 707290650
+    },
+    "cudaDeviceSynchronize_v3020": {
+      "calls": 8793,
+      "ns": 685468268
+    },
+    "cudaFree_v3020": {
+      "calls": 36854,
+      "ns": 2791563428
+    },
+    "cudaLaunchKernel_v7000": {
+      "calls": 156224,
+      "ns": 1887351286
+    },
+    "cudaMalloc_v3020": {
+      "calls": 73708,
+      "ns": 4520044971
+    },
+    "cudaMemcpyAsync_v3020": {
+      "calls": 36854,
+      "ns": 2589172460
+    },
+    "cudaStreamSynchronize_v3020": {
+      "calls": 100928,
+      "ns": 2426211728
+    }
+  }
+}
