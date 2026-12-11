@@ -3,6 +3,7 @@
 
 #include <cubool/cubool.h>
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <string_view>
 #include <unordered_map>
@@ -298,6 +299,56 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (cuBool_Index i = 0; i < count; ++i) active[indices[i]] = 1;
     };
 
+    struct Product {
+        const std::string* symbol;
+        cuBool_Matrix left;
+    };
+    struct SharedRight {
+        cuBool_Matrix right;
+        std::vector<Product> products;
+    };
+    std::unordered_map<cuBool_Matrix, size_t> by_right;
+    std::vector<SharedRight> groups;
+    const auto flush_products = [](MatrixStore& tmp, const SharedRight& group) {
+        constexpr size_t limit = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
+        for (size_t offset = 0; offset < group.products.size(); offset += limit) {
+            std::array<cuBool_Matrix, limit> results, left;
+            const auto count = std::min(limit, group.products.size() - offset);
+            for (size_t i = 0; i < count; ++i) {
+                const auto& product = group.products[offset + i];
+                results[i] = tmp.get_ensure(*product.symbol);
+                left[i] = product.left;
+                tmp.invalidate(*product.symbol);
+            }
+            if (count == 1) {
+                CB_CHECK(cuBool_MxM(results[0], left[0], group.right, CUBOOL_HINT_ACCUMULATE));
+            } else {
+                CB_CHECK(cuBool_MxM_AccumulateSharedRight(results.data(), left.data(), group.right,
+                                                         static_cast<cuBool_Index>(count)));
+            }
+        }
+    };
+    const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
+                                      cuBool_Matrix right, cuBool_Index left_nnz) {
+        if (left_nnz > 2048 || left_nnz > n / 128 || n > (1u << 18) - 9) {
+            CB_CHECK(cuBool_MxM(tmp.get_ensure(symbol), left, right, CUBOOL_HINT_ACCUMULATE));
+            tmp.invalidate(symbol);
+            return;
+        }
+        const auto [it, inserted] = by_right.try_emplace(right, groups.size());
+        if (inserted)
+            groups.push_back({right, {}});
+        groups[it->second].products.push_back({&symbol, left});
+    };
+    const auto finish_phase = [&](MatrixStore& tmp) {
+        // The operands belong to M and DM. All writes are unions into tmp.
+        // Finish reading this version of M before merging or releasing a delta.
+        for (const auto& group : groups)
+            flush_products(tmp, group);
+        groups.clear();
+        by_right.clear();
+    };
+
     int iter = 0;
     while (true) {
         iter++;
@@ -351,9 +402,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                 }
             }
 
-            CB_CHECK(cuBool_MxM(tmp.get_ensure(a), mb, dmc, CUBOOL_HINT_ACCUMULATE));
-            tmp.invalidate(a);
+            schedule_product(tmp, a, mb, dmc, M.nvals_of(b));
         }
+        finish_phase(tmp);
 
         for (auto& nt : grammar.nonterminals()) {
             if (DM.is_empty(nt)) continue;
@@ -401,9 +452,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                 }
             }
 
-            CB_CHECK(cuBool_MxM(tmp.get_ensure(a), dmb, mc, CUBOOL_HINT_ACCUMULATE));
-            tmp.invalidate(a);
+            schedule_product(tmp, a, dmb, mc, DM.nvals_of(b));
         }
+        finish_phase(tmp);
 
         for (auto& [a, b] : grammar.simple_rules()) {
             if (DM.is_empty(b)) continue;

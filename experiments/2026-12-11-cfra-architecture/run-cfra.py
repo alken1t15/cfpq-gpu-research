@@ -96,9 +96,9 @@ def instrument(name, code, profile):
     return code
 
 
-def relink(tree, out, *, diagnostic=False, profile=False):
+def relink(tree, out, *, diagnostic=False, profile=False, build=BUILD):
     out.mkdir()
-    cmake_dir = BUILD / "CMakeFiles/cfra.dir"
+    cmake_dir = build / "CMakeFiles/cfra.dir"
     cfra = tree.resolve() / "src/cfra"
     flags = []
     for line in (cmake_dir / "flags.make").read_text().splitlines():
@@ -119,12 +119,12 @@ def relink(tree, out, *, diagnostic=False, profile=False):
         obj = out / (original.stem + ".o")
         subprocess.run([link[0], "-I", str(source_root), "-I", str(original.parent), *flags,
                         "-c", str(source), "-o", str(obj)],
-                       cwd=BUILD, check=True, timeout=180)
+                       cwd=build, check=True, timeout=180)
         link[link.index(f"CMakeFiles/cfra.dir/src/{name}.o")] = str(obj)
     binary = out / "cfra"
     link[link.index("-o") + 1] = str(binary)
-    subprocess.run(link, cwd=BUILD, check=True, timeout=180)
-    (out / "cuBool").symlink_to(BUILD / "cuBool", target_is_directory=True)
+    subprocess.run(link, cwd=build, check=True, timeout=180)
+    (out / "cuBool").symlink_to(build / "cuBool", target_is_directory=True)
     return binary
 
 

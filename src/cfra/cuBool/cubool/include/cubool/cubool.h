@@ -813,6 +813,20 @@ CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_MxM(
         cuBool_Matrix right,
         cuBool_Hints  hints);
 
+enum { CUBOOL_MXM_SHARED_RIGHT_LIMIT = 16 };
+
+/**
+ * Accumulates left[i] x right into result[i], in index order.
+ * The arrays contain count handles, where count is at most CUBOOL_MXM_SHARED_RIGHT_LIMIT.
+ * A result may occur more than once. If a result is also an input, the
+ * operations use the ordinary sequential MxM path to preserve dependencies.
+ */
+CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_MxM_AccumulateSharedRight(
+        const cuBool_Matrix* result,
+        const cuBool_Matrix* left,
+        cuBool_Matrix right,
+        cuBool_Index count);
+
 /**
  * Performs result = left x right evaluation, where source '+' and 'x' are boolean semiring operations.
  * Formally: column vector `right` multiplied to the matrix `left`. The result is column vector.

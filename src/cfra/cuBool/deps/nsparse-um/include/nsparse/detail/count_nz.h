@@ -165,49 +165,26 @@ struct count_nz_functor_t {
   }
 
   template <typename... Borders>
-  row_index_res_t operator()(index_type n_rows, index_type n_cols, index_type left_nnz,
-                             const container_t<index_type>& a_col_idx,
-                             const container_t<index_type>& a_row_idx,
-                             const container_t<index_type>& b_col_idx,
-                             const container_t<index_type>& b_row_idx,
-                             thrust::device_ptr<index_type> permutation, std::tuple<Borders...>) {
-    constexpr size_t bin_count = sizeof...(Borders);
+  static void classify(index_type n_rows, index_type n_cols, index_type work_items, bool sparse_left,
+                       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
+                       const container_t<index_type>& b_row_idx,
+                       thrust::device_ptr<index_type> permutation, index_type permutation_size,
+                       thrust::device_ptr<index_type> bin_size,
+                       thrust::device_ptr<index_type> sparse_counts, thrust::device_ptr<index_type> sparse_rows,
+                       thrust::device_ptr<index_type> prod_per_row, std::tuple<Borders...>) {
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
     using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
     static_assert(std::tuple_size<small_bins>::value == 1);
     constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
-
-    // At low density, a binary search per entry visits fewer CSR offsets than
-    // walking every row. Keep this path within the reusable workspace budget.
-    const bool sparse_left = permutation.get() != nullptr && left_nnz != 0 &&
-                             left_nnz <= 2048 && left_nnz <= n_rows / 128;
-    container_t<index_type> products_per_row;
-    if (!sparse_left)
-      products_per_row.resize(n_rows + 1, 0);
-    // Every slot consumed by a bin is written during the permutation pass.
-    // Keep counters in the tail so both temporary arrays share one allocation.
-    auto owned_permutation = permutation.get() == nullptr
-        ? thrust::uninitialized_allocate_unique_n<index_type>(alloc_type{}, size_t(n_rows) + bin_count)
-        : permutation_t(nullptr, typename permutation_t::deleter_type(alloc_type{}, 0));
-    if (owned_permutation)
-      permutation = owned_permutation.get();
-    auto bin_size = permutation + n_rows;
-    cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
-    // Keep sparse estimates between the front and back permutation regions.
-    // Both regions consume at most left_nnz slots each in this path.
-    const auto sparse_counts = sparse_left ? permutation + left_nnz : thrust::device_ptr<index_type>{};
-    const auto sparse_rows = sparse_left ? sparse_counts + left_nnz : thrust::device_ptr<index_type>{};
-
     constexpr unsigned lanes_per_row = 4;
     constexpr unsigned threads_per_block = 128;
     constexpr unsigned rows_per_block = threads_per_block / lanes_per_row;
-    const auto work_items = sparse_left ? left_nnz : n_rows;
     const auto blocks = work_items / rows_per_block + (work_items % rows_per_block != 0);
     util::kernel_call(
         blocks, threads_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         n_rows, work_items, sparse_left, row_per_bin = bin_size, permutation, sparse_counts, sparse_rows,
-         max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
+         n_rows, work_items, sparse_left, bin_size, permutation, permutation_size, sparse_counts, sparse_rows,
+         max_c_cols = n_cols, prod_per_row] __device__() {
           const auto item = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
           if (item >= work_items)
             return;
@@ -262,16 +239,69 @@ struct count_nz_functor_t {
             }
             size_t bin = meta::select_bin<Borders...>(prod, unused_bin);
             if (bin != unused_bin) {
-              const auto position = atomicAdd(row_per_bin.get() + bin, 1);
+              const auto position = atomicAdd(bin_size.get() + bin, 1);
               // Compact short rows from the end. Any other bins will occupy the front.
               if (bin == small_bin)
-                permutation[n_rows - 1 - position] = rid;
+                permutation[permutation_size - 1 - position] = rid;
             }
           }
         });
+  }
+
+  struct prepared_rows_t {
+    thrust::device_ptr<index_type> permutation;
+    thrust::device_ptr<index_type> device_bins;
+    const index_type* host_bins;
+  };
+
+  template <typename... Borders>
+  row_index_res_t operator()(index_type n_rows, index_type n_cols, index_type left_nnz,
+                             const container_t<index_type>& a_col_idx,
+                             const container_t<index_type>& a_row_idx,
+                             const container_t<index_type>& b_col_idx,
+                             const container_t<index_type>& b_row_idx,
+                             thrust::device_ptr<index_type> permutation, std::tuple<Borders...> bins,
+                             const prepared_rows_t* prepared = nullptr) {
+    constexpr size_t bin_count = sizeof...(Borders);
+    constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
+    using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
+    static_assert(std::tuple_size<small_bins>::value == 1);
+    constexpr size_t small_bin = std::tuple_element_t<0, small_bins>::bin_index;
+
+    // At low density, a binary search per entry visits fewer CSR offsets than
+    // walking every row. Keep this path within the reusable workspace budget.
+    const bool sparse_left = permutation.get() != nullptr && left_nnz != 0 &&
+                             left_nnz <= 2048 && left_nnz <= n_rows / 128;
+    container_t<index_type> products_per_row;
+    if (!sparse_left)
+      products_per_row.resize(n_rows + 1, 0);
+    // Every slot consumed by a bin is written during the permutation pass.
+    // Keep counters in the tail so both temporary arrays share one allocation.
+    auto owned_permutation = permutation.get() == nullptr
+        ? thrust::uninitialized_allocate_unique_n<index_type>(alloc_type{}, size_t(n_rows) + bin_count)
+        : permutation_t(nullptr, typename permutation_t::deleter_type(alloc_type{}, 0));
+    if (owned_permutation)
+      permutation = owned_permutation.get();
+    auto bin_size = prepared ? prepared->device_bins : permutation + n_rows;
+    if (!prepared)
+      cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
+    // Keep sparse estimates between the front and back permutation regions.
+    // Both regions consume at most left_nnz slots each in this path.
+    const auto sparse_counts = sparse_left ? permutation + left_nnz : thrust::device_ptr<index_type>{};
+    const auto sparse_rows = sparse_left ? sparse_counts + left_nnz : thrust::device_ptr<index_type>{};
+
+    const auto work_items = sparse_left ? left_nnz : n_rows;
+    const auto permutation_size = prepared ? 4 * left_nnz : n_rows;
+    if (!prepared)
+      classify(n_rows, n_cols, work_items, sparse_left, a_col_idx, a_row_idx, b_row_idx,
+               permutation, permutation_size, bin_size, sparse_counts, sparse_rows,
+               products_per_row.data(), bins);
 
     thrust::host_vector<index_type> host_bin_size(bin_count);
-    thrust::copy_n(bin_size, bin_count, host_bin_size.begin());
+    if (prepared)
+      std::copy_n(prepared->host_bins, bin_count, host_bin_size.begin());
+    else
+      thrust::copy_n(bin_size, bin_count, host_bin_size.begin());
     bin_offsets_t<bin_count> offsets{};
     index_type larger_rows = 0;
     for (size_t bin = 0; bin < bin_count; ++bin) {
@@ -280,7 +310,7 @@ struct count_nz_functor_t {
       offsets.values[bin] = larger_rows;
       larger_rows += host_bin_size[bin];
     }
-    offsets.values[small_bin] = n_rows - host_bin_size[small_bin];
+    offsets.values[small_bin] = permutation_size - host_bin_size[small_bin];
     thrust::host_vector<index_type> host_bin_offset(offsets.values, offsets.values + bin_count);
 
     // Zero-size bins mean every row estimate is zero. Any allocated row counts

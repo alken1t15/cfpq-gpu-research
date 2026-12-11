@@ -38,8 +38,19 @@ namespace nsparse {
         }
 
     public:
+        using RowCounter = count_nz_functor_t<index_type, alloc_type>;
+        using PreparedRows = typename RowCounter::prepared_rows_t;
+        static constexpr size_t bin_count = std::tuple_size<decltype(row_bins())>::value;
+
+        static void prepare(const matrix_t& a, const matrix_t& b, const PreparedRows& prepared) {
+            const auto nnz = a.m_vals;
+            RowCounter::classify(a.m_rows, b.m_cols, nnz, true, a.m_col_index, a.m_row_index,
+                                 b.m_row_index, prepared.permutation, 4 * nnz, prepared.device_bins,
+                                 prepared.permutation + nnz, prepared.permutation + 2 * nnz, {}, row_bins());
+        }
+
         static constexpr size_t workspace_bytes(index_type rows) {
-            return (size_t(rows) + std::tuple_size<decltype(row_bins())>::value) * sizeof(index_type);
+            return (size_t(rows) + bin_count) * sizeof(index_type);
         }
 
         matrix_t operator()(const matrix_t& c, const matrix_t& a, const matrix_t& b) {
@@ -51,16 +62,16 @@ namespace nsparse {
         }
 
         void accumulate(matrix_t& c, const matrix_t& a, const matrix_t& b,
-                        thrust::device_ptr<index_type> workspace = {}) {
+                        thrust::device_ptr<index_type> workspace = {}, const PreparedRows* prepared = nullptr) {
             bool unchanged = false;
-            auto result = compute(c, a, b, unchanged, workspace);
+            auto result = compute(c, a, b, unchanged, workspace, prepared);
             if (!unchanged)
                 c = std::move(result);
         }
 
     private:
         matrix_t compute(const matrix_t& c, const matrix_t& a, const matrix_t& b, bool& unchanged,
-                         thrust::device_ptr<index_type> workspace = {}) {
+                         thrust::device_ptr<index_type> workspace = {}, const PreparedRows* prepared = nullptr) {
             assert(a.m_cols == b.m_rows);
             assert(c.m_vals == 0 || (c.m_rows == a.m_rows && c.m_cols == b.m_cols));
 
@@ -74,7 +85,7 @@ namespace nsparse {
 
             typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
                     count_nz_functor(rows, cols, a.m_vals, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
-                                     workspace, config_find_nz);
+                                     workspace, config_find_nz, prepared);
 
             if (res.known_empty && res.row_index.empty()) {
                 // Sparse classification established an empty product before CSR allocation.

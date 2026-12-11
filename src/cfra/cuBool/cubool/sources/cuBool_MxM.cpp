@@ -40,3 +40,26 @@ cuBool_Status cuBool_MxM(
     resultM->multiply(*leftM, *rightM, hints & CUBOOL_HINT_ACCUMULATE, hints & CUBOOL_HINT_TIME_CHECK);
     CUBOOL_END_BODY
 }
+
+cuBool_Status cuBool_MxM_AccumulateSharedRight(
+        const cuBool_Matrix* result, const cuBool_Matrix* left, cuBool_Matrix right, cuBool_Index count) {
+    CUBOOL_BEGIN_BODY
+    CUBOOL_VALIDATE_LIBRARY
+    CHECK_RAISE_ERROR(count <= CUBOOL_MXM_SHARED_RIGHT_LIMIT, InvalidArgument, "Too many shared-right products");
+    if (count != 0) {
+        CUBOOL_ARG_NOT_NULL(result)
+        CUBOOL_ARG_NOT_NULL(left)
+        CUBOOL_ARG_NOT_NULL(right)
+        cubool::Matrix* destinations[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        const cubool::Matrix* inputs[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        for (cuBool_Index i = 0; i < count; ++i) {
+            CUBOOL_ARG_NOT_NULL(result[i])
+            CUBOOL_ARG_NOT_NULL(left[i])
+            destinations[i] = reinterpret_cast<cubool::Matrix*>(result[i]);
+            inputs[i] = reinterpret_cast<const cubool::Matrix*>(left[i]);
+        }
+        cubool::Matrix::accumulateSharedRight(destinations, inputs,
+                                             *reinterpret_cast<const cubool::Matrix*>(right), count);
+    }
+    CUBOOL_END_BODY
+}

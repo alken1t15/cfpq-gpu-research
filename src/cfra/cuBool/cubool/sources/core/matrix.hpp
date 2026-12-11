@@ -53,6 +53,8 @@ namespace cubool {
         void reduce(const MatrixBase& otherBase, bool checkTime) override;
 
         void multiply(const MatrixBase& aBase, const MatrixBase& bBase, bool accumulate, bool checkTime) override;
+        static void accumulateSharedRight(Matrix* const* results, const Matrix* const* left,
+                                          const Matrix& right, size_t count);
         void kronecker(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) override;
         void eWiseAdd(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime,
                       bool inputsDisjoint = false) override;

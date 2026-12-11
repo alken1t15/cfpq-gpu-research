@@ -22,6 +22,7 @@
 /* SOFTWARE.                                                                      */
 /**********************************************************************************/
 
+#include <algorithm>
 #include <cassert>
 #include <core/error.hpp>
 #include <core/library.hpp>
@@ -237,6 +238,41 @@ namespace cubool {
         }
 
         mHnd->multiply(*a->mHnd, *b->mHnd, accumulate, false);
+    }
+
+#ifdef CUBOOL_WITH_CUDA
+    bool tryCudaSharedRight(MatrixBase* const* results, const MatrixBase* const* left,
+                            const MatrixBase& right, size_t count);
+#endif
+
+    void Matrix::accumulateSharedRight(Matrix* const* results, const Matrix* const* left,
+                                       const Matrix& right, size_t count) {
+#ifdef CUBOOL_WITH_CUDA
+        MatrixBase* destinations[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        const MatrixBase* inputs[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        bool independent = count > 1;
+        for (size_t i = 0; i < count; ++i) {
+            CHECK_RAISE_ERROR(left[i]->getNcols() == right.getNrows() &&
+                              results[i]->getNrows() == left[i]->getNrows() &&
+                              results[i]->getNcols() == right.getNcols(),
+                              InvalidArgument, "Incompatible dimensions for shared-right multiplication");
+            independent = independent && results[i] != &right &&
+                          std::find(left, left + count, results[i]) == left + count;
+        }
+        if (independent) {
+            right.commitCache();
+            for (size_t i = 0; i < count; ++i) {
+                left[i]->commitCache();
+                results[i]->commitCache();
+                inputs[i] = left[i]->mHnd;
+                destinations[i] = results[i]->mHnd;
+            }
+            if (tryCudaSharedRight(destinations, inputs, *right.mHnd, count))
+                return;
+        }
+#endif
+        for (size_t i = 0; i < count; ++i)
+            results[i]->multiply(*left[i], right, true, false);
     }
 
     void Matrix::kronecker(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {

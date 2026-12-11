@@ -24,6 +24,7 @@
 
 #include <cuda/cuda_matrix.hpp>
 #include <nsparse/spgemm.h>
+#include <array>
 
 namespace cubool {
 
@@ -75,6 +76,70 @@ namespace cubool {
         }
 #endif
         spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
+    }
+
+    bool tryCudaSharedRight(MatrixBase* const* results, const MatrixBase* const* left,
+                            const MatrixBase& right, size_t count) {
+#ifdef CUDA_API_PER_THREAD_DEFAULT_STREAM
+        return false;
+#else
+        using Spgemm = nsparse::spgemm_functor_t<bool, index, CudaMatrix::DeviceAlloc<index>>;
+        const auto* b = dynamic_cast<const CudaMatrix*>(&right);
+        if (!b || b->isMatrixEmpty())
+            return false;
+
+        constexpr auto limit = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
+        std::array<CudaMatrix*, limit> destinations;
+        std::array<const CudaMatrix*, limit> inputs;
+        const auto counter_count = count * Spgemm::bin_count;
+        size_t workspace_slots = counter_count;
+        for (size_t i = 0; i < count; ++i) {
+            inputs[i] = dynamic_cast<const CudaMatrix*>(left[i]);
+            destinations[i] = dynamic_cast<CudaMatrix*>(results[i]);
+            if (!inputs[i] || !destinations[i])
+                return false;
+            const auto nnz = inputs[i]->mMatrixImpl.m_vals;
+            if (nnz == 0 || nnz > 2048 || nnz > inputs[i]->getNrows() / 128 ||
+                Spgemm::workspace_bytes(inputs[i]->getNrows()) > (1u << 20))
+                return false;
+            // Front and back permutations each need at most nnz slots. The
+            // estimates and their row indices occupy the two sections in between.
+            workspace_slots += 4 * nnz;
+        }
+
+        auto workspace = b->mInstance.acquireSpgemmWorkspace(workspace_slots * sizeof(index));
+        if (!workspace.data)
+            return false;
+
+        const auto counters = thrust::device_pointer_cast(static_cast<index*>(workspace.data));
+        std::array<index, limit * Spgemm::bin_count> host_bins;
+        std::array<Spgemm::PreparedRows, limit> prepared;
+        auto permutation = counters + counter_count;
+        try {
+            auto check = [](cudaError_t status) {
+                if (status != cudaSuccess)
+                    throw std::runtime_error(cudaGetErrorString(status));
+            };
+            const auto counter_bytes = counter_count * sizeof(index);
+            check(cudaMemsetAsync(counters.get(), 0, counter_bytes));
+            for (size_t i = 0; i < count; ++i) {
+                const auto offset = i * Spgemm::bin_count;
+                prepared[i] = {permutation, counters + offset, host_bins.data() + offset};
+                Spgemm::prepare(inputs[i]->mMatrixImpl, b->mMatrixImpl, prepared[i]);
+                permutation += 4 * inputs[i]->mMatrixImpl.m_vals;
+            }
+            check(cudaMemcpy(host_bins.data(), counters.get(), counter_bytes, cudaMemcpyDeviceToHost));
+            for (size_t i = 0; i < count; ++i) {
+                Spgemm spgemm;
+                spgemm.accumulate(destinations[i]->mMatrixImpl, inputs[i]->mMatrixImpl, b->mMatrixImpl,
+                                  prepared[i].permutation, &prepared[i]);
+            }
+        } catch (...) {
+            cudaDeviceSynchronize();
+            throw;
+        }
+        return true;
+#endif
     }
 
 }// namespace cubool
