@@ -1,0 +1,11 @@
+{
+  "sources": {
+    "baseline": "edd5a87bbb17b7aa3cf696991a1c643bc6a9b51e",
+    "candidate": "46098609f9b8e7ba1a0ba4313464d3cc31fa63d4"
+  },
+  "library": "7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02",
+  "executables": {
+    "baseline": "934152f9f0a6c104541b02e1cfc413ec071841e2202386ec263d4f4a01d57826",
+    "candidate": "024c498cbabb13568b2a31e1e0b61585fc04bf59796187abcb74b49427294349"
+  }
+}
