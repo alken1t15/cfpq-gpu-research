@@ -23,6 +23,47 @@ struct EndpointProjection {
     std::vector<cuBool_Index> endpoints;
 };
 
+struct NamePopSupport {
+    std::unordered_set<std::string_view> left_operands;
+    std::unordered_map<std::string_view, std::vector<cuBool_Index>> right_rows;
+};
+
+NamePopSupport name_pop_support(const CnfGrammar& grammar, const LabeledGraph& graph) {
+    const auto& rules = grammar.complex_rules();
+    if (std::none_of(rules.begin(), rules.end(), [](const auto& rule) {
+            const auto& [a, b, c] = rule;
+            return is_name_push(a, b, c);
+        })) return {};
+
+    std::unordered_map<std::string_view, size_t> definitions;
+    for (const auto& a : grammar.epsilon_rules()) ++definitions[a];
+    for (const auto& [a, b] : grammar.terminal_rules()) ++definitions[a];
+    for (const auto& [a, b] : grammar.simple_rules()) ++definitions[a];
+    for (const auto& [a, b, c] : rules) ++definitions[a];
+
+    NamePopSupport support;
+    for (const auto& [a, b, c] : rules) {
+        if (is_name_push(a, b, c) && definitions.at(a) == 1 && !definitions.contains(b) &&
+            !graph.edges_by_label().contains(a)) {
+            support.left_operands.insert(a);
+        }
+    }
+
+    for (const auto& [a, b, c] : rules) {
+        if (!support.left_operands.contains(b) || definitions.contains(c) ||
+            !(c.starts_with("pp_i_") || c.starts_with("vpp_i_")) || support.right_rows.contains(c))
+            continue;
+        const auto edges = graph.edges_by_label().find(c);
+        if (edges == graph.edges_by_label().end() || edges->second.empty()) continue;
+        auto& rows = support.right_rows[c];
+        rows.reserve(edges->second.size());
+        for (const auto& edge : edges->second) rows.push_back(edge.src);
+        std::sort(rows.begin(), rows.end());
+        rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
+    }
+    return support;
+}
+
 EndpointProjection name_endpoint_projection(const CnfGrammar& grammar, const LabeledGraph& graph) {
     EndpointProjection projection;
     auto& symbols = projection.symbols;
@@ -212,9 +253,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                    !entry.second.empty();
         });
     std::vector<unsigned char> name_push_rows(has_name_push_support ? n : 0);
+    const auto pop_support = name_pop_support(grammar, graph);
+    std::vector<unsigned char> previous_s_columns(pop_support.right_rows.empty() ? 0 : n);
+    const auto s_delta = std::string("S");
     std::unique_ptr<std::remove_pointer_t<cuBool_Vector>, decltype(&cuBool_Vector_Free)>
         name_push_row_vector(nullptr, &cuBool_Vector_Free);
-    if (has_name_push_support) {
+    if (has_name_push_support || !previous_s_columns.empty()) {
         cuBool_Vector vector = nullptr;
         CB_CHECK(cuBool_Vector_New(&vector, n));
         name_push_row_vector.reset(vector);
@@ -325,6 +369,15 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             if (!dmb || !mc) continue;
 
             const bool filter_return = has_return_support && is_indexed_return(a, b, c);
+            if (iter > 2 && !previous_s_columns.empty() && pop_support.left_operands.contains(b)) {
+                const auto support = pop_support.right_rows.find(c);
+                // This delta was produced by immutable push edges times the preceding delta of S.
+                // Removing known pairs cannot introduce columns outside that delta's support.
+                if (support != pop_support.right_rows.end() &&
+                    std::none_of(support->second.begin(), support->second.end(),
+                                 [&](cuBool_Index row) { return previous_s_columns[row]; }))
+                    continue;
+            }
             if (merge_creates_s && name_push_ready && is_name_push(a, b, c)) {
                 const auto support = left_operand_columns.find(b);
                 // Before the merge S was empty. Its complete row support now equals that of the delta.
@@ -368,6 +421,18 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             tmp.replace(a, merged);
         }
 
+        if (iter >= 2 && !previous_s_columns.empty()) {
+            std::fill(previous_s_columns.begin(), previous_s_columns.end(), 0);
+            if (!DM.is_empty(s_delta)) {
+                const auto vector = name_push_row_vector.get();
+                CB_CHECK(cuBool_Matrix_Reduce(vector, DM.get(s_delta), CUBOOL_HINT_TRANSPOSE));
+                cuBool_Index count = 0;
+                CB_CHECK(cuBool_Vector_Nvals(vector, &count));
+                probe_cols.resize(count);
+                CB_CHECK(cuBool_Vector_ExtractValues(vector, probe_cols.data(), &count));
+                for (cuBool_Index i = 0; i < count; ++i) previous_s_columns[probe_cols[i]] = 1;
+            }
+        }
         DM.clear();
         uint64_t dm_total = 0;
 

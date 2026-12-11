@@ -91,6 +91,9 @@ def instrument(name, code, profile):
                 const auto range_name = std::string("MxM ''' + direction + ''' ") + family;
                 const nvtx3::scoped_range range{range_name.c_str()};
 ''' + call + "\n            }")
+    delta = "            CB_CHECK(cuBool_Matrix_Nvals(diff, &dnv));"
+    code = insert_once(code, delta, delta + r'''
+            std::fprintf(stderr, "CFRA_DELTA;%u;%u\n", tmp.nvals_of(nt), dnv);''')
     add = "            CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, hints));"
     code = insert_once(code, add, '''            {
                 const nvtx3::scoped_range range{nt.c_str()};
