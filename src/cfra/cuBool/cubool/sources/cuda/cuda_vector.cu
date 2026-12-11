@@ -139,6 +139,11 @@ namespace cubool {
         assert(getNrows() == matrix->getNcols());
         assert(i <= matrix->getNrows());
 
+        if (matrix->isMatrixEmpty()) {
+            mVectorImpl = VectorImplType(getNrows());
+            return;
+        }
+
         auto& m = matrix->mMatrixImpl;
 
         index beginOffset = m.m_row_index[i];
@@ -161,6 +166,11 @@ namespace cubool {
 
         assert(getNrows() == matrix->getNrows());
         assert(j <= matrix->getNcols());
+
+        if (matrix->isMatrixEmpty()) {
+            mVectorImpl = VectorImplType(getNrows());
+            return;
+        }
 
         auto& m = matrix->mMatrixImpl;
 

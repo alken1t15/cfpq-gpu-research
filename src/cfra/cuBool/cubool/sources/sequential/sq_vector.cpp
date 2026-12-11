@@ -80,6 +80,12 @@ namespace cubool {
         assert(getNrows() == matrix->getNcols());
         assert(i <= matrix->getNrows());
 
+        if (matrix->getNvals() == 0) {
+            mData.indices.clear();
+            mData.nvals = 0;
+            return;
+        }
+
         auto& m = matrix->mData;
 
         auto begin = m.rowOffsets[i];
@@ -102,6 +108,12 @@ namespace cubool {
 
         assert(getNrows() == matrix->getNrows());
         assert(j <= matrix->getNcols());
+
+        if (matrix->getNvals() == 0) {
+            mData.indices.clear();
+            mData.nvals = 0;
+            return;
+        }
 
         auto& m = matrix->mData;
 

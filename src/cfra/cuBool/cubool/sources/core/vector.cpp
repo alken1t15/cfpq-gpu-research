@@ -115,6 +115,7 @@ namespace cubool {
 
         CHECK_RAISE_ERROR(matrix != nullptr, InvalidArgument, "Passed matrix does not belong to core matrix class");
         CHECK_RAISE_ERROR(i < matrix->getNrows(), InvalidArgument, "Row index must be within matrix bounds");
+        CHECK_RAISE_ERROR(getNrows() == matrix->getNcols(), InvalidArgument, "Result vector has incompatible size");
 
         matrix->commitCache();
         this->releaseCache();
@@ -127,6 +128,7 @@ namespace cubool {
 
         CHECK_RAISE_ERROR(matrix != nullptr, InvalidArgument, "Passed matrix does not belong to core matrix class");
         CHECK_RAISE_ERROR(j < matrix->getNcols(), InvalidArgument, "Column index must be within matrix bounds");
+        CHECK_RAISE_ERROR(getNrows() == matrix->getNrows(), InvalidArgument, "Result vector has incompatible size");
 
         matrix->commitCache();
         this->releaseCache();
