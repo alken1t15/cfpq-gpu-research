@@ -7,6 +7,7 @@
 
 #include <nsparse/detail/merge_path.cuh>
 
+#include <thrust/allocate_unique.h>
 #include <thrust/iterator/counting_iterator.h>
 
 #include <nsparse/detail/count_nz.h>
@@ -22,33 +23,11 @@ namespace nsparse {
     struct spgemm_functor_t<bool, index_type, alloc_type> {
         using matrix_t = matrix<bool, index_type, alloc_type>;
 
-        matrix_t operator()(const matrix_t& c, const matrix_t& a, const matrix_t& b) {
-            bool unchanged = false;
-            auto result = compute(c, a, b, unchanged);
-            if (unchanged)
-                return c;
-            return result;
-        }
-
-        void accumulate(matrix_t& c, const matrix_t& a, const matrix_t& b) {
-            bool unchanged = false;
-            auto result = compute(c, a, b, unchanged);
-            if (!unchanged)
-                c = std::move(result);
-        }
-
     private:
-        matrix_t compute(const matrix_t& c, const matrix_t& a, const matrix_t& b, bool& unchanged) {
-            assert(a.m_cols == b.m_rows);
-            assert(c.m_vals == 0 || (c.m_rows == a.m_rows && c.m_cols == b.m_cols));
-
-            index_type rows = a.m_rows;
-            index_type cols = b.m_cols;
-
+        static constexpr auto row_bins() {
             constexpr size_t max = std::numeric_limits<size_t>::max();
-
             using namespace meta;
-            constexpr auto config_find_nz = make_bin_seq<bin_info_t<nz_conf_t<global_row, 1024>, 4096, max>,
+            return make_bin_seq<bin_info_t<nz_conf_t<global_row, 1024>, 4096, max>,
                     bin_info_t<nz_conf_t<block_row, 512>, 2048, 4096>,
                     bin_info_t<nz_conf_t<block_row, 256>, 1024, 2048>,
                     bin_info_t<nz_conf_t<block_row, 128>, 512, 1024>,
@@ -57,10 +36,56 @@ namespace nsparse {
                     bin_info_t<nz_conf_t<block_row, 64>, 64, 128>,
                     bin_info_t<nz_conf_t<block_row, 32>, 32, 64>,
                     bin_info_t<nz_conf_t<pwarp_row, 256>, 0, 32>>;
+        }
+
+    public:
+        static constexpr size_t workspace_bytes(index_type rows) {
+            return (size_t(rows) + std::tuple_size<decltype(row_bins())>::value) * sizeof(index_type);
+        }
+
+        matrix_t operator()(const matrix_t& c, const matrix_t& a, const matrix_t& b) {
+            bool unchanged = false;
+            auto result = compute(c, a, b, unchanged);
+            if (unchanged)
+                return c;
+            return result;
+        }
+
+        void accumulate(matrix_t& c, const matrix_t& a, const matrix_t& b,
+                        thrust::device_ptr<index_type> workspace = {}) {
+            bool unchanged = false;
+            auto result = compute(c, a, b, unchanged, workspace);
+            if (!unchanged)
+                c = std::move(result);
+        }
+
+    private:
+        matrix_t compute(const matrix_t& c, const matrix_t& a, const matrix_t& b, bool& unchanged,
+                         thrust::device_ptr<index_type> workspace = {}) {
+            assert(a.m_cols == b.m_rows);
+            assert(c.m_vals == 0 || (c.m_rows == a.m_rows && c.m_cols == b.m_cols));
+
+            if (workspace.get() != nullptr)
+                return compute_with_workspace(c, a, b, unchanged, workspace);
+            auto owned = thrust::uninitialized_allocate_unique_n<index_type>(
+                alloc_type{}, workspace_bytes(a.m_rows) / sizeof(index_type));
+            return compute_with_workspace(c, a, b, unchanged, owned.get());
+        }
+
+        matrix_t compute_with_workspace(const matrix_t& c, const matrix_t& a, const matrix_t& b,
+                                        bool& unchanged, thrust::device_ptr<index_type> permutation) {
+
+            index_type rows = a.m_rows;
+            index_type cols = b.m_cols;
+
+            constexpr size_t max = std::numeric_limits<size_t>::max();
+
+            using namespace meta;
+            constexpr auto config_find_nz = row_bins();
 
             typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
                     count_nz_functor(rows, cols, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
-                                     config_find_nz);
+                                     permutation, config_find_nz);
 
             auto col_index = fill_nz_functor(a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
                                             res, config_find_nz);

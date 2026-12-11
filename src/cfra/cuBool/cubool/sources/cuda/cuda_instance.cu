@@ -41,7 +41,39 @@ namespace cubool {
         assert(mHostAllocCount == 0);
         assert(mDeviceAllocCount == 0);
 
+        if (mSpgemmWorkspace != nullptr)
+            cudaFree(mSpgemmWorkspace);
         gInstance = nullptr;
+    }
+
+    CudaInstance::SpgemmWorkspace CudaInstance::acquireSpgemmWorkspace(size_t bytes) {
+        constexpr size_t limit = 1u << 20;
+        if (mMemoryType != Default || bytes > limit)
+            return {};
+
+        SpgemmWorkspace workspace{std::unique_lock<std::mutex>(mSpgemmMutex, std::try_to_lock)};
+        if (!workspace.lock.owns_lock())
+            return {};
+
+        int device = -1;
+        if (cudaGetDevice(&device) != cudaSuccess ||
+            (mSpgemmWorkspace != nullptr && mSpgemmDevice != device))
+            return {};
+
+        if (bytes > mSpgemmCapacity) {
+            if (mSpgemmWorkspace != nullptr) {
+                if (cudaFree(mSpgemmWorkspace) != cudaSuccess)
+                    RAISE_ERROR(MemOpFailed, "Failed to release the SpGEMM workspace");
+                mSpgemmWorkspace = nullptr;
+                mSpgemmCapacity = 0;
+            }
+            if (cudaMalloc(&mSpgemmWorkspace, bytes) != cudaSuccess)
+                RAISE_ERROR(MemOpFailed, "Failed to allocate the SpGEMM workspace");
+            mSpgemmCapacity = bytes;
+            mSpgemmDevice = device;
+        }
+        workspace.data = mSpgemmWorkspace;
+        return workspace;
     }
 
     void CudaInstance::allocateOnGpu(void*& ptr, size_t size) const {

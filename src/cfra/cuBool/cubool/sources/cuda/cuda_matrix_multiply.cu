@@ -57,7 +57,23 @@ namespace cubool {
         }
 
         // SpGEMM needs the destination CSR only when it has values to merge.
-        nsparse::spgemm_functor_t<bool, index, DeviceAlloc<index>> spgemmFunctor;
+        using Spgemm = nsparse::spgemm_functor_t<bool, index, DeviceAlloc<index>>;
+        Spgemm spgemmFunctor;
+#ifndef CUDA_API_PER_THREAD_DEFAULT_STREAM
+        // Every kernel still using the scratch buffer after a successful call is on the
+        // legacy stream. Other count streams have completed before the scan.
+        auto workspace = mInstance.acquireSpgemmWorkspace(Spgemm::workspace_bytes(M));
+        if (workspace.data != nullptr) {
+            try {
+                spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl,
+                                         thrust::device_pointer_cast(static_cast<index*>(workspace.data)));
+            } catch (...) {
+                cudaDeviceSynchronize();
+                throw;
+            }
+            return;
+        }
+#endif
         spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
     }
 

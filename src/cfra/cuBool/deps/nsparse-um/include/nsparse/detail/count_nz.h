@@ -10,7 +10,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
-#include <thrust/allocate_unique.h>
 #include <thrust/copy.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
@@ -25,9 +24,6 @@ template <typename index_type, typename alloc_type>
 struct count_nz_functor_t {
   template <typename T>
   using container_t = thrust::device_vector<T, typename alloc_type::template rebind<T>::other>;
-
-  using permutation_t = decltype(thrust::uninitialized_allocate_unique_n<index_type>(
-      std::declval<alloc_type>(), size_t{}));
 
   template <size_t count>
   struct bin_offsets_t {
@@ -49,7 +45,7 @@ struct count_nz_functor_t {
   struct row_index_res_t {
     container_t<index_type> row_index;
     global_hash_table_state_t global_hash_table_state;
-    permutation_t permutation;
+    thrust::device_ptr<index_type> permutation;
     thrust::host_vector<index_type> bin_sizes;
     thrust::host_vector<index_type> bin_offsets;
     bool known_empty;
@@ -168,7 +164,8 @@ struct count_nz_functor_t {
                              const container_t<index_type>& a_col_idx,
                              const container_t<index_type>& a_row_idx,
                              const container_t<index_type>& b_col_idx,
-                             const container_t<index_type>& b_row_idx, std::tuple<Borders...>) {
+                             const container_t<index_type>& b_row_idx,
+                             thrust::device_ptr<index_type> permutation, std::tuple<Borders...>) {
     constexpr size_t bin_count = sizeof...(Borders);
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
     using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
@@ -178,9 +175,7 @@ struct count_nz_functor_t {
     container_t<index_type> products_per_row(n_rows + 1, 0);
     // Every slot consumed by a bin is written during the permutation pass.
     // Keep counters in the tail so both temporary arrays share one allocation.
-    auto permutation_buffer = thrust::uninitialized_allocate_unique_n<index_type>(
-        alloc_type{}, size_t(n_rows) + bin_count);
-    auto bin_size = permutation_buffer.get() + n_rows;
+    auto bin_size = permutation + n_rows;
     cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
 
     constexpr unsigned lanes_per_row = 4;
@@ -190,7 +185,7 @@ struct count_nz_functor_t {
     util::kernel_call(
         blocks, threads_per_block,
         [rpt_a = a_row_idx.data(), col_a = a_col_idx.data(), rpt_b = b_row_idx.data(),
-         n_rows, row_per_bin = bin_size, permutation = permutation_buffer.get(),
+         n_rows, row_per_bin = bin_size, permutation,
          max_c_cols = n_cols, prod_per_row = products_per_row.data()] __device__() {
           const auto rid = blockIdx.x * rows_per_block + threadIdx.x / lanes_per_row;
           if (rid >= n_rows)
@@ -242,7 +237,7 @@ struct count_nz_functor_t {
     // Zero-size bins mean every row estimate is zero. The row counts already
     // form the CSR offsets for an empty product, including the zero sentinel.
     if (larger_rows == 0 && host_bin_size[small_bin] == 0) {
-      return {std::move(products_per_row), {}, std::move(permutation_buffer),
+      return {std::move(products_per_row), {}, permutation,
               std::move(host_bin_size), std::move(host_bin_offset), true};
     }
 
@@ -251,7 +246,7 @@ struct count_nz_functor_t {
       thrust::for_each(thrust::counting_iterator<index_type>(0),
                        thrust::counting_iterator<index_type>(n_rows),
                        [prod_per_row = products_per_row.data(), offsets, bin_size,
-                        rows_in_bins = permutation_buffer.get()] __device__(index_type row) {
+                        rows_in_bins = permutation] __device__(index_type row) {
                          const auto bin = meta::select_bin<Borders...>(prod_per_row[row], unused_bin);
                          if (bin == unused_bin || bin == small_bin)
                            return;
@@ -261,16 +256,16 @@ struct count_nz_functor_t {
     }
 
     exec_pwarp_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
+                   permutation, host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::pwarp_row, Borders...>);
 
     exec_block_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                   permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
+                   permutation, host_bin_offset, host_bin_size, products_per_row,
                    meta::filter<meta::block_row, Borders...>);
 
     auto global_hash_table_state =
         exec_global_row(n_cols, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
-                        permutation_buffer.get(), host_bin_offset, host_bin_size, products_per_row,
+                        permutation, host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
     // Short rows and the scan use the default stream. Only the other bins can
     // submit work to independent streams that must finish before the scan.
@@ -283,7 +278,7 @@ struct count_nz_functor_t {
                            products_per_row.begin());
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
-            std::move(permutation_buffer), std::move(host_bin_size), std::move(host_bin_offset), false};
+            permutation, std::move(host_bin_size), std::move(host_bin_offset), false};
   }
 
  private:
