@@ -1,0 +1,7 @@
+{
+  "binary": "/mnt/d/semen_task_avtomat/build/gpu-cubool-checked-axes/cfra",
+  "executable": "608d0f4cab0c97415f5595c9a083d8532cfcf88c8f5f0077e93d6e0b7bdd8cf7",
+  "library_path": "/mnt/d/semen_task_avtomat/build/gpu-cubool-singleton-spgemm-retry/libcubool.so",
+  "library": "fd74d9d5650673ac7c206b8584142e0176fe7d7561c692cf95fe2eb213efbf95",
+  "algo": "incremental"
+}
