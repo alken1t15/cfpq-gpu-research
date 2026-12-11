@@ -128,7 +128,7 @@ __global__ void count_nz_block_row(
   atomicAdd(nz_per_row.get() + rid, nz);
 }
 
-template <typename T, T pwarp, T block_sz, T max_per_row, bool direct_rows = false>
+template <typename T, T pwarp, T block_sz, T max_per_row>
 __global__ void count_nz_pwarp_row(
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
@@ -145,23 +145,16 @@ __global__ void count_nz_pwarp_row(
   auto i = tid % pwarp;
   auto local_rid = rid % (blockDim.x / pwarp);
 
-  static_assert(pwarp > 0 && pwarp <= 32 && (pwarp & (pwarp - 1)) == 0);
-  const unsigned mask = (0xffffffffu >> (32 - pwarp))
-                        << ((threadIdx.x % 32) / pwarp * pwarp);
-  if (direct_rows && (rid >= n_rows || rpt_a[rid] == rpt_a[rid + 1]))
-    return;
-
   for (auto j = i; j < max_per_row; j += pwarp) {
     hash_table[local_rid * max_per_row + j] = hash_invalidated;
   }
 
-  __syncwarp(direct_rows ? mask : 0xffffffffu);
+  __syncwarp();
 
   if (rid >= n_rows)
     return;
 
-  if (!direct_rows)
-    rid = rows_in_bins[rid];
+  rid = rows_in_bins[rid];  // permutation
   T nz = 0;
 
   for (T j = rpt_a[rid] + i; j < rpt_a[rid + 1]; j += pwarp) {
@@ -190,16 +183,17 @@ __global__ void count_nz_pwarp_row(
     }
   }
 
+  static_assert(pwarp > 0 && pwarp <= 32 && (pwarp & (pwarp - 1)) == 0);
   // A row owns a complete, aligned group of pwarp lanes. All of its lanes
   // either return together above or participate in this reduction.
+  const unsigned mask = (0xffffffffu >> (32 - pwarp))
+                        << ((threadIdx.x % 32) / pwarp * pwarp);
   for (auto j = pwarp / 2; j >= 1; j /= 2) {
     nz += __shfl_xor_sync(mask, nz, j, pwarp);
   }
 
   if (i == 0) {
     nz_per_row[rid] = nz;
-    if (direct_rows && nz != 0)
-      atomicAdd(nz_per_row.get() + n_rows, nz);
   }
 }
 }  // namespace nsparse

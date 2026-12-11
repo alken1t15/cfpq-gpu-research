@@ -54,34 +54,7 @@ struct count_nz_functor_t {
     thrust::host_vector<index_type> bin_sizes;
     thrust::host_vector<index_type> bin_offsets;
     bool known_empty;
-    index_type direct_nvals = 0;
   };
-
-  template <typename... Borders>
-  static row_index_res_t direct_small_rows(index_type rows, const container_t<index_type>& a_cols,
-                                          const container_t<index_type>& a_rows,
-                                          const container_t<index_type>& b_cols,
-                                          const container_t<index_type>& b_rows, std::tuple<Borders...>) {
-    using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
-    using small_bin = std::tuple_element_t<0, small_bins>;
-    constexpr index_type lanes_per_row = 4;
-    constexpr index_type block_size = small_bin::config_t::block_size;
-    constexpr index_type rows_per_block = block_size / lanes_per_row;
-
-    container_t<index_type> offsets(size_t(rows) + 1, 0);
-    count_nz_pwarp_row<index_type, lanes_per_row, block_size, small_bin::max_border, true>
-        <<<util::div(rows, rows_per_block), block_size>>>(a_rows.data(), a_cols.data(),
-                                                         b_rows.data(), b_cols.data(), {},
-                                                         offsets.data(), rows);
-    // The final slot contains the exact total. Leave it intact when scanning
-    // row counts, and skip the scan altogether for an empty product.
-    const index_type nvals = offsets.back();
-    if (nvals != 0)
-      thrust::exclusive_scan(offsets.begin(), offsets.end() - 1, offsets.begin());
-
-    return {std::move(offsets), {}, permutation_t(nullptr, typename permutation_t::deleter_type(alloc_type{}, 0)),
-            {}, {}, {}, nvals == 0, nvals};
-  }
 
   template <typename... Borders>
   void exec_pwarp_row(

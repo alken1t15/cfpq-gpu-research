@@ -23,8 +23,6 @@ namespace nsparse {
         using matrix_t = matrix<bool, index_type, alloc_type>;
 
     private:
-        static constexpr index_type small_row_capacity = 32;
-
         static constexpr auto row_bins() {
             constexpr size_t max = std::numeric_limits<size_t>::max();
             using namespace meta;
@@ -36,7 +34,7 @@ namespace nsparse {
                     bin_info_t<nz_conf_t<block_row, 128>, 128, 256>,
                     bin_info_t<nz_conf_t<block_row, 64>, 64, 128>,
                     bin_info_t<nz_conf_t<block_row, 32>, 32, 64>,
-                    bin_info_t<nz_conf_t<pwarp_row, 256>, 0, small_row_capacity>>;
+                    bin_info_t<nz_conf_t<pwarp_row, 256>, 0, 32>>;
         }
 
     public:
@@ -74,18 +72,9 @@ namespace nsparse {
             using namespace meta;
             constexpr auto config_find_nz = row_bins();
 
-            // Every output column comes from B. A right operand with at most
-            // 32 entries bounds every output row without reading bin counts.
-            constexpr size_t max_direct_offset_bytes = 1u << 20;
-            const auto upper_bound = std::min(b.m_cols, b.m_vals);
-            const bool direct_rows = upper_bound <= small_row_capacity &&
-                                     size_t(rows) < max_direct_offset_bytes / sizeof(index_type) &&
-                                     rows <= std::numeric_limits<index_type>::max() / small_row_capacity;
-            auto res = direct_rows
-                    ? count_nz_functor.direct_small_rows(rows, a.m_col_index, a.m_row_index,
-                                                        b.m_col_index, b.m_row_index, config_find_nz)
-                    : count_nz_functor(rows, cols, a.m_col_index, a.m_row_index,
-                                       b.m_col_index, b.m_row_index, workspace, config_find_nz);
+            typename count_nz_functor_t<index_type, alloc_type>::row_index_res_t res =
+                    count_nz_functor(rows, cols, a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
+                                     workspace, config_find_nz);
 
             auto col_index = fill_nz_functor(a.m_col_index, a.m_row_index, b.m_col_index, b.m_row_index,
                                             res, config_find_nz);

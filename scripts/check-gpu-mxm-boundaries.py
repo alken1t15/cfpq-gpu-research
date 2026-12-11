@@ -19,15 +19,6 @@ def cases():
         yield f'cols-{n}', (3,2,n), {(0,0),(1,0),(1,1),(2,1)}, {(v,w) for v in range(2) for w in range(n)}
     # Both matrices contain entries, but their inner indices are disjoint.
     yield 'nonempty-operands-empty-product', (65, 2, 33), {(0, 0), (64, 0)}, {(1, 0), (1, 32)}
-    for bound in (31, 32, 33):
-        # A partial thread block, empty rows, and hashes that collide modulo 32.
-        left = {(0, 0), (1, 1), (63, 0), (64, 0), (64, 1)}
-        right = {(0, col * 32) for col in range(bound - 1)} | {(1, 0)}
-        yield f'direct-right-bound-{bound}', (65, 2, 1025), left, right
-    # Every active row fills the complete small table with shared output columns.
-    yield 'direct-column-bound-full', (65, 3, 32), {
-        (row, inner) for row in (0, 1, 63, 64) for inner in (0, 1, 2)
-    }, {(inner, col) for inner in range(3) for col in range(32)}
     # Every row is active, so the two ends of the packed permutation meet exactly.
     yield 'mixed-bins-no-gap', (33, 3, 129), {(row, row % 3) for row in range(33)}, {
         (inner, col) for inner, length in enumerate((4, 33, 129)) for col in range(length)

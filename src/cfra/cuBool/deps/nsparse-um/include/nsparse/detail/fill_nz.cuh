@@ -163,7 +163,7 @@ __global__ void fill_nz_block_row(
   }
 }
 
-template <typename T, T pwarp, T block_sz, T max_per_row, bool direct_rows = false>
+template <typename T, T pwarp, T block_sz, T max_per_row>
 __global__ void fill_nz_pwarp_row(
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
@@ -181,26 +181,20 @@ __global__ void fill_nz_pwarp_row(
   auto i = tid % pwarp;
   auto local_rid = rid % (blockDim.x / pwarp);
 
-  // Creating a tile is collective over the parent block.
-  const auto tile =
-      cooperative_groups::tiled_partition<pwarp>(cooperative_groups::this_thread_block());
-  if (direct_rows && (rid >= n_rows || rows_col_offset[rid] == rows_col_offset[rid + 1]))
-    return;
-
   for (auto j = i; j < max_per_row; j += pwarp) {
     hash_table[local_rid * max_per_row + j] = hash_invalidated;
   }
 
-  if (direct_rows)
-    tile.sync();
-  else
-    __syncwarp();
+  __syncwarp();
+
+  // Creating a tile is collective over the parent block.
+  const auto tile =
+      cooperative_groups::tiled_partition<pwarp>(cooperative_groups::this_thread_block());
 
   if (rid >= n_rows)
     return;
 
-  if (!direct_rows)
-    rid = rows_in_bins[rid];
+  rid = rows_in_bins[rid];  // permutation
 
   const auto global_col_offset = rows_col_offset[rid];
 

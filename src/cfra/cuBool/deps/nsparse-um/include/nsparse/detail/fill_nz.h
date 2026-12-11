@@ -65,25 +65,11 @@ struct fill_nz_functor_t {
     if (count.known_empty)
       return {};
 
-    const bool direct_rows = count.permutation.get() == nullptr;
-    const index_type values_count = direct_rows ? count.direct_nvals : index_type(count.row_index.back());
+    const index_type values_count = count.row_index.back();
     if (values_count == 0)
       return {};
 
     container_t<index_type> col_idx(values_count, std::numeric_limits<index_type>::max());
-
-    if (direct_rows) {
-      using small_bins = decltype(meta::filter<meta::pwarp_row, Borders...>);
-      using small_bin = std::tuple_element_t<0, small_bins>;
-      constexpr index_type lanes_per_row = 4;
-      constexpr index_type block_size = small_bin::config_t::block_size;
-      const auto rows = static_cast<index_type>(count.row_index.size() - 1);
-      fill_nz_pwarp_row<index_type, lanes_per_row, block_size, small_bin::max_border, true>
-          <<<util::div(rows, block_size / lanes_per_row), block_size>>>(
-              a_row_idx.data(), a_col_idx.data(), b_row_idx.data(), b_col_idx.data(),
-              {}, col_idx.data(), count.row_index.data(), rows);
-      return col_idx;
-    }
 
     // The candidate count bounds the number of unique columns in each row.
     // Reuse the count phase's bins. Global rows are copied from its sorted buffer.
