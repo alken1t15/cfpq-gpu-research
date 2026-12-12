@@ -11,6 +11,30 @@
 
 namespace nsparse {
 
+// CSR rows are sorted sets. Use the same walk to count and emit their union.
+// With bounded total input, even a single skewed row has bounded serial work.
+template <bool emit, typename T>
+__global__ void mergeSmallRows(size_t rows, const T* ra, const T* ca,
+                               const T* rb, const T* cb, T* rc, T* cc) {
+  const size_t row = static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (row >= rows) return;
+  T i = ra[row], j = rb[row];
+  const T end_a = ra[row + 1], end_b = rb[row + 1];
+  T pos = emit ? rc[row] : 0;
+  while (i < end_a || j < end_b) {
+    T value;
+    if (j == end_b || (i < end_a && ca[i] < cb[j])) {
+      value = ca[i++];
+    } else {
+      value = cb[j++];
+      if (i < end_a && ca[i] == value) ++i;
+    }
+    if (emit) cc[pos] = value;
+    ++pos;
+  }
+  if (!emit) rc[row] = pos;
+}
+
 template <typename index_type, typename alloc_type>
 struct unique_merge_functor_t {
   template <typename T>
@@ -61,6 +85,24 @@ struct unique_merge_functor_t {
     constexpr size_t unused_bin = meta::max_bin<Borders...> + 1;
 
     auto rows = rpt_a.size() - 1;
+
+    // Skip bin metadata, the row permutation and the scan of bin sizes.
+    // The branch depends only on host-side sizes, with no extra readback.
+    constexpr size_t small_limit = 8192;
+    if (rows && col_a.size() <= small_limit && col_b.size() <= small_limit - col_a.size()) {
+      constexpr unsigned threads = 128;
+      const auto blocks = static_cast<unsigned>((rows + threads - 1) / threads);
+      container_t<index_type> rpt_c(rows + 1, 0);
+      mergeSmallRows<false, index_type><<<blocks, threads>>>(
+          rows, rpt_a.data().get(), col_a.data().get(), rpt_b.data().get(), col_b.data().get(),
+          rpt_c.data().get(), nullptr);
+      thrust::exclusive_scan(rpt_c.begin(), rpt_c.end(), rpt_c.begin());
+      container_t<index_type> col_c(rpt_c.back());
+      mergeSmallRows<true, index_type><<<blocks, threads>>>(
+          rows, rpt_a.data().get(), col_a.data().get(), rpt_b.data().get(), col_b.data().get(),
+          rpt_c.data().get(), col_c.data().get());
+      return {std::move(rpt_c), std::move(col_c)};
+    }
 
     bin_metadata.resize(2 * bin_count);
     auto bin_size = bin_metadata.data();
