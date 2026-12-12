@@ -22,7 +22,7 @@ def require(test, message):
         raise ValueError(message)
 
 
-def events(db):
+def events(db, *, timed=False):
     [(start, end)] = db.execute("""
         SELECT n.start, n.end FROM NVTX_EVENTS n LEFT JOIN StringIds s ON s.id=n.textId
         WHERE coalesce(n.text,s.value)='CFRA solve' AND n.end IS NOT NULL
@@ -47,19 +47,22 @@ def events(db):
         ORDER BY 5
     """, (start, end, start, end))
     submitter = None
-    for short, full, size, duration, _, blocks, thread in rows:
+    for short, full, size, duration, launch, blocks, thread in rows:
         require(thread is not None, "Missing runtime launch")
         if submitter is None:
             submitter = thread
         require(thread == submitter, "Multiple submission threads")
         if size:
-            yield "copy", size, duration
+            event = "copy", size, duration
         elif full in classifiers:
-            yield "prepare", blocks, duration
+            event = "prepare", blocks, duration
         elif names[short] in COUNT:
-            yield "count", COUNT[names[short]], duration
+            event = "count", COUNT[names[short]], duration
         elif names[short] in FILL:
-            yield "fill", FILL[names[short]], duration
+            event = "fill", FILL[names[short]], duration
+        else:
+            continue
+        yield (launch, event) if timed else event
 
 
 def products(stream):

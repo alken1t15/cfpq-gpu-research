@@ -44,6 +44,28 @@ for step in "$@"; do
             python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" --out "$out/repeat" --graphs "${repeat[@]}" > "$out/repeat.log"
         fi
         ;;
+      control)
+        # Second complete pass in reverse catalog order. Keep the extra task last.
+        python3 - "$out/paired/results.jsonl" > "$out/control-graphs.txt" <<'PY'
+import json, sys
+with open(sys.argv[1]) as source:
+    names = [json.loads(line)["graph"] for line in source][::2]
+if len(set(names)) != 17 or names[-1] != "gson":
+    raise ValueError(names)
+print(" ".join([*reversed(names[:-1]), names[-1]]))
+PY
+        read -r -a graphs < "$out/control-graphs.txt"
+        python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" \
+          --graphs "${graphs[@]}" --out "$out/control" > "$out/control.log"
+        ;;
+      extra)
+        python3 "$suite/summarize-shared-right.py" "$out/control/results.jsonl" --slow > "$out/extra-graphs.txt"
+        read -r -a graphs < "$out/extra-graphs.txt" || true
+        if ((${#graphs[@]})); then
+            python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" \
+              --graphs "${graphs[@]}" --out "$out/extra" > "$out/extra.log"
+        fi
+        ;;
       profile)
         python3 -u "$suite/run-shared-right-diagnostics.py" profile "${diag[@]}" --witness-phases \
           --graphs avrora jiaozi jsonpath gson unigraph_3 apache --out "$out/profile" > "$out/profile.log"
