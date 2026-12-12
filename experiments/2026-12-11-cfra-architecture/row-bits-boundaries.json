@@ -1,0 +1,376 @@
+{
+  "base": {
+    "sha256": "1bb8fd435cd07fde2d5e09f36c03bacbd243c8ba4cf01a1ac2685832202c3ccb",
+    "passed": 178,
+    "total": 178,
+    "rows": [
+      {
+        "case": "long-row-bits-8191",
+        "shape": [
+          4,
+          4,
+          8191
+        ],
+        "accumulate": false,
+        "expected_count": 17408,
+        "actual_count": 17408,
+        "actual_nvals": 17408,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8191",
+        "shape": [
+          4,
+          4,
+          8191
+        ],
+        "accumulate": true,
+        "expected_count": 17408,
+        "actual_count": 17408,
+        "actual_nvals": 17408,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8192",
+        "shape": [
+          4,
+          4,
+          8192
+        ],
+        "accumulate": false,
+        "expected_count": 17410,
+        "actual_count": 17410,
+        "actual_nvals": 17410,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8192",
+        "shape": [
+          4,
+          4,
+          8192
+        ],
+        "accumulate": true,
+        "expected_count": 17410,
+        "actual_count": 17410,
+        "actual_nvals": 17410,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8193",
+        "shape": [
+          4,
+          4,
+          8193
+        ],
+        "accumulate": false,
+        "expected_count": 17412,
+        "actual_count": 17412,
+        "actual_nvals": 17412,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8193",
+        "shape": [
+          4,
+          4,
+          8193
+        ],
+        "accumulate": true,
+        "expected_count": 17412,
+        "actual_count": 17412,
+        "actual_nvals": 17412,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65535",
+        "shape": [
+          4,
+          4,
+          65535
+        ],
+        "accumulate": false,
+        "expected_count": 103424,
+        "actual_count": 103424,
+        "actual_nvals": 103424,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65535",
+        "shape": [
+          4,
+          4,
+          65535
+        ],
+        "accumulate": true,
+        "expected_count": 103424,
+        "actual_count": 103424,
+        "actual_nvals": 103424,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65536",
+        "shape": [
+          4,
+          4,
+          65536
+        ],
+        "accumulate": false,
+        "expected_count": 103426,
+        "actual_count": 103426,
+        "actual_nvals": 103426,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65536",
+        "shape": [
+          4,
+          4,
+          65536
+        ],
+        "accumulate": true,
+        "expected_count": 103426,
+        "actual_count": 103426,
+        "actual_nvals": 103426,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65537",
+        "shape": [
+          4,
+          4,
+          65537
+        ],
+        "accumulate": false,
+        "expected_count": 103428,
+        "actual_count": 103428,
+        "actual_nvals": 103428,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65537",
+        "shape": [
+          4,
+          4,
+          65537
+        ],
+        "accumulate": true,
+        "expected_count": 103428,
+        "actual_count": 103428,
+        "actual_nvals": 103428,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      }
+    ]
+  },
+  "candidate": {
+    "sha256": "bccce7f0015fd65c323f60520ef0fca0bcf6ea52ff462207c00e7e11ee6bf12d",
+    "passed": 178,
+    "total": 178,
+    "rows": [
+      {
+        "case": "long-row-bits-8191",
+        "shape": [
+          4,
+          4,
+          8191
+        ],
+        "accumulate": false,
+        "expected_count": 17408,
+        "actual_count": 17408,
+        "actual_nvals": 17408,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8191",
+        "shape": [
+          4,
+          4,
+          8191
+        ],
+        "accumulate": true,
+        "expected_count": 17408,
+        "actual_count": 17408,
+        "actual_nvals": 17408,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8192",
+        "shape": [
+          4,
+          4,
+          8192
+        ],
+        "accumulate": false,
+        "expected_count": 17410,
+        "actual_count": 17410,
+        "actual_nvals": 17410,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8192",
+        "shape": [
+          4,
+          4,
+          8192
+        ],
+        "accumulate": true,
+        "expected_count": 17410,
+        "actual_count": 17410,
+        "actual_nvals": 17410,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8193",
+        "shape": [
+          4,
+          4,
+          8193
+        ],
+        "accumulate": false,
+        "expected_count": 17412,
+        "actual_count": 17412,
+        "actual_nvals": 17412,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-8193",
+        "shape": [
+          4,
+          4,
+          8193
+        ],
+        "accumulate": true,
+        "expected_count": 17412,
+        "actual_count": 17412,
+        "actual_nvals": 17412,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65535",
+        "shape": [
+          4,
+          4,
+          65535
+        ],
+        "accumulate": false,
+        "expected_count": 103424,
+        "actual_count": 103424,
+        "actual_nvals": 103424,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65535",
+        "shape": [
+          4,
+          4,
+          65535
+        ],
+        "accumulate": true,
+        "expected_count": 103424,
+        "actual_count": 103424,
+        "actual_nvals": 103424,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65536",
+        "shape": [
+          4,
+          4,
+          65536
+        ],
+        "accumulate": false,
+        "expected_count": 103426,
+        "actual_count": 103426,
+        "actual_nvals": 103426,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65536",
+        "shape": [
+          4,
+          4,
+          65536
+        ],
+        "accumulate": true,
+        "expected_count": 103426,
+        "actual_count": 103426,
+        "actual_nvals": 103426,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65537",
+        "shape": [
+          4,
+          4,
+          65537
+        ],
+        "accumulate": false,
+        "expected_count": 103428,
+        "actual_count": 103428,
+        "actual_nvals": 103428,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "case": "long-row-bits-65537",
+        "shape": [
+          4,
+          4,
+          65537
+        ],
+        "accumulate": true,
+        "expected_count": 103428,
+        "actual_count": 103428,
+        "actual_nvals": 103428,
+        "passed": true,
+        "missing": [],
+        "extra": []
+      }
+    ]
+  }
+}

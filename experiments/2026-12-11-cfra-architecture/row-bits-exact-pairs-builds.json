@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "binary": "/tmp/tmpm2_uw668/baseline/cfra",
+    "binary_sha256": "13ccfcf7d46a79e7f40fe65775f7ff9cddc4610ba9b0a5d8871a5d8bf3965ed2",
+    "library": "/mnt/d/semen_task_avtomat/build/gpu-recursive-factor/cuBool/cubool/libcubool.so",
+    "library_sha256": "1bb8fd435cd07fde2d5e09f36c03bacbd243c8ba4cf01a1ac2685832202c3ccb",
+    "source": "cdd7ad45b7765f7e43ad9342509342e7ddeb787a"
+  },
+  "candidate": {
+    "binary": "/tmp/tmpm2_uw668/candidate/cfra",
+    "binary_sha256": "2248e404bc3f1132244ce032267772c6d9da58116c1ba09a97d8d440e3adec33",
+    "library": "/mnt/d/semen_task_avtomat/build/gpu-row-bits-cuda124/cuBool/cubool/libcubool.so",
+    "library_sha256": "bccce7f0015fd65c323f60520ef0fca0bcf6ea52ff462207c00e7e11ee6bf12d",
+    "source": "516a3fec80fd18e396138c3c3bf5aefd24f857b0"
+  }
+}

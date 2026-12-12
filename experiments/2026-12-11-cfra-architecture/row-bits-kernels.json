@@ -1,0 +1,253 @@
+{
+  "graph": "unigraph_3",
+  "variants": {
+    "baseline": {
+      "launches": [
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 2470309
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 2497253
+        },
+        {
+          "blocks": 97,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 37696
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 23244049
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 2492293
+        },
+        {
+          "blocks": 4821,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 2816300341
+        },
+        {
+          "blocks": 74,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 54848
+        },
+        {
+          "blocks": 4386,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 1449315
+        },
+        {
+          "blocks": 258,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 177408
+        },
+        {
+          "blocks": 4956,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 2445895233
+        },
+        {
+          "blocks": 4763,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 2381206380
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 176497912
+        },
+        {
+          "blocks": 11,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 24800
+        },
+        {
+          "blocks": 2,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 47808
+        },
+        {
+          "blocks": 1724,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 1488548
+        },
+        {
+          "blocks": 739,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 132229241
+        },
+        {
+          "blocks": 741,
+          "threads": 1024,
+          "dynamic_shared_bytes": 0,
+          "registers": 20,
+          "ns": 122774723
+        }
+      ],
+      "total_ns": 8108888157
+    },
+    "candidate": {
+      "launches": [
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 2851143
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 2862984
+        },
+        {
+          "blocks": 97,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 40160
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 23216476
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 7416307
+        },
+        {
+          "blocks": 4821,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 207552090
+        },
+        {
+          "blocks": 74,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 63264
+        },
+        {
+          "blocks": 4386,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 6004239
+        },
+        {
+          "blocks": 258,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 358177
+        },
+        {
+          "blocks": 4956,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 321820610
+        },
+        {
+          "blocks": 4763,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 314288325
+        },
+        {
+          "blocks": 4478,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 23520860
+        },
+        {
+          "blocks": 11,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 24896
+        },
+        {
+          "blocks": 2,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 47872
+        },
+        {
+          "blocks": 1724,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 1544964
+        },
+        {
+          "blocks": 739,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 19109393
+        },
+        {
+          "blocks": 741,
+          "threads": 1024,
+          "dynamic_shared_bytes": 5168,
+          "registers": 20,
+          "ns": 18182255
+        }
+      ],
+      "total_ns": 948904015
+    }
+  }
+}

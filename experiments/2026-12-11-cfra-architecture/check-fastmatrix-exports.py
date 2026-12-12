@@ -34,6 +34,8 @@ def main():
     parser.add_argument("--extractor", type=Path, required=True)
     parser.add_argument("--checker", type=Path, required=True)
     parser.add_argument("--lib", type=Path, required=True)
+    parser.add_argument("--candidate-tag", default="recursive-factor",
+                        help="Prefix of exact-pairs and exact-rest GPU journals for the candidate")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True)
@@ -48,6 +50,7 @@ def main():
     (args.out / "manifest.json").write_text(json.dumps(dict(
         extractor=sha(args.extractor), checker=sha(args.checker), libraries=libs,
         timings_sha256=sha(args.timings / "results.jsonl"), cpu_as_mib=timing["cpu_as_mib"],
+        candidate_tag=args.candidate_tag,
         timeout=timing["timeout"]), indent=2) + "\n")
 
     def limit_memory():
@@ -56,9 +59,14 @@ def main():
             resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
     datasets = []
-    for tag in ("functional-delta", "recursive-factor"):
+    for tag in ("functional-delta", args.candidate_tag):
         datasets.append({r["graph"]: r for group in ("exact-pairs", "exact-rest")
                          for r in map(json.loads, (HERE / f"{tag}-{group}.jsonl").read_text().splitlines())})
+    for group in ("exact-pairs", "exact-rest"):
+        manifest = json.loads((HERE / f"{args.candidate_tag}-{group}-builds.json").read_text())
+        lib = manifest["candidate"]["library_sha256"]
+        if [v for k, v in timing["libraries"].items() if k.endswith("/libcubool.so")] != [lib]:
+            raise ValueError(f"{group}: candidate library differs from the timed build")
     with (args.out / "results.jsonl").open("x", buffering=1) as log:
         for graph in timing["graphs"]:
             pair = next(r for r in rows if r["graph"] == graph and r["phase"] == "warmup")

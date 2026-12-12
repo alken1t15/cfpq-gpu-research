@@ -1,0 +1,17 @@
+{
+  "source": "516a3fec80fd18e396138c3c3bf5aefd24f857b0",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-recursive-factor/cfra",
+      "binary_sha256": "a3d322c6c72a7f7e630dd3b1d8fbc3ae5364ca74765ff0129fc6a3e30852a032",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-recursive-factor/cuBool/cubool/libcubool.so",
+      "library_sha256": "1bb8fd435cd07fde2d5e09f36c03bacbd243c8ba4cf01a1ac2685832202c3ccb"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-recursive-factor/cfra",
+      "binary_sha256": "a3d322c6c72a7f7e630dd3b1d8fbc3ae5364ca74765ff0129fc6a3e30852a032",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-row-bits-cuda124/cuBool/cubool/libcubool.so",
+      "library_sha256": "bccce7f0015fd65c323f60520ef0fca0bcf6ea52ff462207c00e7e11ee6bf12d"
+    }
+  }
+}
