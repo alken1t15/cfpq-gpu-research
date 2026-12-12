@@ -35,7 +35,7 @@ def main():
     parser.add_argument("--checker", type=Path, required=True)
     parser.add_argument("--lib", type=Path, required=True)
     parser.add_argument("--candidate-tag", default="recursive-factor",
-                        help="Prefix of exact-pairs and exact-rest GPU journals for the candidate")
+                        help="Prefix of the single exact or split exact-pairs and exact-rest GPU journals")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True)
@@ -58,11 +58,13 @@ def main():
             limit = timing["cpu_as_mib"] * 2**20
             resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
+    split = ("exact-pairs", "exact-rest")
+    journals = ("exact",) if (HERE / f"{args.candidate_tag}-exact.jsonl").is_file() else split
     datasets = []
-    for tag in ("functional-delta", args.candidate_tag):
-        datasets.append({r["graph"]: r for group in ("exact-pairs", "exact-rest")
+    for tag, parts in (("functional-delta", split), (args.candidate_tag, journals)):
+        datasets.append({r["graph"]: r for group in parts
                          for r in map(json.loads, (HERE / f"{tag}-{group}.jsonl").read_text().splitlines())})
-    for group in ("exact-pairs", "exact-rest"):
+    for group in journals:
         manifest = json.loads((HERE / f"{args.candidate_tag}-{group}-builds.json").read_text())
         lib = manifest["candidate"]["library_sha256"]
         if [v for k, v in timing["libraries"].items() if k.endswith("/libcubool.so")] != [lib]:

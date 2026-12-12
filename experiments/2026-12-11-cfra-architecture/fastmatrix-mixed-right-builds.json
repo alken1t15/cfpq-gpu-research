@@ -1,0 +1,38 @@
+{
+  "cpu": "4519e207b74bc80835d868fce2aae47170952e92f67e7eda1a08b222203f5d24",
+  "gpu": "d2733004f53f1fc5a514e17772e373e951e0c6201cb22b02de7128ae665948c4",
+  "libraries": {
+    "/root/cfpq-homka/local/lib/libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
+    "/root/cfpq-homka/local/lib/liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
+    "/root/cfpq-homka/local/lib/liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5",
+    "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "1264ab373197da9ee2040a1954b78b1e65e2d177334492b314f480a5f7950e83"
+  },
+  "cpu_source": "ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a",
+  "gpu_source": "edf4df254c99348a2a7890ec430bf10b968012b7",
+  "modes": [
+    "CFL_adv -t -efbl",
+    "incremental"
+  ],
+  "repeats": 2,
+  "timeout": 300,
+  "cpu_as_mib": 6400,
+  "threads": null,
+  "graphs": [
+    "atom",
+    "airflow",
+    "luindex",
+    "unigraph_3",
+    "xz",
+    "xz_field_sensitive_alias",
+    "arch",
+    "avrora",
+    "django",
+    "generations",
+    "jiaozi",
+    "jsonpath",
+    "leela",
+    "nab_field_sensitive_alias",
+    "unigraph_1",
+    "gson"
+  ]
+}

@@ -126,3 +126,41 @@ python3 "$suite/summarize-shared-right.py" "$suite/mixed-right-paired.jsonl"
 python3 "$suite/summarize-shared-right.py" "$suite"/mixed-right-{paired,repeat,control,extra-1,extra-2}.jsonl
 python3 "$suite/verify-mixed-right.py"
 ```
+## Сравнение установленной сборки с FastMatrix
+
+Отдельная серия на том же оборудовании. [Замеры](fastmatrix-mixed-right-paired.jsonl) · [SHA](fastmatrix-mixed-right-builds.json) · [координаты CPU](fastmatrix-mixed-right-exact.jsonl) · [SHA проверяющих программ](fastmatrix-mixed-right-exact-builds.json). FastMatrix CFL_adv -efbl из CFG_bench `ce2a4ca` и установленный CFRA `d2733004…` с cuBool `1264ab37…`. Проверены хеши входов, грамматики и загружаемых библиотек. Для каждого графа один прогрев и две измеренные пары со сменой порядка. Столбцы времени содержат медианы полного времени от запуска до завершения каждого процесса, включая чтение входа и инициализацию. Подготовка входа для каждой программы и проверка координат выполняются отдельно. У CPU лимит адресного пространства 6 400 МиБ. Apache исключён по [предыдущей ошибке выделения памяти](fastmatrix-night-apache.json) при этом лимите. В этой серии его повторно не запускали. Gson дополнительный, в сумме 15 основных задач.
+
+| Граф | Пар ответа | CPU, с | GPU, с | CPU/GPU | Медиана отношений по парам | Координаты CPU |
+|---|---:|---:|---:|---:|---:|---|
+| atom | 6 | 0,006 | 0,532 | 0,011 | 0,011 | совпали |
+| airflow | 91350 | 0,413 | 1,258 | 0,328 | 0,327 | совпали |
+| luindex | 9677 | 0,282 | 4,162 | 0,068 | 0,068 | совпали |
+| unigraph_3 | 52471840 | 28,266 | 3,205 | 8,819 | 9,192 | совпали |
+| xz | 358834 | 0,161 | 3,106 | 0,052 | 0,052 | совпали |
+| xz_field_sensitive_alias | 205164 | 0,162 | 1,634 | 0,099 | 0,103 | совпали |
+| arch | 5339563 | 11,020 | 6,910 | 1,595 | 1,595 | совпали |
+| avrora | 21532 | 0,566 | 6,082 | 0,093 | 0,093 | совпали |
+| django | 615946 | 0,138 | 1,134 | 0,121 | 0,121 | совпали |
+| generations | 12 | 0,005 | 0,512 | 0,011 | 0,011 | совпали |
+| jiaozi | 14435 | 2,459 | 4,307 | 0,571 | 0,573 | совпали |
+| jsonpath | 59764 | 13,128 | 20,639 | 0,636 | 0,636 | совпали |
+| leela | 662466 | 0,276 | 3,874 | 0,071 | 0,071 | совпали |
+| nab_field_sensitive_alias | 262566 | 0,135 | 1,574 | 0,086 | 0,087 | совпали |
+| unigraph_1 | 376578 | 0,036 | 0,855 | 0,042 | 0,048 | совпали |
+| gson | 56325 | 4,862 | 5,742 | 0,847 | 0,850 | совпали |
+| Сумма (15, без gson) | | 57,052 | 59,783 | 0,954 | | GPU быстрее на 2 |
+
+Совпали все 16 проверенных наборов координат CPU, включая gson. На двух основных задачах из 15 GPU выигрывает по времени процесса. На остальных CPU быстрее. В сумме 57,052 с у CPU и 59,783 с у GPU, разница 4,79% относительно CPU. Наибольший абсолютный разрыв в пользу CPU у jsonpath. Задачи с малым числом операций чувствительны к накладным расходам запуска. Из этой серии нельзя вывести ускорение относительно предыдущей версии GPU. Для этого предназначена парная серия CUDA выше.
+
+```bash
+cpuout=data/flpq-all/architecture-2026-12-11/fastmatrix-mixed-right
+tools="$PWD/build/fastmatrix-diagnostics"
+cfg=/root/cfpq-homka/CFG_bench
+lib=/root/cfpq-homka/local/lib
+ulimit -c 0
+python3 -u "$suite/pair-fastmatrix.py" --cfg "$cfg" --lib "$lib" --gpu src/cfra/build-gpu-cuda124 --out "$cpuout" --repeats 2 --timeout 300 --cpu-as-mib 6400 --graphs atom airflow luindex unigraph_3 xz xz_field_sensitive_alias arch avrora django generations jiaozi jsonpath leela nab_field_sensitive_alias unigraph_1 gson
+python3 -u "$suite/check-fastmatrix-exports.py" --timings "$cpuout" --extractor "$tools/pairs_extractor" --checker "$tools/check-large-reference" --lib "$lib" --out "$cpuout-exact" --candidate-tag mixed-right
+python3 "$suite/summarize-fastmatrix.py" "$suite/fastmatrix-mixed-right"
+```
+
+[Сценарий проверки FastMatrix](check-fastmatrix-exports.py) теперь умеет читать единый файл exact для кандидата. Для предыдущих опытов сохранено чтение пары exact-pairs и exact-rest. Проверка заново вычисляет хеш каждой локальной выгрузки GPU, проверяет равенство с контрольной точкой и сравнивает каждую экспортированную пару CPU с двумя бинарными наборами.
