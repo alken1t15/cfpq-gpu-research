@@ -1,0 +1,241 @@
+"""Reproduce the FLPQ comparison for cuBool ad37801b from the archived logs.
+
+Requires Python 3, ReportLab and Arial (Windows) or Liberation Sans (Linux).
+"""
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+from statistics import median
+
+from reportlab.lib.colors import HexColor
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+
+HERE = Path(__file__).resolve().parent
+OUTPUT = HERE.parents[1] / "output/pdf/cfpq-flpq-comparison-ad37801b.pdf"
+PROTOCOL = ("https://github.com/alken1t15/cfpq-gpu-research/blob/"
+            "08f584d276c8d1a958d58b4e7286a4b44b47243e/experiments/"
+            "2026-12-11-cfra-architecture/row-cache-lazy.md")
+CATEGORY = {
+    "Биология (UniProt)": ("unigraph_1", "unigraph_3"),
+    "Анализ алиасов C": ("apache", "arch"),
+    "Потоки данных": ("leela", "xz"),
+    "Происхождение данных": ("airflow", "django"),
+    "Алиасы с учётом полей": ("nab_field_sensitive_alias", "xz_field_sensitive_alias"),
+    "Java points-to": ("avrora", "luindex"),
+    "Разрешение имён": ("jiaozi", "jsonpath"),
+    "RDF": ("atom", "generations"),
+}
+NAVY, SLATE, TEAL = "#142940", "#344358", "#007b60"
+HEIGHT = A4[1]
+
+
+def fmt(x, digits=3):
+    return f"{x:.{digits}f}".replace(".", ",")
+
+
+def integer(x):
+    return f"{x:,}".replace(",", " ")
+
+
+def load(name):
+    lines = (HERE / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def wall(rows, variant):
+    return median(r["variants"][variant]["wall_seconds"] for r in rows)
+
+
+def measurements():
+    # Keep the original checks for hashes, execution order, pairs and profiles.
+    for command in (["verify-row-cache.py", "--lazy"],
+                    ["summarize-fastmatrix.py", "fastmatrix-row-cache-lazy"]):
+        subprocess.run([sys.executable, "-X", "utf8", *command], cwd=HERE,
+                       stdout=subprocess.DEVNULL, check=True)
+
+    manifest = json.loads((HERE / "fastmatrix-row-cache-lazy-builds.json").read_text())
+    hashes = [line.split()[0] for line in (HERE / "row-cache-lazy-installed.sha256").read_text().splitlines()]
+    if (hashes[0] != manifest["gpu"] or hashes[1] not in manifest["libraries"].values()
+            or not hashes[1].startswith("ad37801b") or manifest["repeats"] != 2):
+        raise ValueError("Unexpected CFRA build or sample size")
+
+    exact = {r["graph"]: r["reference"] for r in load("row-cache-lazy-exact")}
+    cpu = {r["graph"]: r for r in load("fastmatrix-row-cache-lazy-exact")}
+    paired = [r for r in load("fastmatrix-row-cache-lazy-paired") if r["phase"] == "measure"]
+    gpu = [r for stage in ("paired", "control", "confirm") for r in load("row-cache-lazy-" + stage)]
+    table, before, after = {}, 0, 0
+    for category, graphs in CATEGORY.items():
+        for g in graphs:
+            ref = exact[g]
+            rows = [r for r in paired if r["graph"] == g]
+            trials = [r for r in gpu if r["graph"] == g]
+            if len(trials) != 6:
+                raise ValueError(g)
+            before += wall(trials, "baseline")
+            after += wall(trials, "candidate")
+            if g == "apache":
+                # Only this row uses the six GPU trials. Exclude it from paired totals.
+                if rows or g in cpu:
+                    raise ValueError("Check apache inclusion")
+                a, b = None, wall(trials, "candidate")
+            else:
+                if (len(rows) != 2 or not all(v["ok"] for r in rows for v in r["variants"].values())
+                        or cpu[g]["status"] != "exact" or cpu[g]["pairs"] != ref["pairs"]
+                        or cpu[g]["reference_sha256"] != ref["answer_sha256"]):
+                    raise ValueError(g)
+                a, b = wall(rows, "cpu"), wall(rows, "gpu")
+            table[g] = (category, g, integer(ref["pairs"]), a, b)
+    if {g for _, g, _, a, b in table.values() if a and a > b} != {"unigraph_3", "arch", "jsonpath"}:
+        raise ValueError("Update the analysis of CPU and GPU results")
+    profiles = load("row-cache-lazy-api")
+    calls = [sum(r["variants"][side]["api"]["cudaMalloc_v3020"]["calls"] for r in profiles)
+             for side in ("baseline", "candidate")]
+    return table, before, after, calls, hashes
+
+
+def fonts():
+    windows = Path("C:/Windows/Fonts")
+    linux = Path("/usr/share/fonts/truetype/liberation2")
+    for name, win, alt in [("Body", "arial.ttf", "Regular"), ("Bold", "arialbd.ttf", "Bold")]:
+        path = windows / win if (windows / win).exists() else linux / f"LiberationSans-{alt}.ttf"
+        pdfmetrics.registerFont(TTFont(name, str(path)))
+
+
+def draw(pdf, table, before, after, calls, hashes):
+    def line(x, y, text, size=11, bold=False, ink=NAVY, right=False, limit=None):
+        font = "Bold" if bold else "Body"
+        width = pdfmetrics.stringWidth(text, font, size)
+        if width > (limit or (x - 49 if right else 546 - x)) + 0.1:
+            raise ValueError(f"Text exceeds available width: {text}")
+        pdf.setFillColor(HexColor(ink))
+        pdf.setFont(font, size)
+        (pdf.drawRightString if right else pdf.drawString)(x, HEIGHT - y, text)
+
+    def para(y, text, size=11, step=None):
+        for part in simpleSplit(text, "Body", size, 495):
+            line(50, y, part, size)
+            y += step or size * 1.35
+        return y
+
+    def footer(page):
+        line(50, HEIGHT - 30, "FLPQ_Data 6.0.0   /   12 декабря 2026 года", 9, ink="#536879")
+        line(550, HEIGHT - 30, str(page), 9, right=True)
+        pdf.showPage()
+
+    def total(column, exclude=None):
+        return sum(row[column] for g, row in table.items() if row[3] is not None and g != exclude)
+
+    def ratio(graph):
+        a, b = table[graph][-2:]
+        return fmt(a / b, 2)
+
+    line(50, 73, "Сравнение CPU и GPU на графах FLPQ", 21, True)
+    y = para(99.35, "Восемь категорий FLPQ, по два графа в каждой. На CPU запущен FastMatrix "
+             "(CFL_adv -t -efbl), на GPU — CFRA incremental с cuBool ad37801b. В таблице приведены "
+             "медианы полного времени запуска в секундах.")
+    if y > 145:
+        raise ValueError("Introduction is too long")
+    rows = [("Категория FLPQ", "Граф", "Эталон, пар", "CPU, с", "GPU, с")]
+    rows.extend((c, g, n, fmt(a) if a is not None else "–", fmt(b)) for c, g, n, a, b in table.values())
+    for i, row in enumerate(rows):
+        top = 140.9 + i * 22
+        pdf.setFillColor(HexColor(NAVY if not i else ("#edf3f7" if i % 2 else "#ffffff")))
+        pdf.rect(50, HEIGHT - top - 22, 495, 22, stroke=0, fill=1)
+        for j, (x, width) in enumerate(zip((56, 193, 339, 469, 539), (128, 139, 72, 48, 62))):
+            line(x, top + 14, row[j], 9, not i, "#ffffff" if not i else "#000000", j > 2, width)
+
+    a, b = total(3), total(4)
+    line(50, 538, f"Сумма медиан по 15 графам составила {fmt(a)} с на CPU и {fmt(b)} с на GPU.", 11, True)
+    y = para(557, f"В сумме GPU потратил на {fmt(100 * (1 - b / a), 2)}% меньше времени. Он оказался быстрее "
+             "на трёх графах — unigraph_3, arch и jsonpath. На остальных 12 графах быстрее CPU.", 10, 13.8)
+    y = para(y + 9, "Для каждого из 15 графов обе программы запустили по одному разу для прогрева и по два раза "
+             "для измерения. Порядок запуска чередовали. Время включает чтение файлов, инициализацию, "
+             "вычисления и завершение процесса. Суммы рассчитаны до округления.", 10, 13.8)
+    y = para(y + 9, "Ранее на apache FastMatrix исчерпал лимит адресного пространства в "
+             "6 400 МиБ. В этой серии FastMatrix на apache не запускали. Для GPU указана медиана шести запусков "
+             "без прогрева из отдельного сравнения версий cuBool. В общую сумму apache не входит.", 10, 13.8)
+    y = para(y + 9, "Эталон показывает, для скольких пар вершин существует путь, допустимый по грамматике. "
+             "Координаты пар в ответах GPU совпали с эталоном FLPQ_Data на всех 16 графах. "
+             "На 15 графах с парными замерами ответы CPU и GPU совпали по всем координатам.", 10, 13.8)
+    y = para(y + 17, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГиБ). WSL2, CUDA 12.4.", 10)
+    if y > 782:
+        raise ValueError("Page one overflow")
+    footer(1)
+
+    line(50, 73, "Почему результаты различаются", 21, True)
+    para(99.35, "На диаграмме показаны все три графа, где выиграл GPU, и три примера, где быстрее CPU. "
+         "Чем левее точка, тем меньше времени занял запуск программы.")
+    line(64, 151, "Полное время запуска CFPQ", 15.5, True)
+    line(64, 168, "Медианы двух измерений в секундах, логарифмическая шкала", 9.4)
+
+    def xpos(t):
+        return 222 + 107.5 * math.log10(t / 0.1)
+
+    for t in (0.1, 0.3, 1, 3, 10, 30):
+        x = xpos(t)
+        label = str(t).replace(".", ",")
+        pdf.setStrokeColor(HexColor("#c9d8e6"))
+        pdf.setLineWidth(0.6)
+        pdf.line(x, HEIGHT - 177, x, HEIGHT - 405)
+        line(x - pdfmetrics.stringWidth(label, "Body", 9) / 2, 417, label, 9)
+    for i, g in enumerate(("unigraph_3", "arch", "jsonpath", "django", "luindex", "avrora")):
+        y = 187 + 38 * i
+        line(64, y + 9, g, 10.7, True, limit=65)
+        for label, t, color in zip(("CPU · CFL_adv", "GPU · CFRA"), table[g][-2:], (SLATE, TEAL)):
+            line(140, y + 3.1, label, 9.3, ink=color, limit=77)
+            x = xpos(t)
+            pdf.setFillColor(HexColor(color))
+            pdf.circle(x, HEIGHT - y, 2.7, fill=1, stroke=0)
+            line(x + 5.6, y + 3.1, fmt(t), 9.2, ink=color)
+            y += 13.4
+
+    line(50, 451, "Как один граф влияет на общий результат", 13, True)
+    a, b = total(3, "unigraph_3"), total(4, "unigraph_3")
+    y = para(473, f"На unigraph_3 GPU быстрее CPU в {ratio('unigraph_3')} раза, на arch — в {ratio('arch')} раза, "
+             f"на jsonpath — в {ratio('jsonpath')} раза. Без unigraph_3 на оставшихся 14 графах сумма медиан "
+             f"составляет {fmt(a)} с на CPU и {fmt(b)} с на GPU. В этом случае GPU тратит на "
+             f"{fmt(100 * (b / a - 1), 2)}% больше времени.")
+    line(50, y + 15, "Что изменилось в cuBool", 13, True)
+    y = para(y + 37, "cuBool хранит до 16 свободных блоков видеопамяти общим объёмом до 1 МиБ. "
+             "При запросе того же размера она может выдать готовый блок. Событие CUDA для синхронизации "
+             "создаётся при первом повторном использовании памяти.")
+    y = para(y + 5, f"На 17 графах, включая gson, число вызовов cudaMalloc и cudaFree снизилось "
+             f"со {integer(calls[0])} до {integer(calls[1])} для каждой функции. "
+             "Число явных синхронизаций осталось прежним.", 10, 13.6)
+    line(50, y + 15, "Сравнение двух версий cuBool на GPU", 13, True)
+    y = para(y + 37, "На каждом из 16 графов в отдельной серии провели по шесть парных запусков без прогрева. "
+             f"Сумма медиан полного времени составила {fmt(before)} с для 9dc812e0 и "
+             f"{fmt(after)} с для ad37801b. Экономия составила {fmt(100 * (1 - after / before), 2)}%.")
+    y = para(y + 7, "Проверка координат и профилирование в замеры "
+             "времени не входят. Дополнительный граф gson исключён из обеих сумм.", 9.5, 12.7)
+    if y > 758:
+        raise ValueError(f"Page two overflow: {y}")
+    link = "Протокол измерений и исходные данные"
+    line(50, 770, link, 9.5, ink=TEAL)
+    pdf.linkURL(PROTOCOL, (50, HEIGHT - 773, 50 + pdfmetrics.stringWidth(link, "Body", 9.5),
+                           HEIGHT - 759), relative=0, thickness=0)
+    line(545, 770, f"CFRA {hashes[0][:8]}   /   cuBool {hashes[1][:8]}", 9.5, ink="#536879", right=True)
+    footer(2)
+
+
+def main():
+    data = measurements()
+    fonts()
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    pdf = canvas.Canvas(str(OUTPUT), pagesize=A4, pageCompression=1, invariant=1)
+    pdf.setTitle("Сравнение CPU и GPU на графах FLPQ | cuBool ad37801b")
+    pdf.setAuthor("CFRA")
+    pdf.setSubject("FastMatrix и CFRA incremental на 16 графах FLPQ_Data 6.0.0, 12 декабря 2026 года")
+    draw(pdf, *data)
+    pdf.save()
+    print(OUTPUT)
+
+
+if __name__ == "__main__":
+    main()
