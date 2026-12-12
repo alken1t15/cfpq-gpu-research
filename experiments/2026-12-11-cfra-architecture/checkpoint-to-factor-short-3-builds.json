@@ -1,0 +1,17 @@
+{
+  "source": "cdd7ad45b7765f7e43ad9342509342e7ddeb787a",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/build/checkpoints/cfra-cuda124-2026-12-12-080c018/cfra",
+      "binary_sha256": "0c68b6aeaf29c078ee242ad09714548837f4593cd5c555938acde597e6c4f0f7",
+      "library_path": "/mnt/d/semen_task_avtomat/build/checkpoints/cfra-cuda124-2026-12-12-080c018/cuBool/cubool/libcubool.so",
+      "library_sha256": "4068329b8520656925ea6544882b0d0f8170decbd72c0f8d102adb9ee826dc19"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cfra",
+      "binary_sha256": "a3d322c6c72a7f7e630dd3b1d8fbc3ae5364ca74765ff0129fc6a3e30852a032",
+      "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+      "library_sha256": "1bb8fd435cd07fde2d5e09f36c03bacbd243c8ba4cf01a1ac2685832202c3ccb"
+    }
+  }
+}

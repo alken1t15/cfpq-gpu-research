@@ -1,0 +1,10 @@
+{
+  "cpu": {
+    "stdout": "Choosen algorithm: CFL_adv\nChoosen config: /tmp/tmpctk71eki/cfg/apache/case.csv\nStart bench\nCONFIG: grammar: /tmp/tmpctk71eki/cfg/apache/c_alias.cnf, graph: /tmp/tmpctk71eki/cfg/apache/apache.g\n",
+    "stderr": "LAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 221): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 242): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 267): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 283): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 300): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 1387): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_optimized_matrix_opt.c, line 544): (-102) \nLAGraph failure (file /root/cfpq-homka/LAGraph/experimental/algorithm/LAGraph_CFL_reachability_advanced.c, line 409): \n"
+  },
+  "gpu": {
+    "stdout": "Graph: 1721418 vertices, 4 labels, 3020822 edges\nExpanded grammar: 3 epsilon rules, 0 terminal rules, 1 chain rules, 8 complex rules, 9 nonterminals\nAnalysisTime: 18.282\n#SEdges: 92806768\n",
+    "stderr": ""
+  }
+}
