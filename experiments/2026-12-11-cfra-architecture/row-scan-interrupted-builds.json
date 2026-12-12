@@ -1,0 +1,17 @@
+{
+  "source": "5a9223673a99a24fef353e1a64f580c4b114df11",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-scan-base/cfra",
+      "binary_sha256": "0d7fe92f462d972219c0e8960eeba5c1afc59647757fd983c01f0dba572d7dc3",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-scan-base/cuBool/cubool/libcubool.so",
+      "library_sha256": "505b4305f2b0823b27a7ec1550b6ee56651055927030ff9b71f28d836ea53dc6"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-scan-trial/cfra",
+      "binary_sha256": "c60bb10dfb3a37d8dd4949d4984ba44e3e24dd336e351c34eafd8f4c3a00afab",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-scan-trial/cuBool/cubool/libcubool.so",
+      "library_sha256": "9dc812e0ad8b84a79d4a0e8a87c5eaf49381ee2bddb6184b6972c53af08360ae"
+    }
+  }
+}

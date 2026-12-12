@@ -45,7 +45,7 @@ def main():
                 totals = [total + duration for total, duration in zip(totals, timings)]
     if args.slow:
         print(" ".join(slow))
-    else:
+    elif any(graph != "gson" for graph in data):
         before, after, wall_before, wall_after = totals
         print(f"| Сумма без gson | | {before:.3f} | {after:.3f} | {after / before - 1:+.2%} "
               f"| {wall_before:.3f} | {wall_after:.3f} |")
