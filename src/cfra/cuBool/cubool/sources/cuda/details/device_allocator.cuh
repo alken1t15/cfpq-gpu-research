@@ -80,8 +80,7 @@ namespace cubool {
             }
 
             __host__ void deallocate(pointer p, size_type n) {
-                (void)n;
-                mInstanceRef.deallocateOnGpu(p.get());
+                mInstanceRef.deallocateOnGpu(p.get(), n * sizeof(T));
             }
 
             __host__ bool tryScanRowOffsets(index* data, size_t count) const {

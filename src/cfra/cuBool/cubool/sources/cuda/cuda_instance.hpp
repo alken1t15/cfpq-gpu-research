@@ -26,6 +26,7 @@
 #define CUBOOL_CUDA_INSTANCE_HPP
 
 #include <core/config.hpp>
+#include <memory>
 #include <mutex>
 #include <unordered_set>
 
@@ -50,7 +51,7 @@ namespace cubool {
         void allocate(void*& ptr, size_t s) const;
         void allocateOnGpu(void*& ptr, size_t s) const;
         void deallocate(void* ptr) const;
-        void deallocateOnGpu(void* ptr) const;
+        void deallocateOnGpu(void* ptr, size_t bytes) const;
         struct SpgemmWorkspace {
             std::unique_lock<std::mutex> lock;
             void* data = nullptr;
@@ -77,6 +78,10 @@ namespace cubool {
         void* mSpgemmWorkspace = nullptr;
         size_t mSpgemmCapacity = 0;
         int mSpgemmDevice = -1;
+
+        struct BlockCache;
+        std::unique_ptr<BlockCache> mBlocks;
+        mutable std::mutex mAllocationMutex;
 
         std::mutex mScanMutex;
         void* mScanWorkspace = nullptr;

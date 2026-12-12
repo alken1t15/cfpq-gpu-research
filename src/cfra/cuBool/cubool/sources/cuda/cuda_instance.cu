@@ -34,9 +34,78 @@ namespace cubool {
 
     volatile CudaInstance* CudaInstance::gInstance = nullptr;
 
+    // Retain only released DeviceAllocator blocks. Requests and returns use
+    // the same allocation size, even if a vector has since changed its length.
+    struct CudaInstance::BlockCache {
+        static constexpr size_t limit = 1u << 20;
+        static constexpr size_t slots = 16;
+        struct Block { void* ptr; size_t bytes; };
+        Block spare[slots];
+        size_t count = 0, bytes = 0;
+        cudaEvent_t marker = nullptr;
+
+        ~BlockCache() {
+            while (count != 0)
+                cudaFree(spare[--count].ptr);
+            if (marker)
+                cudaEventDestroy(marker);
+        }
+
+        void* remove(size_t i) {
+            Block block = spare[i];
+            bytes -= block.bytes;
+            --count;
+            for (; i < count; ++i)
+                spare[i] = spare[i + 1];
+            return block.ptr;
+        }
+
+        void discardOldest() {
+            const auto error = cudaFree(spare[0].ptr);
+            if (error != cudaSuccess)
+                RAISE_ERROR(MemOpFailed, cudaGetErrorString(error));
+            remove(0);
+        }
+
+        void* take(size_t size) {
+            for (size_t i = 0; i < count; ++i) {
+                if (spare[i].bytes != size)
+                    continue;
+                // All internal side streams are blocking. This legacy-stream
+                // action orders earlier accesses before the next owner, even
+                // if the two operators use different blocking streams.
+                const auto status = cudaEventRecord(marker, cudaStreamLegacy);
+                if (status != cudaSuccess)
+                    RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+                return remove(i);
+            }
+            return nullptr;
+        }
+
+        void put(void* ptr, size_t size) {
+            while (count == slots || bytes + size > limit)
+                discardOldest();
+            spare[count++] = Block{ptr, size};
+            bytes += size;
+        }
+    };
+
     CudaInstance::CudaInstance(bool useManagedMemory) {
-        gInstance   = this;
         mMemoryType = useManagedMemory ? Managed : Default;
+#ifndef CUDA_API_PER_THREAD_DEFAULT_STREAM
+        int devices = 0;
+        if (mMemoryType == Default && cudaGetDeviceCount(&devices) == cudaSuccess && devices == 1) {
+            std::unique_ptr<BlockCache> cache(new BlockCache);
+            const auto error = cudaEventCreateWithFlags(&cache->marker, cudaEventDisableTiming);
+            if (error == cudaSuccess)
+                mBlocks = std::move(cache);
+            else if (error == cudaErrorMemoryAllocation)
+                cudaGetLastError();
+            else
+                RAISE_ERROR(DeviceError, cudaGetErrorString(error));
+        }
+#endif
+        gInstance = this;
     }
 
     CudaInstance::~CudaInstance() {
@@ -126,11 +195,25 @@ namespace cubool {
     }
 
     void CudaInstance::allocateOnGpu(void*& ptr, size_t size) const {
+        std::lock_guard<std::mutex> guard(mAllocationMutex);
         cudaError error;
 
         switch (mMemoryType) {
             case MemType::Default:
+                if (mBlocks && size <= BlockCache::limit) {
+                    if (void* cached = mBlocks->take(size)) {
+                        ptr = cached;
+                        ++mDeviceAllocCount;
+                        return;
+                    }
+                }
                 error = cudaMalloc(&ptr, size);
+                if (error == cudaErrorMemoryAllocation && mBlocks && mBlocks->count) {
+                    cudaGetLastError();
+                    while (mBlocks->count)
+                        mBlocks->discardOldest();
+                    error = cudaMalloc(&ptr, size);
+                }
                 break;
             case MemType::Managed:
                 error = cudaMallocManaged(&ptr, size, cudaMemAttachGlobal);
@@ -147,7 +230,13 @@ namespace cubool {
         mDeviceAllocCount++;
     }
 
-    void CudaInstance::deallocateOnGpu(void* ptr) const {
+    void CudaInstance::deallocateOnGpu(void* ptr, size_t bytes) const {
+        std::lock_guard<std::mutex> guard(mAllocationMutex);
+        if (mBlocks && ptr && bytes && bytes <= BlockCache::limit) {
+            mBlocks->put(ptr, bytes);
+            --mDeviceAllocCount;
+            return;
+        }
         cudaError error = cudaFree(ptr);
 
         if (error != cudaSuccess) {
