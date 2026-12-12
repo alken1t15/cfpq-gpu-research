@@ -1,0 +1,17 @@
+{
+  "source": "41e772ed92118b3e1424b81629c098ec441c73bb",
+  "variants": {
+    "baseline": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-reuse-base/cfra",
+      "binary_sha256": "0d7fe92f462d972219c0e8960eeba5c1afc59647757fd983c01f0dba572d7dc3",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-reuse-base/cuBool/cubool/libcubool.so",
+      "library_sha256": "d2625f1ddeb12cddefe5e73bbb1204ce598a208210287d762d6d38772edc0731"
+    },
+    "candidate": {
+      "path": "/mnt/d/semen_task_avtomat/build/gpu-reuse-trial/cfra",
+      "binary_sha256": "7ca789b0af84d178ba1adf3f77048e328fba53f48a60b64e366b84be8c8d611f",
+      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-reuse-trial/cuBool/cubool/libcubool.so",
+      "library_sha256": "505b4305f2b0823b27a7ec1550b6ee56651055927030ff9b71f28d836ea53dc6"
+    }
+  }
+}
