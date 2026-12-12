@@ -2,7 +2,7 @@
 # Run from the repository root in WSL. Both builds must already exist.
 set -euo pipefail
 suite=experiments/2026-12-11-cfra-architecture
-out=data/flpq-all/architecture-2026-12-11/row-cache
+out=${ROW_CACHE_OUT:-data/flpq-all/architecture-2026-12-11/row-cache}
 base=build/gpu-cache-base
 trial=build/gpu-cache-trial
 exec 9>data/flpq-all/overnight-count-host-bins.lock
@@ -86,6 +86,11 @@ PY
             python3 -u "$suite/compare-unified-catalog.py" "${pair[@]}" \
                 --graphs "${graphs[@]}" --out "$out/recheck" > "$out/recheck.log"
         fi
+        ;;
+      extended)
+        python3 -u "$suite/run-shared-right-diagnostics.py" profile "${diag[@]}" --witness-phases \
+            --graphs atom airflow luindex xz xz_field_sensitive_alias arch django generations leela nab_field_sensitive_alias unigraph_1 \
+            --out "$out/extended" > "$out/extended.log"
         ;;
       profile)
         python3 -u "$suite/run-shared-right-diagnostics.py" profile "${diag[@]}" --witness-phases \

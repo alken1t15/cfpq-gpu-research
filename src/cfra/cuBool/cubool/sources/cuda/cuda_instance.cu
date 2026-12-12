@@ -71,6 +71,19 @@ namespace cubool {
             for (size_t i = 0; i < count; ++i) {
                 if (spare[i].bytes != size)
                     continue;
+                // Creating an event can initialize CUDA. Defer that work to
+                // the first actual hit, after the first ordinary allocation.
+                if (!marker) {
+                    cudaEvent_t created = nullptr;
+                    const auto error = cudaEventCreateWithFlags(&created, cudaEventDisableTiming);
+                    if (error == cudaErrorMemoryAllocation) {
+                        cudaGetLastError();
+                        return nullptr;
+                    }
+                    if (error != cudaSuccess)
+                        RAISE_ERROR(DeviceError, cudaGetErrorString(error));
+                    marker = created;
+                }
                 // All internal side streams are blocking. This legacy-stream
                 // action orders earlier accesses before the next owner, even
                 // if the two operators use different blocking streams.
@@ -94,16 +107,8 @@ namespace cubool {
         mMemoryType = useManagedMemory ? Managed : Default;
 #ifndef CUDA_API_PER_THREAD_DEFAULT_STREAM
         int devices = 0;
-        if (mMemoryType == Default && cudaGetDeviceCount(&devices) == cudaSuccess && devices == 1) {
-            std::unique_ptr<BlockCache> cache(new BlockCache);
-            const auto error = cudaEventCreateWithFlags(&cache->marker, cudaEventDisableTiming);
-            if (error == cudaSuccess)
-                mBlocks = std::move(cache);
-            else if (error == cudaErrorMemoryAllocation)
-                cudaGetLastError();
-            else
-                RAISE_ERROR(DeviceError, cudaGetErrorString(error));
-        }
+        if (mMemoryType == Default && cudaGetDeviceCount(&devices) == cudaSuccess && devices == 1)
+            mBlocks.reset(new BlockCache);
 #endif
         gInstance = this;
     }
