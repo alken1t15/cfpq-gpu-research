@@ -53,6 +53,7 @@ namespace cubool {
         void reduce(const MatrixBase& otherBase, bool checkTime) override;
 
         void multiply(const MatrixBase& aBase, const MatrixBase& bBase, bool accumulate, bool checkTime) override;
+        bool probeRectangles(const Matrix& rows, const Matrix& columns, index* flags, size_t count) const;
         static void accumulateBatch(Matrix* const* results, const Matrix* const* left,
                                     const Matrix* const* right, size_t count);
         void kronecker(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) override;

@@ -97,7 +97,28 @@ def instrument(name, code, profile):
     return code
 
 
-def relink(tree, out, *, diagnostic=False, profile=False, build=BUILD):
+def mark_witness_phases(code):
+    """Mark host submission intervals in the diagnostic build only."""
+    first = "        bool rows_ready = false;"
+    second = "        bool columns_ready = false;"
+    end = "        finish_phase(tmp);"
+    if code.count(end) != 2:
+        raise ValueError("Unexpected phase boundaries")
+    for anchor, name in ((first, "M x delta"), (second, "delta x M")):
+        code = insert_once(code, anchor, f'        nvtxRangePushA("{name}");\n' + anchor)
+    code = code.replace(end, end + "\n        nvtxRangePop();")
+    if "plan_witnesses(" in code:
+        for start, stop, name in (
+                ("    auto witnesses = ", "    int iter = 0;", "witness plan"),
+                ("        std::fill(skip.begin()", first, "witness probes")):
+            if stop == first:
+                stop = '        nvtxRangePushA("M x delta");'
+            code = insert_once(code, start, f'    nvtxRangePushA("{name}");\n' + start)
+            code = insert_once(code, stop, "    nvtxRangePop();\n" + stop)
+    return code
+
+
+def relink(tree, out, *, diagnostic=False, profile=False, build=BUILD, witness_phases=False):
     out.mkdir()
     cmake_dir = build / "CMakeFiles/cfra.dir"
     cfra = tree.resolve() / "src/cfra"
@@ -116,7 +137,10 @@ def relink(tree, out, *, diagnostic=False, profile=False, build=BUILD):
         source = original
         if diagnostic:
             source = out / original.name
-            source.write_text(instrument(name, original.read_text(), profile))
+            code = instrument(name, original.read_text(), profile)
+            if profile and witness_phases and name == "incremental_algo/incremental_algo.cpp":
+                code = mark_witness_phases(code)
+            source.write_text(code)
         obj = out / (original.stem + ".o")
         subprocess.run([link[0], "-I", str(source_root), "-I", str(original.parent), *flags,
                         "-c", str(source), "-o", str(obj)],

@@ -245,6 +245,25 @@ namespace cubool {
                       const MatrixBase* const* right, size_t count);
 #endif
 
+#ifdef CUBOOL_WITH_CUDA
+    bool probeCudaRectangles(const MatrixBase& middle, const MatrixBase& rows,
+                             const MatrixBase& columns, index* flags, size_t count);
+#endif
+
+    bool Matrix::probeRectangles(const Matrix& rows, const Matrix& columns, index* flags, size_t count) const {
+        CHECK_RAISE_ERROR(rows.getNrows() == count && columns.getNrows() == count &&
+                          rows.getNcols() == getNrows() && columns.getNcols() == getNcols(),
+                          InvalidArgument, "Incompatible selector dimensions");
+#ifdef CUBOOL_WITH_CUDA
+        commitCache();
+        rows.commitCache();
+        columns.commitCache();
+        return probeCudaRectangles(*mHnd, *rows.mHnd, *columns.mHnd, flags, count);
+#else
+        return false;
+#endif
+    }
+
     void Matrix::accumulateBatch(Matrix* const* results, const Matrix* const* left,
                                  const Matrix* const* right, size_t count) {
 #ifdef CUBOOL_WITH_CUDA

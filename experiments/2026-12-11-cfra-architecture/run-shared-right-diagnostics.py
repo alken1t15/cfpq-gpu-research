@@ -120,6 +120,7 @@ def main():
     parser.add_argument("--checkpoint", type=Path, help="Verified build with sources-*.tar.gz extracted to --base-tree")
     parser.add_argument("--base-tree", type=Path)
     parser.add_argument("--trial", type=Path)
+    parser.add_argument("--witness-phases", action="store_true", help="Mark probe and delta phase submission ranges")
     parser.add_argument("--link-trial", action="store_true",
                         help="Use the trial CMake build when the candidate needs new cuBool symbols")
     parser.add_argument("--checker", type=Path, help="Compiled check-large-reference.cpp for large exports")
@@ -152,7 +153,8 @@ def main():
         work = Path(work)
         builds = {}
         for name, (source, build, library_build) in variants.items():
-            binary = RUNNER["relink"](source, work / name, diagnostic=True, profile=profile, build=build)
+            binary = RUNNER["relink"](source, work / name, diagnostic=True, profile=profile, build=build,
+                                      witness_phases=args.witness_phases)
             lib = library_build / "cuBool/cubool/libcubool.so"
             git_args = ["git"]
             if name == "baseline" and not args.checkpoint:

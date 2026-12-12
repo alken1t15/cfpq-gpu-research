@@ -813,6 +813,16 @@ CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_MxM(
         cuBool_Matrix right,
         cuBool_Hints  hints);
 
+/**
+ * For each query q return whether there is an entry (u,v) of middle
+ * with rows(q,u) and columns(q,v) both present. The selector matrices
+ * have count rows. flags is a host array of count indices, one 0 or 1
+ * per query. Returns NOT_IMPLEMENTED if the CUDA path is unavailable.
+ */
+CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_ProbeRectangles(
+        cuBool_Matrix middle, cuBool_Matrix rows, cuBool_Matrix columns,
+        cuBool_Index* flags, cuBool_Index count);
+
 enum { CUBOOL_MXM_SHARED_RIGHT_LIMIT = 16 };
 
 /**

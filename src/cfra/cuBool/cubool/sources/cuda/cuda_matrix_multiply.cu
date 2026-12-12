@@ -24,6 +24,7 @@
 
 #include <cuda/cuda_matrix.hpp>
 #include <nsparse/spgemm.h>
+#include <algorithm>
 #include <array>
 
 namespace cubool {
@@ -76,6 +77,71 @@ namespace cubool {
         }
 #endif
         spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
+    }
+
+    // One block per rectangle. Selectors are compact CSR lists of endpoints,
+    // so the Cartesian products never need to be materialized.
+    static __global__ void probeRectanglesKernel(const index* offsets, const index* cols,
+            const index* leftOffsets, const index* left, const index* rightOffsets,
+            const index* right, index* flags) {
+        const auto q = blockIdx.x;
+        const auto a = leftOffsets[q], b = rightOffsets[q];
+        const auto width = rightOffsets[q + 1] - b;
+        const auto pairs = static_cast<unsigned long long>(leftOffsets[q + 1] - a) * width;
+        bool found = false;
+        for (unsigned long long p = threadIdx.x; p < pairs && !found; p += blockDim.x) {
+            const auto row = left[a + p / width];
+            const auto target = right[b + p % width];
+            auto lo = offsets[row];
+            const auto end = offsets[row + 1];
+            auto hi = end;
+            while (lo < hi) {
+                const auto mid = lo + (hi - lo) / 2;
+                if (cols[mid] < target)
+                    lo = mid + 1;
+                else
+                    hi = mid;
+            }
+            found = lo < end && cols[lo] == target;
+        }
+        const int hit = __syncthreads_or(found);
+        if (threadIdx.x == 0)
+            flags[q] = hit != 0;
+    }
+
+    bool probeCudaRectangles(const MatrixBase& middle, const MatrixBase& rows,
+                             const MatrixBase& columns, index* flags, size_t count) {
+#ifdef CUDA_API_PER_THREAD_DEFAULT_STREAM
+        return false;
+#else
+        const auto* d = dynamic_cast<const CudaMatrix*>(&middle);
+        const auto* a = dynamic_cast<const CudaMatrix*>(&rows);
+        const auto* b = dynamic_cast<const CudaMatrix*>(&columns);
+        if (!d || !a || !b || &d->mInstance != &a->mInstance || &d->mInstance != &b->mInstance)
+            return false;
+        if (d->isMatrixEmpty() || a->isMatrixEmpty() || b->isMatrixEmpty()) {
+            std::fill_n(flags, count, 0);
+            return true;
+        }
+        const auto bytes = count * sizeof(index);
+        auto workspace = d->mInstance.acquireSpgemmWorkspace(bytes);
+        if (!workspace.data)
+            return false;
+        auto* output = static_cast<index*>(workspace.data);
+        const auto& delta = d->mMatrixImpl;
+        const auto& lhs = a->mMatrixImpl;
+        const auto& rhs = b->mMatrixImpl;
+        probeRectanglesKernel<<<static_cast<unsigned>(count), 128>>>(
+            delta.m_row_index.data().get(), delta.m_col_index.data().get(),
+            lhs.m_row_index.data().get(), lhs.m_col_index.data().get(),
+            rhs.m_row_index.data().get(), rhs.m_col_index.data().get(), output);
+        auto status = cudaGetLastError();
+        if (status == cudaSuccess)
+            status = cudaMemcpy(flags, output, bytes, cudaMemcpyDeviceToHost);
+        if (status != cudaSuccess)
+            throw std::runtime_error(cudaGetErrorString(status));
+        return true;
+#endif
     }
 
     bool tryCudaBatch(MatrixBase* const* results, const MatrixBase* const* left,

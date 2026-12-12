@@ -24,6 +24,22 @@
 
 #include <cuBool_Common.hpp>
 
+cuBool_Status cuBool_Matrix_ProbeRectangles(
+        cuBool_Matrix middle, cuBool_Matrix rows, cuBool_Matrix columns,
+        cuBool_Index* flags, cuBool_Index count) {
+    CUBOOL_BEGIN_BODY
+    CUBOOL_VALIDATE_LIBRARY
+    CUBOOL_ARG_NOT_NULL(middle)
+    CUBOOL_ARG_NOT_NULL(rows)
+    CUBOOL_ARG_NOT_NULL(columns)
+    CUBOOL_ARG_NOT_NULL(flags)
+    if (!reinterpret_cast<const cubool::Matrix*>(middle)->probeRectangles(
+            *reinterpret_cast<const cubool::Matrix*>(rows),
+            *reinterpret_cast<const cubool::Matrix*>(columns), flags, count))
+        return CUBOOL_STATUS_NOT_IMPLEMENTED;
+    CUBOOL_END_BODY
+}
+
 cuBool_Status cuBool_MxM(
         cuBool_Matrix result,
         cuBool_Matrix left,

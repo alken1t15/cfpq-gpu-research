@@ -229,6 +229,105 @@ std::vector<BinaryRule> reuse_java_prefixes(const CnfGrammar& grammar, const Lab
     return rules;
 }
 
+// A private X in X -> L D, Y -> X R (or X -> D R, Y -> L X) can
+// contribute only through L D R. The static selectors for a rule contain
+// the columns of L and rows of R. Their Cartesian product stays implicit.
+struct WitnessGroup {
+    using Handle = std::unique_ptr<std::remove_pointer_t<cuBool_Matrix>, decltype(&cuBool_Matrix_Free)>;
+    std::string source;
+    Handle rows{nullptr, &cuBool_Matrix_Free}, columns{nullptr, &cuBool_Matrix_Free};
+    std::vector<size_t> rules;
+    std::vector<cuBool_Index> flags;
+};
+
+std::vector<WitnessGroup> plan_witnesses(const CnfGrammar& grammar, const LabeledGraph& graph,
+        const std::vector<BinaryRule>& rules, const std::vector<std::pair<std::string, std::string>>& chains) {
+    using Symbol = std::string_view;
+    constexpr size_t min_group = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
+    if (rules.size() < min_group * 2) return {};
+    const auto& labels = graph.edges_by_label();
+    const auto& derived = grammar.nonterminals();
+    std::unordered_set<Symbol> excluded{grammar.start_symbol()}, defined;
+    for (const auto& a : grammar.epsilon_rules()) excluded.insert(a);
+    for (const auto& [a, b] : grammar.terminal_rules()) excluded.insert(a);
+    for (const auto& [a, b] : chains) {
+        excluded.insert(a);
+        excluded.insert(b);
+    }
+    std::unordered_map<Symbol, const BinaryRule*> consumer;
+    for (const auto& rule : rules) {
+        const auto& [a, b, c] = rule;
+        if (!defined.insert(a).second) excluded.insert(a);
+        if (!consumer.try_emplace(b, &rule).second) excluded.insert(b);
+        if (!consumer.try_emplace(c, &rule).second) excluded.insert(c);
+    }
+
+    using Edges = std::vector<LabeledGraph::Edge>;
+    struct Query { size_t rule; const Edges* left; const Edges* right; };
+    std::map<std::string, std::vector<Query>> groups;
+    for (size_t i = 0; i < rules.size(); ++i) {
+        const auto& [x, b, c] = rules[i];
+        const auto it = consumer.find(x);
+        if (excluded.contains(x) || it == consumer.end() || labels.contains(x)) continue;
+        const auto& [y, u, v] = *it->second;
+        const auto& left = x == u ? b : u;
+        const auto& right = x == u ? v : c;
+        const auto& source = x == u ? c : b;
+        if (derived.contains(left) || derived.contains(right) || !derived.contains(source) ||
+            labels.contains(source)) continue;
+        const auto l = labels.find(left), r = labels.find(right);
+        if (l == labels.end() || r == labels.end() || l->second.empty() || r->second.empty()) continue;
+        groups[source].push_back({i, &l->second, &r->second});
+    }
+
+    // Limit preprocessing and probes even for large or skewed grammars.
+    // Unselected rules continue to use the ordinary scheduler.
+    size_t remaining = 1u << 20;
+    constexpr size_t max_rectangle = 128u * 1024;
+    std::vector<WitnessGroup> result;
+    for (const auto& [source, queries] : groups) {
+        if (queries.size() < min_group || remaining < min_group) continue;
+        WitnessGroup group;
+        group.source = source;
+        std::vector<cuBool_Index> starts, ends, lrow, lcol, rrow, rcol;
+        const auto gather = [](const Edges& edges, auto field, auto& indices) {
+            indices.clear();
+            for (const auto& edge : edges) indices.push_back(edge.*field);
+            std::sort(indices.begin(), indices.end());
+            indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+        };
+        size_t cost = 0;
+        for (const auto& q : queries) {
+            if (q.left->size() > max_rectangle || q.right->size() > max_rectangle) continue;
+            gather(*q.left, &LabeledGraph::Edge::dst, starts);
+            gather(*q.right, &LabeledGraph::Edge::src, ends);
+            if (starts.size() > std::min(max_rectangle, remaining - cost) / ends.size()) continue;
+            cost += starts.size() * ends.size();
+            const auto id = static_cast<cuBool_Index>(group.rules.size());
+            group.rules.push_back(q.rule);
+            lrow.insert(lrow.end(), starts.size(), id);
+            lcol.insert(lcol.end(), starts.begin(), starts.end());
+            rrow.insert(rrow.end(), ends.size(), id);
+            rcol.insert(rcol.end(), ends.begin(), ends.end());
+        }
+        if (group.rules.size() < min_group) continue;
+        const auto count = static_cast<cuBool_Index>(group.rules.size());
+        const auto build = [&](auto& handle, auto& row, auto& col) {
+            cuBool_Matrix matrix = nullptr;
+            CB_CHECK(cuBool_Matrix_New(&matrix, count, graph.num_vertices()));
+            handle.reset(matrix);
+            CB_CHECK(cuBool_Matrix_Build(matrix, row.data(), col.data(),
+                     static_cast<cuBool_Index>(row.size()), CUBOOL_HINT_VALUES_SORTED | CUBOOL_HINT_NO_DUPLICATES));
+        };
+        build(group.rows, lrow, lcol);
+        build(group.columns, rrow, rcol);
+        group.flags.resize(count);
+        remaining -= cost;
+        result.push_back(std::move(group));
+    }
+    return result;
+}
+
 struct EndpointProjection {
     std::unordered_set<std::string> symbols;
     std::vector<cuBool_Index> endpoints;
@@ -532,16 +631,36 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         by_right.clear();
     };
 
+    auto witnesses = start_relation_only ? plan_witnesses(grammar, graph, complex_rules, chains)
+                                         : std::vector<WitnessGroup>{};
+    std::vector<unsigned char> skip(witnesses.empty() ? 0 : complex_rules.size());
+
     int iter = 0;
     while (true) {
         iter++;
 
         MatrixStore tmp(n);
+        // A probe refers only to the current DM. L and R have deltas only
+        // in round one, when M(D) starts empty and can receive only DM(D).
+        std::fill(skip.begin(), skip.end(), 0);
+        for (auto& group : witnesses) {
+            if (DM.is_empty(group.source)) continue;
+            const auto status = cuBool_Matrix_ProbeRectangles(DM.get(group.source),
+                    group.rows.get(), group.columns.get(), group.flags.data(),
+                    static_cast<cuBool_Index>(group.flags.size()));
+            if (status == CUBOOL_STATUS_NOT_IMPLEMENTED) continue;
+            CB_CHECK(status);
+            for (size_t j = 0; j < group.rules.size(); ++j)
+                skip[group.rules[j]] = !group.flags[j];
+        }
+
         bool rows_ready = false;
         bool fth_ready = false;
         bool name_push_ready = false;
 
-        for (auto& [a, b, c] : complex_rules) {
+        for (size_t i = 0; i < complex_rules.size(); ++i) {
+            if (!skip.empty() && skip[i]) continue;
+            const auto& [a, b, c] = complex_rules[i];
             if (M.is_empty(b) || DM.is_empty(c)) continue;
 
             cuBool_Matrix mb = M.get(b);
@@ -611,7 +730,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
         bool columns_ready = false;
         bool return_columns_ready = false;
-        for (auto& [a, b, c] : complex_rules) {
+        for (size_t i = 0; i < complex_rules.size(); ++i) {
+            if (!skip.empty() && skip[i]) continue;
+            const auto& [a, b, c] = complex_rules[i];
             if (DM.is_empty(b) || M.is_empty(c)) continue;
 
             cuBool_Matrix dmb = DM.get(b);
