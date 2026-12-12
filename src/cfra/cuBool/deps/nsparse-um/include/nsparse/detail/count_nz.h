@@ -133,7 +133,9 @@ struct count_nz_functor_t {
 
     util::resize_and_fill_max(hash_table, candidate_count);
 
-    count_nz_block_row_large<index_type><<<size, Border::config_t::block_size>>>(
+    const size_t shared_bytes = n_cols <= large_row_bit_limit
+        ? ((n_cols + 31) / 32) * sizeof(unsigned int) : 0;
+    count_nz_block_row_large<index_type><<<size, Border::config_t::block_size, shared_bytes>>>(
         n_cols, a_row_idx.data(), a_col_idx.data(),
         b_row_idx.data(), b_col_idx.data(), aka_fail_stat.data(), hash_table_offsets.data(),
         hash_table.data());

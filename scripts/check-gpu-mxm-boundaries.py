@@ -35,6 +35,13 @@ def cases():
         yield f'sparse-left-empty-{m}', (m, 3, 33), left, {(2, 32)}
     right = {(0, 4096)} | {(1, col) for col in range(4097)}
     yield 'sparse-left-global-bin', (4096, 2, 4097), {(1, 0), (4095, 1)}, right
+    # Repeated columns from different warps, unset holes, partial final word,
+    # append-only segments in the same grid, and the direct global fallback.
+    for n in (8191, 8192, 8193, 65535, 65536, 65537):
+        a = {(0, 0), (0, 1), (1, 2), (2, 3), (3, 0), (3, 1), (3, 2)}
+        b = {(v, w) for v in (0, 1) for w in range(n) if w % 4 != 1}
+        b |= {(2, w) for w in range(4097)} | {(3, n - 1), (1, n - 1)}
+        yield f'long-row-bits-{n}', (4, 4, n), a, b
     for left_nnz in (2048, 2049):
         m = 128 * left_nnz
         left = {(128 * i + 127, i % 2) for i in range(left_nnz)}

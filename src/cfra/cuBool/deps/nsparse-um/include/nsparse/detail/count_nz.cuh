@@ -28,6 +28,9 @@ __global__ void count_unique_global_row(
     counts[rows[blockIdx.x]] = total;
 }
 
+// A direct-address row needs one shared bit per column, up to 8 KiB per block.
+constexpr unsigned int large_row_bit_limit = 65536;
+
 template <typename T>
 __global__ void count_nz_block_row_large(
     T n_cols, thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
@@ -35,12 +38,6 @@ __global__ void count_nz_block_row_large(
     thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<const T> global_table_offsets,
     thrust::device_ptr<T> global_table) {
   __shared__ T next_slot;
-
-  if (threadIdx.x == 0) {
-    next_slot = 0;
-  }
-
-  __syncthreads();
 
   auto rid = blockIdx.x;
   auto wid = threadIdx.x / warpSize;
@@ -50,6 +47,43 @@ __global__ void count_nz_block_row_large(
   T table_sz = global_table_offsets[rid + 1] - offset;
 
   assert(table_sz <= n_cols);
+
+  // Every thread in this block owns the same row. Only direct tables have
+  // a slot for every column; shorter segments keep the append path below.
+  extern __shared__ unsigned int seen[];
+  if (table_sz == n_cols && n_cols <= large_row_bit_limit) {
+    const unsigned int words = (n_cols + 31) / 32;
+    for (unsigned int word = threadIdx.x; word < words; word += blockDim.x)
+      seen[word] = 0;
+    __syncthreads();
+
+    const T row = rows_in_bins[rid];
+    for (size_t j = size_t(rpt_a[row]) + wid; j < rpt_a[row + 1]; j += warpCount) {
+      const T inner = col_a[j];
+      const T end = rpt_b[inner + 1];
+      for (size_t k = size_t(rpt_b[inner]) + i; k < end; k += warpSize) {
+        const T col = col_b[k];
+        atomicOr(seen + (col >> 5), 1u << (col & 31));
+      }
+    }
+    __syncthreads();
+
+    // One writer per word, including its set bits in the last partial word.
+    // Unused slots keep the sentinel installed by resize_and_fill_max.
+    for (unsigned int word = threadIdx.x; word < words; word += blockDim.x) {
+      for (unsigned int bits = seen[word]; bits; bits &= bits - 1) {
+        const T col = word * 32 + __ffs(bits) - 1;
+        global_table[offset + col] = col;
+      }
+    }
+    return;
+  }
+
+  if (threadIdx.x == 0) {
+    next_slot = 0;
+  }
+
+  __syncthreads();
 
   rid = rows_in_bins[rid];  // permutation
 
