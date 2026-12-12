@@ -1,0 +1,13 @@
+{
+  "extractor": "cc02cf0e7d32914d5b4f432810f1b2891432f3aade8a1944c66a04142fbef604",
+  "checker": "f9956677886dada201d74432ec83f738d0ae3f74f04c2b8027d9ec064493bff8",
+  "libraries": {
+    "/root/cfpq-homka/local/lib/libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
+    "/root/cfpq-homka/local/lib/liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
+    "/root/cfpq-homka/local/lib/liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5"
+  },
+  "timings_sha256": "f03922d1dacc2b385a639c5433d4be019191521757fd61bd675c57560d353e23",
+  "cpu_as_mib": 6400,
+  "candidate_tag": "row-bits",
+  "timeout": 300
+}
