@@ -828,6 +828,16 @@ CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_MxM_AccumulateSharedRight(
         cuBool_Index count);
 
 /**
+ * Accumulates left[i] x right[i] into result[i] in index order. All three
+ * arrays contain count handles. Same size limit and alias rules as above.
+ */
+CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_MxM_AccumulateBatch(
+        const cuBool_Matrix* result,
+        const cuBool_Matrix* left,
+        const cuBool_Matrix* right,
+        cuBool_Index count);
+
+/**
  * Performs result = left x right evaluation, where source '+' and 'x' are boolean semiring operations.
  * Formally: column vector `right` multiplied to the matrix `left`. The result is column vector.
  *

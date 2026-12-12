@@ -78,25 +78,22 @@ namespace cubool {
         spgemmFunctor.accumulate(mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl);
     }
 
-    bool tryCudaSharedRight(MatrixBase* const* results, const MatrixBase* const* left,
-                            const MatrixBase& right, size_t count) {
+    bool tryCudaBatch(MatrixBase* const* results, const MatrixBase* const* left,
+                      const MatrixBase* const* right, size_t count) {
 #ifdef CUDA_API_PER_THREAD_DEFAULT_STREAM
         return false;
 #else
         using Spgemm = nsparse::spgemm_functor_t<bool, index, CudaMatrix::DeviceAlloc<index>>;
-        const auto* b = dynamic_cast<const CudaMatrix*>(&right);
-        if (!b || b->isMatrixEmpty())
-            return false;
-
         constexpr auto limit = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
         std::array<CudaMatrix*, limit> destinations;
-        std::array<const CudaMatrix*, limit> inputs;
+        std::array<const CudaMatrix*, limit> inputs, rights;
         const auto counter_count = count * Spgemm::bin_count;
         size_t workspace_slots = counter_count;
         for (size_t i = 0; i < count; ++i) {
             inputs[i] = dynamic_cast<const CudaMatrix*>(left[i]);
             destinations[i] = dynamic_cast<CudaMatrix*>(results[i]);
-            if (!inputs[i] || !destinations[i])
+            rights[i] = dynamic_cast<const CudaMatrix*>(right[i]);
+            if (!inputs[i] || !destinations[i] || !rights[i] || rights[i]->isMatrixEmpty())
                 return false;
             const auto nnz = inputs[i]->mMatrixImpl.m_vals;
             if (nnz == 0 || nnz > 2048 || nnz > inputs[i]->getNrows() / 128 ||
@@ -107,7 +104,7 @@ namespace cubool {
             workspace_slots += 4 * nnz;
         }
 
-        auto workspace = b->mInstance.acquireSpgemmWorkspace(workspace_slots * sizeof(index));
+        auto workspace = inputs[0]->mInstance.acquireSpgemmWorkspace(workspace_slots * sizeof(index));
         if (!workspace.data)
             return false;
 
@@ -125,13 +122,13 @@ namespace cubool {
             for (size_t i = 0; i < count; ++i) {
                 const auto offset = i * Spgemm::bin_count;
                 prepared[i] = {permutation, counters + offset, host_bins.data() + offset};
-                Spgemm::prepare(inputs[i]->mMatrixImpl, b->mMatrixImpl, prepared[i]);
+                Spgemm::prepare(inputs[i]->mMatrixImpl, rights[i]->mMatrixImpl, prepared[i]);
                 permutation += 4 * inputs[i]->mMatrixImpl.m_vals;
             }
             check(cudaMemcpy(host_bins.data(), counters.get(), counter_bytes, cudaMemcpyDeviceToHost));
             for (size_t i = 0; i < count; ++i) {
                 Spgemm spgemm;
-                spgemm.accumulate(destinations[i]->mMatrixImpl, inputs[i]->mMatrixImpl, b->mMatrixImpl,
+                spgemm.accumulate(destinations[i]->mMatrixImpl, inputs[i]->mMatrixImpl, rights[i]->mMatrixImpl,
                                   prepared[i].permutation, &prepared[i]);
             }
         } catch (...) {

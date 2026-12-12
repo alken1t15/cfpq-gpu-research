@@ -471,25 +471,6 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     };
     std::unordered_map<cuBool_Matrix, size_t> by_right;
     std::vector<SharedRight> groups;
-    const auto flush_products = [](MatrixStore& tmp, const SharedRight& group) {
-        constexpr size_t limit = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
-        for (size_t offset = 0; offset < group.products.size(); offset += limit) {
-            std::array<cuBool_Matrix, limit> results, left;
-            const auto count = std::min(limit, group.products.size() - offset);
-            for (size_t i = 0; i < count; ++i) {
-                const auto& product = group.products[offset + i];
-                results[i] = tmp.get_ensure(*product.symbol);
-                left[i] = product.left;
-                tmp.invalidate(*product.symbol);
-            }
-            if (count == 1) {
-                CB_CHECK(cuBool_MxM(results[0], left[0], group.right, CUBOOL_HINT_ACCUMULATE));
-            } else {
-                CB_CHECK(cuBool_MxM_AccumulateSharedRight(results.data(), left.data(), group.right,
-                                                         static_cast<cuBool_Index>(count)));
-            }
-        }
-    };
     const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
                                       cuBool_Matrix right, cuBool_Index left_nnz) {
         if (left_nnz > 2048 || left_nnz > n / 128 || n > (1u << 18) - 9) {
@@ -505,8 +486,48 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     const auto finish_phase = [&](MatrixStore& tmp) {
         // The operands belong to M and DM. All writes are unions into tmp.
         // Finish reading this version of M before merging or releasing a delta.
-        for (const auto& group : groups)
-            flush_products(tmp, group);
+        constexpr size_t limit = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
+        std::array<cuBool_Matrix, limit> results, left, right;
+        size_t used = 0;
+        const auto flush = [&](bool shared) {
+            if (used == 1) {
+                CB_CHECK(cuBool_MxM(results[0], left[0], right[0], CUBOOL_HINT_ACCUMULATE));
+            } else if (shared) {
+                CB_CHECK(cuBool_MxM_AccumulateSharedRight(results.data(), left.data(), right[0],
+                                                         static_cast<cuBool_Index>(used)));
+            } else {
+                CB_CHECK(cuBool_MxM_AccumulateBatch(results.data(), left.data(), right.data(),
+                                                   static_cast<cuBool_Index>(used)));
+            }
+            used = 0;
+        };
+        const auto append = [&](const Product& product, cuBool_Matrix rhs) {
+            results[used] = tmp.get_ensure(*product.symbol);
+            tmp.invalidate(*product.symbol);
+            left[used] = product.left;
+            right[used++] = rhs;
+        };
+        // Keep shared-right batches intact. A singleton (including the last
+        // element of a group of 16k+1) can share its readback with other tails.
+        // Only unions into tmp change order. No input is updated in this phase.
+        for (const auto& group : groups) {
+            const auto count = group.products.size();
+            const auto end = count - (count % limit == 1);
+            for (size_t i = 0; i < end; ++i) {
+                append(group.products[i], group.right);
+                if (used == limit || i + 1 == end)
+                    flush(true);
+            }
+        }
+        for (const auto& group : groups) {
+            if (group.products.size() % limit == 1) {
+                append(group.products.back(), group.right);
+                if (used == limit)
+                    flush(false);
+            }
+        }
+        if (used != 0)
+            flush(false);
         groups.clear();
         by_right.clear();
     };

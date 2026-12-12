@@ -120,8 +120,12 @@ def main():
     parser.add_argument("--checkpoint", type=Path, help="Verified build with sources-*.tar.gz extracted to --base-tree")
     parser.add_argument("--base-tree", type=Path)
     parser.add_argument("--trial", type=Path)
+    parser.add_argument("--link-trial", action="store_true",
+                        help="Use the trial CMake build when the candidate needs new cuBool symbols")
     parser.add_argument("--checker", type=Path, help="Compiled check-large-reference.cpp for large exports")
     args = parser.parse_args()
+    if args.link_trial and not args.trial:
+        parser.error("--link-trial requires --trial")
     out = args.out.resolve()
     out.mkdir(parents=True)
 
@@ -139,7 +143,7 @@ def main():
         baseline = args.checkpoint.resolve()
         variants = {
             "baseline": (args.base_tree.resolve(), installed, baseline),
-            "candidate": (ROOT, installed, args.trial.resolve()),
+            "candidate": (ROOT, args.trial.resolve() if args.link_trial else installed, args.trial.resolve()),
         }
     known = {row["graph"]: row for row in map(json.loads, (
         HERE / "cuda-sparse-left-mxm-workspace-paired.jsonl").read_text().splitlines())}

@@ -65,8 +65,8 @@ namespace cubool {
 
     private:
         friend class CudaVector;
-        friend bool tryCudaSharedRight(MatrixBase* const* results, const MatrixBase* const* left,
-                                       const MatrixBase& right, size_t count);
+        friend bool tryCudaBatch(MatrixBase* const* results, const MatrixBase* const* left,
+                                 const MatrixBase* const* right, size_t count);
 
         void resizeStorageToDim() const;
         void clearAndResizeStorageToDim() const;

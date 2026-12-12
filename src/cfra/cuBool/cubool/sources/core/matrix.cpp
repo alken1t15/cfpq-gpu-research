@@ -241,38 +241,40 @@ namespace cubool {
     }
 
 #ifdef CUBOOL_WITH_CUDA
-    bool tryCudaSharedRight(MatrixBase* const* results, const MatrixBase* const* left,
-                            const MatrixBase& right, size_t count);
+    bool tryCudaBatch(MatrixBase* const* results, const MatrixBase* const* left,
+                      const MatrixBase* const* right, size_t count);
 #endif
 
-    void Matrix::accumulateSharedRight(Matrix* const* results, const Matrix* const* left,
-                                       const Matrix& right, size_t count) {
+    void Matrix::accumulateBatch(Matrix* const* results, const Matrix* const* left,
+                                 const Matrix* const* right, size_t count) {
 #ifdef CUBOOL_WITH_CUDA
         MatrixBase* destinations[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
         const MatrixBase* inputs[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        const MatrixBase* rights[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
         bool independent = count > 1;
         for (size_t i = 0; i < count; ++i) {
-            CHECK_RAISE_ERROR(left[i]->getNcols() == right.getNrows() &&
+            CHECK_RAISE_ERROR(left[i]->getNcols() == right[i]->getNrows() &&
                               results[i]->getNrows() == left[i]->getNrows() &&
-                              results[i]->getNcols() == right.getNcols(),
-                              InvalidArgument, "Incompatible dimensions for shared-right multiplication");
-            independent = independent && results[i] != &right &&
+                              results[i]->getNcols() == right[i]->getNcols(),
+                              InvalidArgument, "Incompatible dimensions for batched multiplication");
+            independent = independent && std::find(right, right + count, results[i]) == right + count &&
                           std::find(left, left + count, results[i]) == left + count;
         }
         if (independent) {
-            right.commitCache();
             for (size_t i = 0; i < count; ++i) {
+                right[i]->commitCache();
+                rights[i] = right[i]->mHnd;
                 left[i]->commitCache();
                 results[i]->commitCache();
                 inputs[i] = left[i]->mHnd;
                 destinations[i] = results[i]->mHnd;
             }
-            if (tryCudaSharedRight(destinations, inputs, *right.mHnd, count))
+            if (tryCudaBatch(destinations, inputs, rights, count))
                 return;
         }
 #endif
         for (size_t i = 0; i < count; ++i)
-            results[i]->multiply(*left[i], right, true, false);
+            results[i]->multiply(*left[i], *right[i], true, false);
     }
 
     void Matrix::kronecker(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {
