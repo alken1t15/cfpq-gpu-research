@@ -2,10 +2,27 @@
 #include <cmath>
 #include <ostream>
 #include <thrust/device_vector.h>
+#include <thrust/scan.h>
 
 
 namespace nsparse {
 namespace util {
+
+// Allocators without a private scan buffer keep the standard Thrust path.
+template <typename Alloc, typename T>
+auto try_row_scan(const Alloc& alloc, T* data, size_t count, int)
+    -> decltype(alloc.tryScanRowOffsets(data, count)) {
+  return alloc.tryScanRowOffsets(data, count);
+}
+
+template <typename Alloc, typename T>
+bool try_row_scan(const Alloc&, T*, size_t, ...) { return false; }
+
+template <typename Vector>
+void scan_row_offsets(Vector& v) {
+  if (!try_row_scan(v.get_allocator(), thrust::raw_pointer_cast(v.data()), v.size(), 0))
+    thrust::exclusive_scan(v.begin(), v.end(), v.begin());
+}
 
 template <typename T>
 struct bucket_info_t {

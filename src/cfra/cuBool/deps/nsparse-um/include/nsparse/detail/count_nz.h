@@ -361,8 +361,7 @@ struct count_nz_functor_t {
       if (status != cudaSuccess)
         throw std::runtime_error(cudaGetErrorString(status));
     }
-    thrust::exclusive_scan(products_per_row.begin(), products_per_row.end(),
-                           products_per_row.begin());
+    util::scan_row_offsets(products_per_row);
 
     return {std::move(products_per_row), std::move(global_hash_table_state),
             std::move(owned_permutation), permutation, std::move(host_bin_size), std::move(host_bin_offset), false};

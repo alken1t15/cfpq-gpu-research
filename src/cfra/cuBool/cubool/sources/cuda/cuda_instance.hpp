@@ -56,6 +56,7 @@ namespace cubool {
             void* data = nullptr;
         };
         SpgemmWorkspace acquireSpgemmWorkspace(size_t bytes);
+        bool tryScanRowOffsets(index* counts, size_t count);
 
         void queryDeviceCapabilities(cuBool_DeviceCaps& deviceCaps) const;
 
@@ -76,6 +77,10 @@ namespace cubool {
         void* mSpgemmWorkspace = nullptr;
         size_t mSpgemmCapacity = 0;
         int mSpgemmDevice = -1;
+
+        std::mutex mScanMutex;
+        void* mScanWorkspace = nullptr;
+        int mScanDevice = -1;
 
         static volatile CudaInstance* gInstance;
     };

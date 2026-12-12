@@ -96,7 +96,7 @@ struct unique_merge_functor_t {
       mergeSmallRows<false, index_type><<<blocks, threads>>>(
           rows, rpt_a.data().get(), col_a.data().get(), rpt_b.data().get(), col_b.data().get(),
           rpt_c.data().get(), nullptr);
-      thrust::exclusive_scan(rpt_c.begin(), rpt_c.end(), rpt_c.begin());
+      util::scan_row_offsets(rpt_c);
       container_t<index_type> col_c(rpt_c.back());
       mergeSmallRows<true, index_type><<<blocks, threads>>>(
           rows, rpt_a.data().get(), col_a.data().get(), rpt_b.data().get(), col_b.data().get(),
@@ -150,7 +150,7 @@ struct unique_merge_functor_t {
     exec_merge_count(rpt_a, col_a, rpt_b, col_b, rpt_c, permutation_buffer, host_offsets, host_sizes,
                      std::tuple<Borders...>{});
 
-    thrust::exclusive_scan(rpt_c.begin(), rpt_c.end(), rpt_c.begin());
+    util::scan_row_offsets(rpt_c);
 
     container_t<index_type> col_c(rpt_c.back());
 

@@ -84,6 +84,10 @@ namespace cubool {
                 mInstanceRef.deallocateOnGpu(p.get());
             }
 
+            __host__ bool tryScanRowOffsets(index* data, size_t count) const {
+                return mInstanceRef.tryScanRowOffsets(data, count);
+            }
+
         private:
             CudaInstance &mInstanceRef;
         };

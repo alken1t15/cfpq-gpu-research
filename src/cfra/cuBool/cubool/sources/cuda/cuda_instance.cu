@@ -26,6 +26,8 @@
 #include <core/error.hpp>
 #include <cstring>
 #include <cuda/cuda_instance.hpp>
+#include <cub/device/device_scan.cuh>
+#include <limits>
 #include <string>
 
 namespace cubool {
@@ -43,7 +45,54 @@ namespace cubool {
 
         if (mSpgemmWorkspace != nullptr)
             cudaFree(mSpgemmWorkspace);
+        if (mScanWorkspace != nullptr)
+            cudaFree(mScanWorkspace);
         gInstance = nullptr;
+    }
+
+    bool CudaInstance::tryScanRowOffsets(index* counts, size_t count) {
+#ifdef CUDA_API_PER_THREAD_DEFAULT_STREAM
+        return false;
+#else
+        constexpr size_t capacity = 8192;
+        if (mMemoryType != Default || !count || count > std::numeric_limits<int>::max())
+            return false;
+
+        // The SpGEMM workspace can still hold the permutation of this product
+        // and prepared rows of later products in the same batch.
+        std::unique_lock<std::mutex> guard(mScanMutex, std::try_to_lock);
+        if (!guard.owns_lock())
+            return false;
+        int device = -1;
+        if (cudaGetDevice(&device) != cudaSuccess || (mScanWorkspace && mScanDevice != device))
+            return false;
+        const auto scan = [&](void* scratch, size_t& bytes) {
+            const auto status = cub::DeviceScan::ExclusiveSum(
+                scratch, bytes, counts, counts, static_cast<int>(count));
+            if (status != cudaSuccess)
+                RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+        };
+        size_t bytes = 0;
+        scan(nullptr, bytes);
+        if (bytes > capacity)
+            return false;
+        if (!mScanWorkspace) {
+            void* ptr = nullptr;
+            const auto status = cudaMalloc(&ptr, capacity);
+            if (status == cudaErrorMemoryAllocation) {
+                cudaGetLastError();
+                return false;
+            }
+            if (status != cudaSuccess)
+                RAISE_ERROR(MemOpFailed, cudaGetErrorString(status));
+            mScanWorkspace = ptr;
+            mScanDevice = device;
+        }
+        // A later scan on the same legacy stream cannot overtake this one.
+        // Consumers either read the last offset or enqueue work on this stream.
+        scan(mScanWorkspace, bytes);
+        return true;
+#endif
     }
 
     CudaInstance::SpgemmWorkspace CudaInstance::acquireSpgemmWorkspace(size_t bytes) {

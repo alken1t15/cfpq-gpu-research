@@ -71,10 +71,10 @@ namespace cubool {
                     nvals = a.m_vals - removed;
                     offsets.resize(offsetCount);
                     if (nvals != 0)
-                        thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
+                        nsparse::util::scan_row_offsets(offsets);
                 } else {
                     launch<false>(a, b, offsets, nullptr, blocks);
-                    thrust::exclusive_scan(offsets.begin(), offsets.end(), offsets.begin());
+                    nsparse::util::scan_row_offsets(offsets);
                     nvals = offsets.back();
                 }
                 ContainerType<IndexType> columns(nvals);
