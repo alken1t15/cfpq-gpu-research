@@ -3,12 +3,13 @@
 set -euo pipefail
 suite=experiments/2026-12-11-cfra-architecture
 out=${ROW_CACHE_OUT:-data/flpq-all/architecture-2026-12-11/row-cache}
-base=build/gpu-cache-base
-trial=build/gpu-cache-trial
+base=${ROW_CACHE_BASE:-build/gpu-cache-base}
+trial=${ROW_CACHE_TRIAL:-build/gpu-cache-trial}
+installed_sha=${ROW_CACHE_SHA:-$suite/row-scan-installed.sha256}
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock 9
 check() {
-    sha256sum -c "$suite/row-scan-installed.sha256"
+    sha256sum -c "$installed_sha"
     sha256sum -c "$out/base.sha256"
     sha256sum -c "$out/candidate.sha256"
     git diff --exit-code "$(cat "$out/trial-source.txt")" -- src/cfra/src src/cfra/cuBool/cubool/sources \
@@ -16,6 +17,10 @@ check() {
 }
 diag=(--checkpoint "$base" --base-tree "$out/base-src" --trial "$trial" --link-trial)
 pair=(--baseline "$base/cfra" --candidate "$trial/cfra")
+if [[ ${ROW_CACHE_SAME_EXE:-0} == 1 ]]; then
+    # Compare only the two shared libraries with the same verified executable.
+    pair=(--baseline "$base/cfra" --candidate "$base/cfra" --candidate-library-dir "$trial/cuBool/cubool")
+fi
 check
 for step in "$@"; do
     echo "$(date -Is) $step"

@@ -4,6 +4,9 @@
 #include <nsparse/detail/meta.h>
 #include <nsparse/detail/util.h>
 
+#include <new>
+#include <type_traits>
+#include <thrust/version.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
@@ -29,10 +32,13 @@ __global__ void mergeSmallRows(size_t rows, const T* ra, const T* ca,
       value = cb[j++];
       if (i < end_a && ca[i] == value) ++i;
     }
-    if (emit) cc[pos] = value;
+    if (emit) ::new (cc + pos) T(value);
     ++pos;
   }
-  if (!emit) rc[row] = pos;
+  if (!emit) {
+    ::new (rc + row) T(pos);  // Includes empty rows.
+    if (row == 0) ::new (rc + rows) T(0);  // Last input to the exclusive scan.
+  }
 }
 
 template <typename index_type, typename alloc_type>
@@ -92,16 +98,19 @@ struct unique_merge_functor_t {
     if (rows && col_a.size() <= small_limit && col_b.size() <= small_limit - col_a.size()) {
       constexpr unsigned threads = 128;
       const auto blocks = static_cast<unsigned>((rows + threads - 1) / threads);
-      container_t<index_type> rpt_c(rows + 1, 0);
+      small_merge_output counts(rows + 1);
       mergeSmallRows<false, index_type><<<blocks, threads>>>(
           rows, rpt_a.data().get(), col_a.data().get(), rpt_b.data().get(), col_b.data().get(),
-          rpt_c.data().get(), nullptr);
+          counts.storage(), nullptr);
+      auto rpt_c = counts.finish();
       util::scan_row_offsets(rpt_c);
-      container_t<index_type> col_c(rpt_c.back());
+      // Both passes walk the same immutable rows. The second constructs exactly
+      // [rpt_c[row], rpt_c[row + 1]) for each row, without reading the output.
+      small_merge_output columns(rpt_c.back());
       mergeSmallRows<true, index_type><<<blocks, threads>>>(
           rows, rpt_a.data().get(), col_a.data().get(), rpt_b.data().get(), col_b.data().get(),
-          rpt_c.data().get(), col_c.data().get());
-      return {std::move(rpt_c), std::move(col_c)};
+          rpt_c.data().get(), columns.storage());
+      return {std::move(rpt_c), columns.finish()};
     }
 
     bin_metadata.resize(2 * bin_count);
@@ -161,6 +170,40 @@ struct unique_merge_functor_t {
   }
 
  private:
+  // Thrust 2.3.2 (CUDA 12.4) has no public no-init constructor. Keep the
+  // protected storage access local to the two kernels that construct every
+  // element. Other versions keep the ordinary initialized vector path.
+  class small_merge_output : private container_t<index_type> {
+    using vector_type = container_t<index_type>;
+    static_assert(std::is_unsigned<index_type>::value, "CSR index must be unsigned");
+    const size_t count;
+
+   public:
+    explicit small_merge_output(size_t n) : count(n) {
+#if THRUST_VERSION == 200302
+      if (n) this->m_storage.allocate(n);
+#else
+      this->resize(n);
+#endif
+    }
+
+    index_type* storage() {
+#if THRUST_VERSION == 200302
+      return count ? this->m_storage.data().get() : nullptr;
+#else
+      return count ? this->data().get() : nullptr;
+#endif
+    }
+
+    vector_type finish() {
+#if THRUST_VERSION == 200302
+      // The writer is queued in the same stream as subsequent readers.
+      this->m_size = count;
+#endif
+      return std::move(static_cast<vector_type&>(*this));
+    }
+  };
+
   container_t<index_type> bin_metadata;
   container_t<index_type> permutation_buffer;
 };
