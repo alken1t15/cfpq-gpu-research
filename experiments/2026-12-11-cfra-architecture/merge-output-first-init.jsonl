@@ -1,0 +1,12 @@
+{"pair": 1, "preinit": false, "driver_ns": 1415, "init_ns": 853713304, "total_ns": 853714719, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 1, "preinit": true, "driver_ns": 256258722, "init_ns": 14142123, "total_ns": 270400845, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 2, "preinit": true, "driver_ns": 259710267, "init_ns": 17096109, "total_ns": 276806376, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 2, "preinit": false, "driver_ns": 727, "init_ns": 280466306, "total_ns": 280467033, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 3, "preinit": false, "driver_ns": 1554, "init_ns": 285040841, "total_ns": 285042395, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 3, "preinit": true, "driver_ns": 292589887, "init_ns": 14254081, "total_ns": 306843968, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 4, "preinit": true, "driver_ns": 262614231, "init_ns": 14742277, "total_ns": 277356508, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 4, "preinit": false, "driver_ns": 1290, "init_ns": 268970849, "total_ns": 268972139, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 5, "preinit": false, "driver_ns": 845, "init_ns": 242089052, "total_ns": 242089897, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 5, "preinit": true, "driver_ns": 259602831, "init_ns": 13848606, "total_ns": 273451437, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 6, "preinit": true, "driver_ns": 264746754, "init_ns": 14869215, "total_ns": 279615969, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
+{"pair": 6, "preinit": false, "driver_ns": 745, "init_ns": 292270223, "total_ns": 292270968, "library": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"}
