@@ -1,6 +1,7 @@
 #include <thrust/host_vector.h>
 #pragma once
 #include <nsparse/detail/fill_nz.cuh>
+#include <nsparse/detail/csr_output.h>
 #include <nsparse/detail/util.h>
 #include <nsparse/detail/meta.h>
 #include <nsparse/detail/count_nz.h>
@@ -22,7 +23,7 @@ struct fill_nz_functor_t {
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
-      const thrust::host_vector<index_type>& bin_size, container_t<index_type>& col_idx,
+      const thrust::host_vector<index_type>& bin_size, index_type* col_idx,
       const container_t<index_type>& row_idx, std::tuple<Borders...>) {
     constexpr index_type pwarp = 4;
     EXPAND_SIDE_EFFECTS(
@@ -31,7 +32,7 @@ struct fill_nz_functor_t {
              <<<util::div(bin_size[Borders::bin_index] * pwarp, (uint)Borders::config_t::block_size), Borders::config_t::block_size>>>(
                  a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
-                 permutation + bin_offset[Borders::bin_index], col_idx.data(),
+                 permutation + bin_offset[Borders::bin_index], col_idx,
                  row_idx.data(), bin_size[Borders::bin_index])
              : void()));
   }
@@ -41,7 +42,7 @@ struct fill_nz_functor_t {
       const container_t<index_type>& a_col_idx, const container_t<index_type>& a_row_idx,
       const container_t<index_type>& b_col_idx, const container_t<index_type>& b_row_idx,
       thrust::device_ptr<const index_type> permutation, const thrust::host_vector<index_type>& bin_offset,
-      const thrust::host_vector<index_type>& bin_size, container_t<index_type>& col_idx,
+      const thrust::host_vector<index_type>& bin_size, index_type* col_idx,
       const container_t<index_type>& row_idx, std::tuple<Borders...>) {
     static_assert(meta::all_of<(Borders::config_t::block_size % 32 == 0)...>);
 
@@ -50,7 +51,7 @@ struct fill_nz_functor_t {
              <<<(index_type)bin_size[Borders::bin_index], Borders::config_t::block_size>>>(
                  a_row_idx.data(), a_col_idx.data(),
                  b_row_idx.data(), b_col_idx.data(),
-                 permutation + bin_offset[Borders::bin_index], col_idx.data(),
+                 permutation + bin_offset[Borders::bin_index], col_idx,
                  row_idx.data())
                                           : void()));
   }
@@ -69,7 +70,11 @@ struct fill_nz_functor_t {
     if (values_count == 0)
       return {};
 
-    container_t<index_type> col_idx(values_count, std::numeric_limits<index_type>::max());
+    // Every row owns a disjoint CSR interval. The two shared-memory kernels
+    // write sorted prefixes and the global kernel emits the same unique keys
+    // that were counted. Only the output may skip initialization.
+    detail::csr_output<container_t<index_type>> columns(values_count, std::numeric_limits<index_type>::max());
+    auto col_idx = columns.storage();
 
     // The candidate count bounds the number of unique columns in each row.
     // Reuse the count phase's bins. Global rows are copied from its sorted buffer.
@@ -81,23 +86,16 @@ struct fill_nz_functor_t {
                    count.permutation, count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::block_row, Borders...>);
 
-    return col_idx;
+    const auto& state = count.global_hash_table_state;
+    const auto hashed_rows = state.hashed_row_indices.size();
+    if (hashed_rows) {
+      constexpr index_type block_sz = 256;
+      filter_hash_table<index_type, block_sz><<<hashed_rows, block_sz>>>(
+          count.row_index.data(), state.hash_table.data(), state.hashed_row_offsets.data(),
+          state.hashed_row_indices.data(), col_idx);
+    }
+    return columns.finish();
   }
 };
-
-template <typename index_type, typename alloc_type>
-void reuse_global_hash_table(
-    const thrust::device_vector<index_type, alloc_type>& row_idx,
-    thrust::device_vector<index_type, alloc_type>& col_idx,
-    const typename count_nz_functor_t<index_type, alloc_type>::global_hash_table_state_t& state) {
-  constexpr index_type block_sz = 256;
-  auto hashed_row_count = state.hashed_row_indices.size();
-
-  if (hashed_row_count > 0) {
-    filter_hash_table<index_type, block_sz><<<hashed_row_count, block_sz>>>(
-        row_idx.data(), state.hash_table.data(), state.hashed_row_offsets.data(),
-        state.hashed_row_indices.data(), col_idx.data());
-  }
-}
 
 }  // namespace nsparse

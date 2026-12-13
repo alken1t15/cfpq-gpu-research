@@ -1,5 +1,6 @@
 #pragma once
 
+#include <new>
 #include <thrust/device_ptr.h>
 
 #include <nsparse/detail/bitonic.cuh>
@@ -15,7 +16,7 @@ __global__ void filter_hash_table(thrust::device_ptr<const T> row_index,
                                   thrust::device_ptr<const T> hash_table,
                                   thrust::device_ptr<const T> hash_table_offsets,
                                   thrust::device_ptr<const T> rows_in_table,
-                                  thrust::device_ptr<T> col_index) {
+                                  T* col_index) {
   constexpr T hash_invalidated = std::numeric_limits<T>::max();
   auto i = blockIdx.x;
   T hash_table_size = hash_table_offsets[i + 1] - hash_table_offsets[i];
@@ -27,7 +28,7 @@ __global__ void filter_hash_table(thrust::device_ptr<const T> row_index,
 
   if (expected_size == hash_table_size) {
     for (size_t j = threadIdx.x; j < hash_table_size; j += block_size)
-      col_index[col_offset + j] = hash_table[hash_table_offset + j];
+      ::new (col_index + col_offset + j) T(hash_table[hash_table_offset + j]);
     return;
   }
 
@@ -42,7 +43,7 @@ __global__ void filter_hash_table(thrust::device_ptr<const T> row_index,
     T position, total;
     Scan(storage).ExclusiveSum(keep, position, total);
     if (keep)
-      col_index[col_offset + written + position] = value;
+      ::new (col_index + col_offset + written + position) T(value);
     written += total;
     __syncthreads();
   }
@@ -104,7 +105,7 @@ template <typename T, unsigned int table_sz>
 __global__ void fill_nz_block_row(
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
-    thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> rows_col,
+    thrust::device_ptr<const T> rows_in_bins, T* rows_col,
     thrust::device_ptr<const T> rows_col_offset) {
   constexpr T hash_invalidated = std::numeric_limits<T>::max();
 
@@ -158,7 +159,7 @@ __global__ void fill_nz_block_row(
   for (auto i = threadIdx.x; i < table_sz; i += blockDim.x) {
     T val = hash_table[i];
     if (val != hash_invalidated) {
-      rows_col[global_col_offset + i] = val;
+      ::new (rows_col + global_col_offset + i) T(val);
     }
   }
 }
@@ -167,7 +168,7 @@ template <typename T, T pwarp, T block_sz, T max_per_row>
 __global__ void fill_nz_pwarp_row(
     thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
     thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
-    thrust::device_ptr<const T> rows_in_bins, thrust::device_ptr<T> rows_col,
+    thrust::device_ptr<const T> rows_in_bins, T* rows_col,
     thrust::device_ptr<const T> rows_col_offset, T n_rows) {
   constexpr T hash_invalidated = std::numeric_limits<T>::max();
 
@@ -231,7 +232,7 @@ __global__ void fill_nz_pwarp_row(
   for (auto j = i; j < max_per_row; j += pwarp) {
     T val = hash_table[local_rid * max_per_row + j];
     if (val != hash_invalidated) {
-      rows_col[global_col_offset + j] = val;
+      ::new (rows_col + global_col_offset + j) T(val);
     }
   }
 }

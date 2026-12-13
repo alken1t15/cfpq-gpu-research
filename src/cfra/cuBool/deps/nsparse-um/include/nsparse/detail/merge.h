@@ -5,8 +5,7 @@
 #include <nsparse/detail/util.h>
 
 #include <new>
-#include <type_traits>
-#include <thrust/version.h>
+#include <nsparse/detail/csr_output.h>
 #include <thrust/device_ptr.h>
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
@@ -170,39 +169,7 @@ struct unique_merge_functor_t {
   }
 
  private:
-  // Thrust 2.3.2 (CUDA 12.4) has no public no-init constructor. Keep the
-  // protected storage access local to the two kernels that construct every
-  // element. Other versions keep the ordinary initialized vector path.
-  class small_merge_output : private container_t<index_type> {
-    using vector_type = container_t<index_type>;
-    static_assert(std::is_unsigned<index_type>::value, "CSR index must be unsigned");
-    const size_t count;
-
-   public:
-    explicit small_merge_output(size_t n) : count(n) {
-#if THRUST_VERSION == 200302
-      if (n) this->m_storage.allocate(n);
-#else
-      this->resize(n);
-#endif
-    }
-
-    index_type* storage() {
-#if THRUST_VERSION == 200302
-      return count ? this->m_storage.data().get() : nullptr;
-#else
-      return count ? this->data().get() : nullptr;
-#endif
-    }
-
-    vector_type finish() {
-#if THRUST_VERSION == 200302
-      // The writer is queued in the same stream as subsequent readers.
-      this->m_size = count;
-#endif
-      return std::move(static_cast<vector_type&>(*this));
-    }
-  };
+  using small_merge_output = detail::csr_output<container_t<index_type>>;
 
   container_t<index_type> bin_metadata;
   container_t<index_type> permutation_buffer;

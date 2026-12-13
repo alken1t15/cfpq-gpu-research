@@ -101,8 +101,6 @@ namespace nsparse {
                 return {};
             }
 
-            reuse_global_hash_table(res.row_index, col_index, res.global_hash_table_state);
-
             //    validate_order<index_type><<<rows, 128>>>(res.row_index.data(), col_index.data());
             //    validate_order<index_type><<<rows, 128>>>(c.m_row_index.data(), c.m_col_index.data());
 
