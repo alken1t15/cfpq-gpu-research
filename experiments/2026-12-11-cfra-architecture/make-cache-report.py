@@ -1,4 +1,4 @@
-"""Reproduce the FLPQ comparison for the cuBool cache and small merge from the archived logs.
+"""Reproduce the FLPQ comparison for the cuBool cache, merge and product from the archived logs.
 
 Requires Python 3, ReportLab and Arial (Windows) or Liberation Sans (Linux).
 """
@@ -20,6 +20,7 @@ from reportlab.pdfgen import canvas
 HERE = Path(__file__).resolve().parent
 # SHA256 prefix, experiment, date and immutable protocol revision.
 REPORTS = {
+    "fddcf44d": ("product-output", "14 декабря 2026 года", "85a576616f14f58385d5956d393b2b79e5c7b892"),
     "ad37801b": ("row-cache-lazy", "12 декабря 2026 года", "08f584d276c8d1a958d58b4e7286a4b44b47243e"),
     "2865595c": ("merge-output", "14 декабря 2026 года", "b280dfa9152c211ff997ddf2eac04e3e5088396c"),
 }
@@ -56,7 +57,9 @@ def wall(rows, variant):
 
 def measurements(tag, version):
     # Keep the original checks for hashes, execution order, pairs and profiles.
-    check = ["verify-merge-output.py"] if tag == "merge-output" else ["verify-row-cache.py", "--lazy"]
+    check = {"merge-output": ["verify-merge-output.py"],
+             "product-output": ["verify-merge-output.py", "--product"],
+             "row-cache-lazy": ["verify-row-cache.py", "--lazy"]}[tag]
     for command in (check,
                     ["summarize-fastmatrix.py", f"fastmatrix-{tag}"]):
         subprocess.run([sys.executable, "-X", "utf8", *command], cwd=HERE,
@@ -94,10 +97,11 @@ def measurements(tag, version):
                     raise ValueError(g)
                 a, b = wall(rows, "cpu"), wall(rows, "gpu")
             table[g] = (category, g, integer(ref["pairs"]), a, b)
-    if {g for _, g, _, a, b in table.values() if a and a > b} != {"unigraph_3", "arch", "jsonpath"}:
+    if tag != "product-output" and {g for _, g, _, a, b in table.values() if a and a > b} != {
+            "unigraph_3", "arch", "jsonpath"}:
         raise ValueError("Update the analysis of CPU and GPU results")
     profiles = load(f"{tag}-api")
-    api = "cudaStreamSynchronize_v3020" if tag == "merge-output" else "cudaMalloc_v3020"
+    api = "cudaStreamSynchronize_v3020" if tag != "row-cache-lazy" else "cudaMalloc_v3020"
     calls = [sum(r["variants"][side]["api"][api]["calls"] for r in profiles)
              for side in ("baseline", "candidate")]
     return table, before, after, calls, hashes
@@ -156,8 +160,15 @@ def draw(pdf, tag, date, protocol, table, before, after, calls, hashes):
 
     a, b = total(3), total(4)
     line(50, 538, f"Сумма медиан по 15 графам составила {fmt(a)} с на CPU и {fmt(b)} с на GPU.", 11, True)
-    y = para(557, f"В сумме GPU потратил на {fmt(100 * (1 - b / a), 2)}% меньше времени. Он оказался быстрее "
-             "на трёх графах — unigraph_3, arch и jsonpath. На остальных 12 графах быстрее CPU.", 10, 13.8)
+    if tag == "product-output":
+        wins = [g for _, g, _, cpu, gpu in table.values() if cpu and cpu > gpu]
+        direction = "меньше" if b < a else "больше"
+        y = para(557, f"В сумме GPU потратил на {fmt(100 * abs(1 - b / a), 2)}% {direction} времени. "
+                 f"GPU выиграл на {len(wins)} из 15 графов ({', '.join(wins)}). "
+                 f"На остальных {15 - len(wins)} графах быстрее CPU.", 10, 13.8)
+    else:
+        y = para(557, f"В сумме GPU потратил на {fmt(100 * (1 - b / a), 2)}% меньше времени. Он оказался быстрее "
+                 "на трёх графах — unigraph_3, arch и jsonpath. На остальных 12 графах быстрее CPU.", 10, 13.8)
     y = para(y + 9, "Для каждого из 15 графов обе программы запустили по одному разу для прогрева и по два раза "
              "для измерения. Порядок запуска чередовали. Время включает чтение файлов, инициализацию, "
              "вычисления и завершение процесса. Суммы рассчитаны до округления.", 10, 13.8)
@@ -173,8 +184,9 @@ def draw(pdf, tag, date, protocol, table, before, after, calls, hashes):
     footer(1)
 
     line(50, 73, "Почему результаты различаются", 21, True)
-    para(99.35, "На диаграмме показаны все три графа, где выиграл GPU, и три примера, где быстрее CPU. "
-         "Чем левее точка, тем меньше времени занял запуск программы.")
+    description = ("На диаграмме показаны шесть примеров из таблицы. " if tag == "product-output" else
+                   "На диаграмме показаны все три графа, где выиграл GPU, и три примера, где быстрее CPU. ")
+    para(99.35, description + "Чем левее точка, тем меньше времени занял запуск программы.")
     line(64, 151, "Полное время запуска CFPQ", 15.5, True)
     line(64, 168, "Медианы двух измерений в секундах, логарифмическая шкала", 9.4)
 
@@ -196,17 +208,36 @@ def draw(pdf, tag, date, protocol, table, before, after, calls, hashes):
             x = xpos(t)
             pdf.setFillColor(HexColor(color))
             pdf.circle(x, HEIGHT - y, 2.7, fill=1, stroke=0)
+            if tag == "product-output":
+                pdf.setFillColor(HexColor("#ffffff"))
+                pdf.rect(x + 4, HEIGHT - y - 5, pdfmetrics.stringWidth(fmt(t), "Body", 9.2) + 3,
+                         10, stroke=0, fill=1)
             line(x + 5.6, y + 3.1, fmt(t), 9.2, ink=color)
             y += 13.4
 
     line(50, 451, "Как один граф влияет на общий результат", 13, True)
     a, b = total(3, "unigraph_3"), total(4, "unigraph_3")
-    y = para(473, f"На unigraph_3 GPU быстрее CPU в {ratio('unigraph_3')} раза, на arch — в {ratio('arch')} раза, "
-             f"на jsonpath — в {ratio('jsonpath')} раза. Без unigraph_3 на оставшихся 14 графах сумма медиан "
-             f"составляет {fmt(a)} с на CPU и {fmt(b)} с на GPU. В этом случае GPU тратит на "
-             f"{fmt(100 * (b / a - 1), 2)}% больше времени.")
+    if tag == "product-output":
+        cpu, gpu = table["unigraph_3"][-2:]
+        direction = "меньше" if b < a else "больше"
+        y = para(473, f"На unigraph_3 время сократилось с {fmt(cpu)} с на CPU до {fmt(gpu)} с на GPU. "
+                 f"Экономия на этом графе составила {fmt(cpu - gpu)} с. "
+                 f"Без него на 14 графах CPU потратил {fmt(a)} с, а GPU — {fmt(b)} с. "
+                 f"На этих задачах GPU затратил на {fmt(100 * abs(b / a - 1), 2)}% {direction} времени, чем CPU.")
+    else:
+        y = para(473, f"На unigraph_3 GPU быстрее CPU в {ratio('unigraph_3')} раза, на arch — в {ratio('arch')} раза, "
+                 f"на jsonpath — в {ratio('jsonpath')} раза. Без unigraph_3 на оставшихся 14 графах сумма медиан "
+                 f"составляет {fmt(a)} с на CPU и {fmt(b)} с на GPU. В этом случае GPU тратит на "
+                 f"{fmt(100 * (b / a - 1), 2)}% больше времени.")
     line(50, y + 15, "Что изменилось в cuBool", 13, True)
-    if tag == "merge-output":
+    if tag == "product-output":
+        previous = "2865595c"
+        y = para(y + 37, "При булевом умножении матриц cuBool заранее вычисляет длины строк. "
+                 "Ядра CUDA записывают номера столбцов сразу на свои места. Теперь библиотека "
+                 "пропускает предварительное заполнение выходного массива и ожидание этой операции.")
+        y = para(y + 5, f"На 17 графах, включая gson, число ожиданий потока снизилось с {integer(calls[0])} "
+                 f"до {integer(calls[1])}. Пик выделенной видеопамяти не изменился ни на одном графе.", 10, 13.6)
+    elif tag == "merge-output":
         previous = "ad37801b"
         y = para(y + 37, "При слиянии двух матриц с суммарным числом элементов до 8 192 ядра CUDA "
                  "сразу записывают длины строк и номера столбцов. Раньше перед каждой из этих операций "
