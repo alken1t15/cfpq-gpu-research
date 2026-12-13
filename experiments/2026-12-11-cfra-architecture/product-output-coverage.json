@@ -1,0 +1,8 @@
+{
+  "coverage.log": "456 products passed, including CSR contents and allocation addresses",
+  "fallback.log": "456 products passed, including CSR contents and allocation addresses",
+  "coverage-merge.log": "140 full CSR checks passed, including counts before scan and addresses",
+  "base-source.txt": "29c939c3148cb606fadc8c666c5f86c745a496df",
+  "trial-source.txt": "efb9c3b385c4904735970aec5c47b38aa9c1cfa3",
+  "headers.sha256": "c018830c88af8520627d17e78a48f4dad4a0f8051124582d6f40dbe892aa67ff  src/cfra/cuBool/deps/nsparse-um/include/nsparse/spgemm.h\ndc5663209f21873de9ff7cec40dd6bfdca04c93982bb357a9f200709120c87cc  src/cfra/cuBool/deps/nsparse-um/include/nsparse/detail/merge.h"
+}

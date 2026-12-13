@@ -1,5 +1,6 @@
-"""Audit the small-merge output experiment. --extract reads local Nsight files."""
+"""Audit the small-merge or SpGEMM output experiment. --extract reads local Nsight files."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from statistics import median
@@ -10,7 +11,9 @@ HERE = Path(__file__).resolve().parent
 COMMON = runpy.run_path(str(HERE / "verify-row-cache.py"))
 SIDES, PASSES, REPEATS = (COMMON[k] for k in ("SIDES", "PASSES", "REPEATS"))
 require, group, table = (COMMON[k] for k in ("require", "group", "table"))
+PRODUCT = False
 TAG = "merge-output"
+PREVIOUS = "row-cache-lazy"
 BASE = "471a619bd9542ce7a3ab0b5bfcb2c7d5b2ff52dc"
 TRIAL = "5ec9e176ef814f186458b55584d8323c97a41d53"
 
@@ -25,6 +28,27 @@ def read(name):
 
 def manifest(name):
     return json.loads((HERE / f"{TAG}-{name}-builds.json").read_text())
+
+
+def next_writer(path, expected):
+    """Wait after a fill followed by an output writer, in host submission order."""
+    with path.open("rb") as f:
+        require(hashlib.file_digest(f, "sha256").hexdigest() == expected, str(path))
+    sql = runpy.run_path(str(HERE / "cache-fill-timeline.py"))["SQL"]
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        events = db.execute(sql).fetchall()
+    result = {}
+    for key in ("fill_nz_pwarp_row", "fill_nz_block_row", "filter_hash_table"):
+        waits = [b - a for a, b, _, _, n in events if "nsparse::" + key + "<" in (n or "")]
+        result[key] = [len(waits), sum(waits)]
+    return result
+
+
+def prior(root):
+    for r in lines(HERE / "merge-output-api.jsonl"):
+        g = r["graph"]
+        path, = root.glob(f"*/{g}/candidate/cuda.sqlite")
+        print(json.dumps(dict(graph=g, **next_writer(path, r["variants"]["candidate"]["sqlite_sha256"]))))
 
 
 def extract(root):
@@ -43,6 +67,8 @@ def extract(root):
                             sum(s.value LIKE '%mergeSmallRows<(bool)1%')
                         FROM CUPTI_ACTIVITY_KIND_KERNEL k JOIN StringIds s ON s.id=k.demangledName
                     """).fetchone()
+                if PRODUCT:
+                    report["next_writer"] = next_writer(path, report["sqlite_sha256"])
                 variants[k] = dict(report, kernels=total, fills=fills, count=count, emit=emit)
             print(json.dumps(dict(graph=g, variants=variants)), flush=True)
 
@@ -51,7 +77,11 @@ def profile(rows):
     reports = {r["graph"]: r["variants"] for r in read("api")}
     require(len(reports) == len(rows) == 17, "profile count")
     totals = [dict() for _ in SIDES]
-    print("| Граф | Слияния | Заполнения | Ядра | Ожидания потока | cudaMalloc | D2H | Пик, байт |")
+    if PRODUCT:
+        predicted = {r.pop("graph"): r for r in read("prior")}
+        require(predicted.keys() == reports.keys(), "prior graphs")
+    operation = "Заполнений до записи" if PRODUCT else "Слияния"
+    print(f"| Граф | {operation} | Заполнения | Ядра | Ожидания потока | cudaMalloc | D2H | Пик, байт |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|")
     for r in rows:
         g = r["graph"]
@@ -71,9 +101,16 @@ def profile(rows):
                 totals[i][name] = max(prev, n) if name == "peak" else prev + n
         a, b = values
         require(a["emit"] == b["emit"], g)
+        removed = 2 * a["emit"]
+        if PRODUCT:
+            before, after = [reports[g][k]["next_writer"] for k in SIDES]
+            require({k: v[0] for k, v in predicted[g].items()} == {k: v[0] for k, v in before.items()}, g)
+            removed = sum(v[0] for v in before.values())
+            require(not any(v[0] for v in after.values()), (g, after))
+            require(all(a[k] == b[k] for k in set(a) - {"fills", "kernels", "cudaStreamSynchronize"}), g)
         for key in ("fills", "kernels", "cudaStreamSynchronize"):
-            require(a[key] - b[key] == 2 * a["emit"], (g, key, a, b))
-        print(f"| {g} | {a['emit']} |", " | ".join(
+            require(a[key] - b[key] == removed, (g, key, a, b))
+        print(f"| {g} | {removed if PRODUCT else a['emit']} |", " | ".join(
             f"{a[k]} → {b[k]}" if a[k] != b[k] else str(a[k])
             for k in ("fills", "kernels", "cudaStreamSynchronize", "cudaMalloc", "d2h", "peak")), "|")
     print(json.dumps(totals))
@@ -90,11 +127,15 @@ def micro(builds):
         for k in SIDES:
             record = pair["variants"][k]
             require(record["sha256"] == builds[k]["library_sha256"], k)
+            if PRODUCT:
+                require([(x["rows"], x["size"], x["overlap"]) for x in record["cases"]]
+                        == runpy.run_path(str(HERE / "bench-merge-output.py"))["PRODUCTS"], "micro cases")
             for case in record["cases"]:
                 label = (case["rows"], case["size"], case["overlap"])
                 samples.setdefault(label, {side: [] for side in SIDES})[k].append(case["ns"] / case["calls"] / 1000)
     require(len(samples) == 6, "microbench coverage")
-    print("| Строк | Элементов входа | Совпадение | До, мкс | После, мкс | Δ |")
+    print("| Строк | Длина строки B | Дубликаты | До, мкс | После, мкс | Δ |" if PRODUCT else
+          "| Строк | Элементов входа | Совпадение | До, мкс | После, мкс | Δ |")
     print("|---:|---:|---|---:|---:|---:|")
     for (rows, size, overlap), values in samples.items():
         require(all(len(values[k]) == 6 for k in SIDES), "incomplete sample")
@@ -103,9 +144,9 @@ def micro(builds):
 
 
 def audit(before_install):
-    reference = {r["graph"]: r for r in lines(HERE / "row-cache-lazy-exact.jsonl")}
+    reference = {r["graph"]: r for r in lines(HERE / f"{PREVIOUS}-exact.jsonl")}
     require(len(reference) == 17, "graph set")
-    exe, lib = [s.split()[0] for s in (HERE / "row-cache-lazy-installed.sha256").read_text().splitlines()]
+    exe, lib = [s.split()[0] for s in (HERE / f"{PREVIOUS}-installed.sha256").read_text().splitlines()]
     normal = manifest("paired")
     require(normal["source"] == TRIAL, "trial")
     builds = normal["variants"]
@@ -115,6 +156,15 @@ def audit(before_install):
         path = HERE / f"{TAG}-installed.sha256"
         installed = [line.split()[0] for line in path.read_text().splitlines()]
         require(installed == [exe, builds["candidate"]["library_sha256"]], "installed SHA256")
+    if PRODUCT:
+        for side, prefix in zip(SIDES, ("base", "candidate")):
+            saved = (HERE / f"{TAG}-{prefix}.sha256").read_text().splitlines()
+            require(saved[1].split()[0] == builds[side]["library_sha256"], prefix)
+        coverage = json.loads((HERE / f"{TAG}-coverage.json").read_text())
+        require(coverage["base-source.txt"] == BASE and coverage["trial-source.txt"] == TRIAL, "source")
+        require(coverage["coverage.log"].startswith("456 products passed") and
+                coverage["coverage.log"] == coverage["fallback.log"] and
+                coverage["coverage-merge.log"].startswith("140 full CSR checks passed"), "coverage")
     tests = json.loads((HERE / f"{TAG}-tests.json").read_text())
     for name in (("base", "candidate") if before_install else ("base", "candidate", "installed")):
         sha = builds["baseline" if name == "base" else "candidate"]["library_sha256"]
@@ -122,15 +172,32 @@ def audit(before_install):
         for method in ("merge", "scan"):
             require(tests[name][method]["library_sha256"] == sha, name)
             require(tests[name][method]["cases"] == tests["base"][method]["cases"], method)
+        if PRODUCT:
+            require(tests[name]["passed"] == tests[name]["total"] == 178, name)
+            require(tests[name]["merge"]["checks"] == 120 and tests[name]["scan"]["checks"] == 216, name)
+    if PRODUCT:
+        require(tests["stream_test"].startswith("2048 cross-stream reads, 152 boundary checks OK"), "stream")
     timings = {name: read(name) for name in PASSES}
     for repeat, stage in REPEATS.items():
         slow = COMMON["affected"](timings[stage])
         if slow:
             timings[repeat] = read(repeat)
             require(set(group(timings[repeat])) == slow, repeat)
+    if PRODUCT:
+        # Review every graph that triggered a repeat, and any newly slow graph
+        # after pooling the three balanced sweeps. Keep the primary set fixed.
+        pooled = sum((timings[k] for k in PASSES), [])
+        chosen = COMMON["affected"](pooled)
+        for stage in PASSES:
+            chosen.update(COMMON["affected"](timings[stage]))
+        selection = [g for g in group(pooled) if g in chosen]
     for stage in ("review1", "review2"):
         timings[stage] = read(stage)
-        require(set(group(timings[stage])) == {"xz", "luindex", "django", "xz_field_sensitive_alias"}, stage)
+        if PRODUCT:
+            expected = selection if stage == "review1" else selection[::-1]
+            require(list(group(timings[stage])) == expected, (stage, expected))
+        else:
+            require(set(group(timings[stage])) == {"xz", "luindex", "django", "xz_field_sensitive_alias"}, stage)
     names = list(group(timings["paired"]))
     require(list(group(timings["control"])) == names[:-1][::-1] + ["gson"], "reverse order")
     traces = []
@@ -175,13 +242,39 @@ def audit(before_install):
     table("balanced", balanced)
     table("reviews", timings["review1"] + timings["review2"])
     table("all", sum(timings.values(), []))
-    table("without-two", [r for r in balanced if r["graph"] not in ("avrora", "unigraph_3")])
+    if not PRODUCT:
+        table("without-two", [r for r in balanced if r["graph"] not in ("avrora", "unigraph_3")])
     for k in SIDES:
         table("first-" + k, [r for r in balanced if r["order"][0] == k])
     table("elapsed", elapsed, True)
     active = profile(traces)
-    table("with-merge", [r for r in balanced if r["graph"] in active])
     micro(builds)
+    if PRODUCT:
+        # Does the change still help if the largest single gain is left out?
+        for key in ("analysis_seconds", "wall_seconds"):
+            medians = {g: COMMON["numbers"](pairs, key)
+                       for g, pairs in group(balanced).items() if g != "gson"}
+            largest = max(medians, key=lambda g: medians[g][0] - medians[g][1])
+            remaining = [sum(v[i] for g, v in medians.items() if g != largest) for i in range(2)]
+            print(key, "wins", sum(b < a for a, b in medians.values()), "of", len(medians),
+                  "median relative change", f"{median(b/a-1 for a, b in medians.values()):+.2%}",
+                  "excluding", largest, COMMON["entry"](*remaining))
+            for stage in (*PASSES, "balanced"):
+                pairs = timings[stage] if stage in timings else balanced
+                delta = [r["variants"]["candidate"][key] - r["variants"]["baseline"][key]
+                         for r in pairs if r["graph"] != "gson"]
+                print(stage, key, "pair wins", sum(v < 0 for v in delta), "of", len(delta),
+                      "median B-A (s)", round(median(delta), 4))
+        for stage, sample in [("balanced", balanced), ("all", sum(timings.values(), []))]:
+            print(stage, "within-pair median B-A (s), wins out of pairs")
+            for g, pairs in group(sample).items():
+                stats = []
+                for key in ("analysis_seconds", "wall_seconds"):
+                    diff = [r["variants"]["candidate"][key] - r["variants"]["baseline"][key] for r in pairs]
+                    stats.append((round(median(diff), 4), sum(v < 0 for v in diff), len(diff)))
+                print(g, *stats)
+        return
+    table("with-merge", [r for r in balanced if r["graph"] in active])
     phases = read("phases")
     require(len(phases) == 15 and len(group(phases)) == 5, "phase subset")
     print("Medians of host phases in ms")
@@ -207,8 +300,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extract", type=Path)
     parser.add_argument("--before-install", action="store_true")
+    parser.add_argument("--prior", type=Path, help="Local folder with previous merge-output traces")
+    parser.add_argument("--product", action="store_true", help="Audit the SpGEMM experiment")
     args = parser.parse_args()
-    if args.extract:
+    if args.product:
+        PRODUCT = True
+        PREVIOUS, TAG = TAG, "product-output"
+        BASE = "29c939c3148cb606fadc8c666c5f86c745a496df"
+        TRIAL = "efb9c3b385c4904735970aec5c47b38aa9c1cfa3"
+    if args.prior:
+        prior(args.prior)
+    elif args.extract:
         extract(args.extract)
     else:
         audit(args.before_install)

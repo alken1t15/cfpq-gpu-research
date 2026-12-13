@@ -3,14 +3,26 @@
 # change only the CMake linker's runtime search path to the standard build.
 set -euo pipefail
 suite=experiments/2026-12-11-cfra-architecture
-out=data/flpq-all/architecture-2026-12-11/merge-output
-base=build/gpu-output-base
-trial=build/gpu-output-trial
+case "${1:-}" in
+    --product)
+        out=data/flpq-all/architecture-2026-12-11/product-output
+        base=build/gpu-product-base
+        trial=build/gpu-product-trial
+        previous="$suite/merge-output-installed.sha256"
+        ;;
+    "")
+        out=data/flpq-all/architecture-2026-12-11/merge-output
+        base=build/gpu-output-base
+        trial=build/gpu-output-trial
+        previous="$suite/row-cache-lazy-installed.sha256"
+        ;;
+    *) echo "Usage: $0 [--product]" >&2; exit 2 ;;
+esac
 installed=src/cfra/build-gpu-cuda124
 lib=cuBool/cubool/libcubool.so
 exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock 9
-sha256sum -c "$suite/row-cache-lazy-installed.sha256" "$out/base.sha256" "$out/candidate.sha256"
+sha256sum -c "$previous" "$out/base.sha256" "$out/candidate.sha256"
 cmp "$installed/cfra" "$base/cfra"
 cmp "$installed/$lib" "$base/$lib"
 git diff --exit-code "$(cat "$out/trial-source.txt")" -- src/cfra
@@ -20,8 +32,15 @@ test "$(wc -l < "$out/profile/results.jsonl")" = 6
 test "$(wc -l < "$out/control/results.jsonl")" = 34
 test "$(wc -l < "$out/confirm/results.jsonl")" = 34
 test "$(cat "$out/full.exit")" = 0
-test "$(wc -l < "$out/review1/results.jsonl")" = 8
-test "$(wc -l < "$out/review2/results.jsonl")" = 8
+if [[ ${1:-} == --product ]]; then
+    grep -q '^456 products passed' "$out/coverage.log"
+    grep -q '^140 full CSR checks passed' "$out/coverage-merge.log"
+    python3 "$suite/verify-merge-output.py" --product --before-install
+    cmp "$out/candidate.sha256" "$suite/product-output-candidate.sha256"
+else
+    test "$(wc -l < "$out/review1/results.jsonl")" = 8
+    test "$(wc -l < "$out/review2/results.jsonl")" = 8
+fi
 test "$(wc -l < "$out/micro.jsonl")" = 6
 cmp "$out/coverage.log" "$out/fallback.log"
 test "$(wc -l < "$out/extended/results.jsonl")" = 11
@@ -46,7 +65,7 @@ LD_LIBRARY_PATH="$PWD/$trial/cuBool/cubool" ldd "$out/cfra-installed" | grep -F 
 rollback() {
     cp "$base/cfra" "$installed/cfra"
     cp "$base/$lib" "$installed/$lib"
-    sha256sum -c "$suite/row-cache-lazy-installed.sha256"
+    sha256sum -c "$previous"
 }
 trap rollback ERR
 cmake --build "$installed" --target cfra -j2

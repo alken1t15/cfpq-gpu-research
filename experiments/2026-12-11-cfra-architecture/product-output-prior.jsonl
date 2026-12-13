@@ -1,0 +1,17 @@
+{"graph": "avrora", "fill_nz_pwarp_row": [2056, 39045551], "fill_nz_block_row": [4, 57053], "filter_hash_table": [0, 0]}
+{"graph": "jiaozi", "fill_nz_pwarp_row": [3758, 82866740], "fill_nz_block_row": [188, 4236722], "filter_hash_table": [0, 0]}
+{"graph": "jsonpath", "fill_nz_pwarp_row": [11914, 240610615], "fill_nz_block_row": [970, 19030930], "filter_hash_table": [0, 0]}
+{"graph": "gson", "fill_nz_pwarp_row": [1573, 29124770], "fill_nz_block_row": [28, 400443], "filter_hash_table": [0, 0]}
+{"graph": "unigraph_3", "fill_nz_pwarp_row": [36, 40549273], "fill_nz_block_row": [2, 1735930], "filter_hash_table": [1, 13864]}
+{"graph": "apache", "fill_nz_pwarp_row": [452, 122273109], "fill_nz_block_row": [20, 2701246], "filter_hash_table": [0, 0]}
+{"graph": "atom", "fill_nz_pwarp_row": [6, 111470], "fill_nz_block_row": [0, 0], "filter_hash_table": [0, 0]}
+{"graph": "airflow", "fill_nz_pwarp_row": [24, 3286687], "fill_nz_block_row": [0, 0], "filter_hash_table": [0, 0]}
+{"graph": "luindex", "fill_nz_pwarp_row": [1976, 39350372], "fill_nz_block_row": [5, 65593], "filter_hash_table": [0, 0]}
+{"graph": "xz", "fill_nz_pwarp_row": [2723, 58787805], "fill_nz_block_row": [0, 0], "filter_hash_table": [0, 0]}
+{"graph": "xz_field_sensitive_alias", "fill_nz_pwarp_row": [820, 13562026], "fill_nz_block_row": [6, 74146], "filter_hash_table": [0, 0]}
+{"graph": "arch", "fill_nz_pwarp_row": [393, 15384599], "fill_nz_block_row": [12, 264628], "filter_hash_table": [0, 0]}
+{"graph": "django", "fill_nz_pwarp_row": [26, 908222], "fill_nz_block_row": [0, 0], "filter_hash_table": [0, 0]}
+{"graph": "generations", "fill_nz_pwarp_row": [4, 66284], "fill_nz_block_row": [0, 0], "filter_hash_table": [0, 0]}
+{"graph": "leela", "fill_nz_pwarp_row": [3182, 67980803], "fill_nz_block_row": [3, 38124], "filter_hash_table": [0, 0]}
+{"graph": "nab_field_sensitive_alias", "fill_nz_pwarp_row": [887, 16121780], "fill_nz_block_row": [7, 103017], "filter_hash_table": [0, 0]}
+{"graph": "unigraph_1", "fill_nz_pwarp_row": [23, 474960], "fill_nz_block_row": [4, 64011], "filter_hash_table": [0, 0]}
