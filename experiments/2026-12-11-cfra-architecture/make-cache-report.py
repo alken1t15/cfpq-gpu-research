@@ -1,7 +1,8 @@
-"""Reproduce the FLPQ comparison for cuBool ad37801b from the archived logs.
+"""Reproduce the FLPQ comparison for the cuBool cache and small merge from the archived logs.
 
 Requires Python 3, ReportLab and Arial (Windows) or Liberation Sans (Linux).
 """
+import argparse
 import json
 import math
 import subprocess
@@ -17,10 +18,11 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 HERE = Path(__file__).resolve().parent
-OUTPUT = HERE.parents[1] / "output/pdf/cfpq-flpq-comparison-ad37801b.pdf"
-PROTOCOL = ("https://github.com/alken1t15/cfpq-gpu-research/blob/"
-            "08f584d276c8d1a958d58b4e7286a4b44b47243e/experiments/"
-            "2026-12-11-cfra-architecture/row-cache-lazy.md")
+# SHA256 prefix, experiment, date and immutable protocol revision.
+REPORTS = {
+    "ad37801b": ("row-cache-lazy", "12 декабря 2026 года", "08f584d276c8d1a958d58b4e7286a4b44b47243e"),
+    "2865595c": ("merge-output", "14 декабря 2026 года", "b280dfa9152c211ff997ddf2eac04e3e5088396c"),
+}
 CATEGORY = {
     "Биология (UniProt)": ("unigraph_1", "unigraph_3"),
     "Анализ алиасов C": ("apache", "arch"),
@@ -52,23 +54,24 @@ def wall(rows, variant):
     return median(r["variants"][variant]["wall_seconds"] for r in rows)
 
 
-def measurements():
+def measurements(tag, version):
     # Keep the original checks for hashes, execution order, pairs and profiles.
-    for command in (["verify-row-cache.py", "--lazy"],
-                    ["summarize-fastmatrix.py", "fastmatrix-row-cache-lazy"]):
+    check = ["verify-merge-output.py"] if tag == "merge-output" else ["verify-row-cache.py", "--lazy"]
+    for command in (check,
+                    ["summarize-fastmatrix.py", f"fastmatrix-{tag}"]):
         subprocess.run([sys.executable, "-X", "utf8", *command], cwd=HERE,
                        stdout=subprocess.DEVNULL, check=True)
 
-    manifest = json.loads((HERE / "fastmatrix-row-cache-lazy-builds.json").read_text())
-    hashes = [line.split()[0] for line in (HERE / "row-cache-lazy-installed.sha256").read_text().splitlines()]
+    manifest = json.loads((HERE / f"fastmatrix-{tag}-builds.json").read_text())
+    hashes = [line.split()[0] for line in (HERE / f"{tag}-installed.sha256").read_text().splitlines()]
     if (hashes[0] != manifest["gpu"] or hashes[1] not in manifest["libraries"].values()
-            or not hashes[1].startswith("ad37801b") or manifest["repeats"] != 2):
+            or not hashes[1].startswith(version) or manifest["repeats"] != 2):
         raise ValueError("Unexpected CFRA build or sample size")
 
-    exact = {r["graph"]: r["reference"] for r in load("row-cache-lazy-exact")}
-    cpu = {r["graph"]: r for r in load("fastmatrix-row-cache-lazy-exact")}
-    paired = [r for r in load("fastmatrix-row-cache-lazy-paired") if r["phase"] == "measure"]
-    gpu = [r for stage in ("paired", "control", "confirm") for r in load("row-cache-lazy-" + stage)]
+    exact = {r["graph"]: r["reference"] for r in load(f"{tag}-exact")}
+    cpu = {r["graph"]: r for r in load(f"fastmatrix-{tag}-exact")}
+    paired = [r for r in load(f"fastmatrix-{tag}-paired") if r["phase"] == "measure"]
+    gpu = [r for stage in ("paired", "control", "confirm") for r in load(f"{tag}-" + stage)]
     table, before, after = {}, 0, 0
     for category, graphs in CATEGORY.items():
         for g in graphs:
@@ -93,8 +96,9 @@ def measurements():
             table[g] = (category, g, integer(ref["pairs"]), a, b)
     if {g for _, g, _, a, b in table.values() if a and a > b} != {"unigraph_3", "arch", "jsonpath"}:
         raise ValueError("Update the analysis of CPU and GPU results")
-    profiles = load("row-cache-lazy-api")
-    calls = [sum(r["variants"][side]["api"]["cudaMalloc_v3020"]["calls"] for r in profiles)
+    profiles = load(f"{tag}-api")
+    api = "cudaStreamSynchronize_v3020" if tag == "merge-output" else "cudaMalloc_v3020"
+    calls = [sum(r["variants"][side]["api"][api]["calls"] for r in profiles)
              for side in ("baseline", "candidate")]
     return table, before, after, calls, hashes
 
@@ -107,7 +111,7 @@ def fonts():
         pdfmetrics.registerFont(TTFont(name, str(path)))
 
 
-def draw(pdf, table, before, after, calls, hashes):
+def draw(pdf, tag, date, protocol, table, before, after, calls, hashes):
     def line(x, y, text, size=11, bold=False, ink=NAVY, right=False, limit=None):
         font = "Bold" if bold else "Body"
         width = pdfmetrics.stringWidth(text, font, size)
@@ -124,7 +128,7 @@ def draw(pdf, table, before, after, calls, hashes):
         return y
 
     def footer(page):
-        line(50, HEIGHT - 30, "FLPQ_Data 6.0.0   /   12 декабря 2026 года", 9, ink="#536879")
+        line(50, HEIGHT - 30, f"FLPQ_Data 6.0.0   /   {date}", 9, ink="#536879")
         line(550, HEIGHT - 30, str(page), 9, right=True)
         pdf.showPage()
 
@@ -137,7 +141,7 @@ def draw(pdf, table, before, after, calls, hashes):
 
     line(50, 73, "Сравнение CPU и GPU на графах FLPQ", 21, True)
     y = para(99.35, "Восемь категорий FLPQ, по два графа в каждой. На CPU запущен FastMatrix "
-             "(CFL_adv -t -efbl), на GPU — CFRA incremental с cuBool ad37801b. В таблице приведены "
+             f"(CFL_adv -t -efbl), на GPU — CFRA incremental с cuBool {hashes[1][:8]}. В таблице приведены "
              "медианы полного времени запуска в секундах.")
     if y > 145:
         raise ValueError("Introduction is too long")
@@ -202,39 +206,55 @@ def draw(pdf, table, before, after, calls, hashes):
              f"составляет {fmt(a)} с на CPU и {fmt(b)} с на GPU. В этом случае GPU тратит на "
              f"{fmt(100 * (b / a - 1), 2)}% больше времени.")
     line(50, y + 15, "Что изменилось в cuBool", 13, True)
-    y = para(y + 37, "cuBool хранит до 16 свободных блоков видеопамяти общим объёмом до 1 МиБ. "
-             "При запросе того же размера она может выдать готовый блок. Событие CUDA для синхронизации "
-             "создаётся при первом повторном использовании памяти.")
-    y = para(y + 5, f"На 17 графах, включая gson, число вызовов cudaMalloc и cudaFree снизилось "
-             f"со {integer(calls[0])} до {integer(calls[1])} для каждой функции. "
-             "Число явных синхронизаций осталось прежним.", 10, 13.6)
+    if tag == "merge-output":
+        previous = "ad37801b"
+        y = para(y + 37, "При слиянии двух матриц с суммарным числом элементов до 8 192 ядра CUDA "
+                 "сразу записывают длины строк и номера столбцов. Раньше перед каждой из этих операций "
+                 "Thrust заполнял массив нулями и ждал завершения записи.")
+        y = para(y + 5, f"В 17 профилях, включая gson, число ожиданий потока снизилось с {integer(calls[0])} "
+                 f"до {integer(calls[1])}. Пик выделенной видеопамяти не изменился ни на одном графе.", 10, 13.6)
+    else:
+        previous = "9dc812e0"
+        y = para(y + 37, "cuBool хранит до 16 свободных блоков видеопамяти общим объёмом до 1 МиБ. "
+                 "При запросе того же размера она может выдать готовый блок. Событие CUDA для синхронизации "
+                 "создаётся при первом повторном использовании памяти.")
+        y = para(y + 5, f"На 17 графах, включая gson, число вызовов cudaMalloc и cudaFree снизилось "
+                 f"со {integer(calls[0])} до {integer(calls[1])} для каждой функции. "
+                 "Число явных синхронизаций осталось прежним.", 10, 13.6)
     line(50, y + 15, "Сравнение двух версий cuBool на GPU", 13, True)
     y = para(y + 37, "На каждом из 16 графов в отдельной серии провели по шесть парных запусков без прогрева. "
-             f"Сумма медиан полного времени составила {fmt(before)} с для 9dc812e0 и "
-             f"{fmt(after)} с для ad37801b. Экономия составила {fmt(100 * (1 - after / before), 2)}%.")
+             f"Сумма медиан полного времени составила {fmt(before)} с для {previous} и "
+             f"{fmt(after)} с для {hashes[1][:8]}. Экономия составила {fmt(100 * (1 - after / before), 2)}%.")
     y = para(y + 7, "Проверка координат и профилирование в замеры "
              "времени не входят. Дополнительный граф gson исключён из обеих сумм.", 9.5, 12.7)
     if y > 758:
         raise ValueError(f"Page two overflow: {y}")
     link = "Протокол измерений и исходные данные"
     line(50, 770, link, 9.5, ink=TEAL)
-    pdf.linkURL(PROTOCOL, (50, HEIGHT - 773, 50 + pdfmetrics.stringWidth(link, "Body", 9.5),
+    pdf.linkURL(protocol, (50, HEIGHT - 773, 50 + pdfmetrics.stringWidth(link, "Body", 9.5),
                            HEIGHT - 759), relative=0, thickness=0)
     line(545, 770, f"CFRA {hashes[0][:8]}   /   cuBool {hashes[1][:8]}", 9.5, ink="#536879", right=True)
     footer(2)
 
 
 def main():
-    data = measurements()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", choices=REPORTS, default="ad37801b")
+    version = parser.parse_args().version
+    tag, date, revision = REPORTS[version]
+    protocol = (f"https://github.com/alken1t15/cfpq-gpu-research/blob/{revision}/"
+                f"experiments/2026-12-11-cfra-architecture/{tag}.md")
+    output = HERE.parents[1] / f"output/pdf/cfpq-flpq-comparison-{version}.pdf"
+    data = measurements(tag, version)
     fonts()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    pdf = canvas.Canvas(str(OUTPUT), pagesize=A4, pageCompression=1, invariant=1)
-    pdf.setTitle("Сравнение CPU и GPU на графах FLPQ | cuBool ad37801b")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    pdf = canvas.Canvas(str(output), pagesize=A4, pageCompression=1, invariant=1)
+    pdf.setTitle(f"Сравнение CPU и GPU на графах FLPQ | cuBool {version}")
     pdf.setAuthor("CFRA")
-    pdf.setSubject("FastMatrix и CFRA incremental на 16 графах FLPQ_Data 6.0.0, 12 декабря 2026 года")
-    draw(pdf, *data)
+    pdf.setSubject(f"FastMatrix и CFRA incremental на 16 графах FLPQ_Data 6.0.0, {date}")
+    draw(pdf, tag, date, protocol, *data)
     pdf.save()
-    print(OUTPUT)
+    print(output)
 
 
 if __name__ == "__main__":
