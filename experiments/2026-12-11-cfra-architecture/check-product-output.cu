@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <iostream>
 #include <set>
+#include <string>
 #include <stdexcept>
 #include <vector>
 
@@ -17,6 +18,10 @@ using Row = std::set<U>;
 using Rows = std::vector<Row>;
 static int pattern;
 static bool after_scan;
+static bool check_rows;
+static size_t row_slots;
+static void* row_storage;
+static std::vector<U> before_scan;
 static void* recorded;
 static size_t length;
 
@@ -30,6 +35,11 @@ struct TestAlloc : thrust::device_malloc_allocator<T> {
 
     thrust::device_ptr<T> allocate(size_t n) {
         auto p = thrust::device_malloc_allocator<T>::allocate(n);
+        if (row_slots && n == row_slots && !row_storage && sizeof(T) == sizeof(U)) {
+            row_storage = p.get();
+            if (pattern >= 0)
+                check(cudaMemsetAsync(row_storage, pattern, sizeof(T) * n) == cudaSuccess);
+        }
         if (after_scan && n) {
             check(!recorded);
             recorded = p.get();
@@ -40,7 +50,12 @@ struct TestAlloc : thrust::device_malloc_allocator<T> {
         return p;
     }
 
-    bool tryScanRowOffsets(U*, size_t) const {
+    bool tryScanRowOffsets(U* data, size_t n) const {
+        if (check_rows) {
+            check(data == row_storage && n == row_slots);
+            before_scan.resize(n);
+            check(cudaMemcpy(before_scan.data(), data, n * sizeof(U), cudaMemcpyDeviceToHost) == cudaSuccess);
+        }
         after_scan = true;
         return false;
     }
@@ -64,7 +79,7 @@ struct CSR {
     }
 };
 
-static void verify(const Rows& left, const Rows& right, U width, bool workspace) {
+static void verify_one(const Rows& left, const Rows& right, U width, bool workspace, bool prepared) {
     Rows expected(left.size());
     for (size_t i = 0; i < left.size(); ++i)
         for (U j : left[i]) expected[i].insert(right[j].begin(), right[j].end());
@@ -74,9 +89,35 @@ static void verify(const Rows& left, const Rows& right, U width, bool workspace)
     Product product;
     recorded = nullptr;
     length = 0;
-    product.accumulate(result, a, b, temp.data());
+    row_slots = check_rows ? left.size() + 1 : 0;
+    row_storage = nullptr;
+    before_scan.clear();
+    if (prepared) {
+        check(a.m_vals && a.m_vals <= 2048 && a.m_vals <= a.m_rows / 128);
+        U bins[Product::bin_count]{};
+        auto device = temp.data() + a.m_rows;
+        Product::PreparedRows batch{temp.data(), device, bins};
+        check(cudaMemsetAsync(device.get(), 0, sizeof(bins)) == cudaSuccess);
+        Product::prepare(a, b, batch);
+        check(cudaMemcpy(bins, device.get(), sizeof(bins), cudaMemcpyDeviceToHost) == cudaSuccess);
+        product.accumulate(result, a, b, temp.data(), &batch);
+    } else {
+        product.accumulate(result, a, b, temp.data());
+    }
+    row_slots = 0;
     after_scan = false;
     check(cudaDeviceSynchronize() == cudaSuccess);
+    if (check_rows) {
+        if (!ref.cols.empty()) {
+            check(before_scan.size() == left.size() + 1 && before_scan.back() == 0);
+            for (size_t i = 0; i < left.size(); ++i)
+                check(before_scan[i] == expected[i].size());
+        } else {
+            check(before_scan.empty());
+            check(result.is_zero_dim() == workspace);
+        }
+        check(result.m_row_index.data().get() == row_storage);
+    }
     check(length == ref.cols.size() && result.m_vals == length);
     check(result.m_col_index.data().get() == recorded);
     if (result.is_zero_dim()) {
@@ -90,7 +131,18 @@ static void verify(const Rows& left, const Rows& right, U width, bool workspace)
     check(std::equal(cols.begin(), cols.end(), ref.cols.begin()));
 }
 
-int main() {
+static unsigned prepared_checks;
+
+static void verify(const Rows& a, const Rows& b, U width, bool workspace) {
+    verify_one(a, b, width, workspace, false);
+    if (check_rows && workspace) {
+        verify_one(a, b, width, true, true);
+        ++prepared_checks;
+    }
+}
+
+int main(int argc, char** argv) {
+    check_rows = argc == 2 && std::string(argv[1]) == "--rows";
     unsigned checks = 0;
     for (int fill : {-1, 0x55, 0xa5, 0xff}) {
         pattern = fill;
@@ -128,6 +180,10 @@ int main() {
             verify(a, b, 65537, sparse);
             ++checks;
         }
+    }
+    if (check_rows) {
+        check(prepared_checks == 228);
+        std::cout << prepared_checks << " prepared products and row counts before scan passed\n";
     }
     std::cout << checks << " products passed, including CSR contents and allocation addresses\n";
 }

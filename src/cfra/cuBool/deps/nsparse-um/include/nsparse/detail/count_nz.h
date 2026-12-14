@@ -1,5 +1,6 @@
 #pragma once
 #include <nsparse/detail/meta.h>
+#include <nsparse/detail/csr_output.h>
 #include <nsparse/detail/util.h>
 #include <nsparse/detail/count_nz.cuh>
 
@@ -16,6 +17,8 @@
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
 #include <thrust/transform_reduce.h>
+#include <thrust/uninitialized_fill.h>
+#include <thrust/system/cuda/execution_policy.h>
 #include <utility>
 #include <vector>
 
@@ -276,7 +279,7 @@ struct count_nz_functor_t {
                              left_nnz <= 2048 && left_nnz <= n_rows / 128;
     container_t<index_type> products_per_row;
     if (!sparse_left)
-      products_per_row.resize(n_rows + 1, 0);
+      products_per_row = zero_row_counts(n_rows);
     // Every slot consumed by a bin is written during the permutation pass.
     // Keep counters in the tail so both temporary arrays share one allocation.
     auto owned_permutation = permutation.get() == nullptr
@@ -323,7 +326,7 @@ struct count_nz_functor_t {
     }
 
     if (sparse_left)
-      products_per_row.resize(n_rows + 1, 0);
+      products_per_row = zero_row_counts(n_rows);
     if (larger_rows != 0) {
       cudaMemsetAsync(thrust::raw_pointer_cast(bin_size), 0, sizeof(index_type) * bin_count);
       thrust::for_each(thrust::counting_iterator<index_type>(0),
@@ -368,6 +371,21 @@ struct count_nz_functor_t {
   }
 
  private:
+  // Sparse classification skips untouched rows. The final scan slot must also
+  // be zero. Keep all those writes, but queue them without a host barrier.
+  // Classification and short rows use this stream. Before any other stream
+  // processes a large row the synchronous permutation pass has completed.
+  static container_t<index_type> zero_row_counts(index_type rows) {
+    const size_t count = size_t(rows) + 1;
+    detail::csr_output<container_t<index_type>> result(count);
+#if THRUST_VERSION == 200302
+    thrust::uninitialized_fill_n(thrust::cuda::par_nosync,
+                                 thrust::device_pointer_cast(result.storage()), count, index_type{});
+#endif
+    // On other versions csr_output already constructed the zeros via resize.
+    return result.finish();
+  }
+
   cudaStream_t stream_for_bin(size_t bin) {
     auto& stream = streams[bin];
     if (stream == nullptr) {
