@@ -1,0 +1,411 @@
+{
+  "below": {
+    "pairs": 1,
+    "iterations": 3,
+    "plan": {
+      "total": 30,
+      "ordinary": 30,
+      "groups": []
+    }
+  },
+  "cross": {
+    "pairs": 0,
+    "iterations": 1,
+    "plan": {
+      "total": 80,
+      "ordinary": 0,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 20
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 20
+        }
+      ]
+    }
+  },
+  "pending": {
+    "pairs": 1,
+    "iterations": 3,
+    "plan": {
+      "total": 80,
+      "ordinary": 0,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 40
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 40
+        }
+      ]
+    }
+  },
+  "recursive": {
+    "pairs": 41,
+    "iterations": 81,
+    "plan": {
+      "total": 80,
+      "ordinary": 0,
+      "groups": [
+        {
+          "source": "D",
+          "target": "D",
+          "phase": 2,
+          "candidates": 20
+        },
+        {
+          "source": "D",
+          "target": "D",
+          "phase": 1,
+          "candidates": 20
+        }
+      ]
+    }
+  },
+  "heavy": {
+    "pairs": 2,
+    "iterations": 3,
+    "plan": {
+      "total": 80,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 38
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 40
+        }
+      ]
+    }
+  },
+  "missing": {
+    "pairs": 1,
+    "iterations": 3,
+    "plan": {
+      "total": 80,
+      "ordinary": 0,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 40
+        }
+      ]
+    }
+  },
+  "limit": {
+    "pairs": 16,
+    "iterations": 3,
+    "plan": {
+      "total": 32,
+      "ordinary": 0,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 262144
+        }
+      ]
+    }
+  },
+  "spill": {
+    "pairs": 17,
+    "iterations": 3,
+    "plan": {
+      "total": 34,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 262144
+        }
+      ]
+    }
+  },
+  "0": {
+    "pairs": 36,
+    "iterations": 10,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 161
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 134
+        }
+      ]
+    }
+  },
+  "1": {
+    "pairs": 36,
+    "iterations": 8,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 183
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 217
+        }
+      ]
+    }
+  },
+  "2": {
+    "pairs": 36,
+    "iterations": 9,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 201
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 149
+        }
+      ]
+    }
+  },
+  "3": {
+    "pairs": 36,
+    "iterations": 9,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 183
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 188
+        }
+      ]
+    }
+  },
+  "4": {
+    "pairs": 36,
+    "iterations": 8,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 140
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 192
+        }
+      ]
+    }
+  },
+  "5": {
+    "pairs": 36,
+    "iterations": 10,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 225
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 182
+        }
+      ]
+    }
+  },
+  "6": {
+    "pairs": 36,
+    "iterations": 10,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 149
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 176
+        }
+      ]
+    }
+  },
+  "7": {
+    "pairs": 36,
+    "iterations": 8,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 180
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 198
+        }
+      ]
+    }
+  },
+  "8": {
+    "pairs": 36,
+    "iterations": 10,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 123
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 212
+        }
+      ]
+    }
+  },
+  "9": {
+    "pairs": 36,
+    "iterations": 10,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 180
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 160
+        }
+      ]
+    }
+  },
+  "10": {
+    "pairs": 36,
+    "iterations": 10,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 176
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 183
+        }
+      ]
+    }
+  },
+  "11": {
+    "pairs": 36,
+    "iterations": 8,
+    "plan": {
+      "total": 82,
+      "ordinary": 2,
+      "groups": [
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 2,
+          "candidates": 172
+        },
+        {
+          "source": "D",
+          "target": "Y",
+          "phase": 1,
+          "candidates": 149
+        }
+      ]
+    }
+  }
+}

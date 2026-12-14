@@ -1,0 +1,91 @@
+{
+  "edge": {
+    "base": {
+      "sha256": "2af8fca903a6ce299de747cd798e2b53d9446254451590710fed317a2a4cab24",
+      "passed": 60
+    },
+    "final": {
+      "sha256": "2af8fca903a6ce299de747cd798e2b53d9446254451590710fed317a2a4cab24",
+      "passed": 60
+    },
+    "installed": {
+      "sha256": "2af8fca903a6ce299de747cd798e2b53d9446254451590710fed317a2a4cab24",
+      "passed": 60
+    }
+  },
+  "probe": {
+    "flags": 1604,
+    "cases": {
+      "both": 24,
+      "epsilon": 26,
+      "chain": 30,
+      "second_use": 26,
+      "mutable": 24,
+      "start": 3,
+      "seed": 25,
+      "empty": 0
+    }
+  },
+  "cases": [
+    "chain base 2 2 True",
+    "chain incremental 2 2 True",
+    "chain lazy 2 2 True",
+    "epsilon_chain base 2 2 True",
+    "epsilon_chain incremental 2 2 True",
+    "epsilon_chain lazy 2 2 True",
+    "epsilon_product base 1 1 True",
+    "epsilon_product incremental 1 1 True",
+    "epsilon_product lazy 1 1 True",
+    "epsilon_isolated_vertex base 3 3 True",
+    "epsilon_isolated_vertex incremental 3 3 True",
+    "epsilon_isolated_vertex lazy 3 3 True",
+    "duplicates_loop base 2 2 True",
+    "duplicates_loop incremental 2 2 True",
+    "duplicates_loop lazy 2 2 True",
+    "absent_terminal base 0 0 True",
+    "absent_terminal incremental 0 0 True",
+    "absent_terminal lazy 0 0 True",
+    "indexed_explicit base 1 1 True",
+    "indexed_explicit incremental 1 1 True",
+    "indexed_explicit lazy 1 1 True",
+    "indexed_template base 1 1 True",
+    "indexed_template incremental 1 1 True",
+    "indexed_template lazy 1 1 True",
+    "indexed_two_values base 2 2 True",
+    "indexed_two_values incremental 2 2 True",
+    "indexed_two_values lazy 2 2 True",
+    "indexed_return_support base 1 1 True",
+    "indexed_return_support incremental 1 1 True",
+    "indexed_return_support lazy 1 1 True",
+    "indexed_return_mutable base 1 1 True",
+    "indexed_return_mutable incremental 1 1 True",
+    "indexed_return_mutable lazy 1 1 True",
+    "indexed_push_support base 1 1 True",
+    "indexed_push_support incremental 1 1 True",
+    "indexed_push_support lazy 1 1 True",
+    "indexed_push_mutable base 1 1 True",
+    "indexed_push_mutable incremental 1 1 True",
+    "indexed_push_mutable lazy 1 1 True",
+    "name_projection_nested base 1 1 True",
+    "name_projection_nested incremental 1 1 True",
+    "name_projection_nested lazy 1 1 True",
+    "name_projection_mutable_consumer base 1 1 True",
+    "name_projection_mutable_consumer incremental 1 1 True",
+    "name_projection_mutable_consumer lazy 1 1 True",
+    "name_projection_observed_symbol base 3 3 True",
+    "name_projection_observed_symbol incremental 3 3 True",
+    "name_projection_observed_symbol lazy 3 3 True",
+    "observed_input_label base 1 1 True",
+    "observed_input_label incremental 1 1 True",
+    "observed_input_label lazy 1 1 True",
+    "overlapping_relation_seeds base 5 5 True",
+    "overlapping_relation_seeds incremental 5 5 True",
+    "overlapping_relation_seeds lazy 5 5 True",
+    "shared_java_prefix base 1 1 True",
+    "shared_java_prefix incremental 1 1 True",
+    "shared_java_prefix lazy 1 1 True",
+    "shared_java_prefix_with_extra_seed base 1 1 True",
+    "shared_java_prefix_with_extra_seed incremental 1 1 True",
+    "shared_java_prefix_with_extra_seed lazy 1 1 True"
+  ]
+}

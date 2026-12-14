@@ -1,0 +1,21 @@
+{
+  "graph": "shattered_pixel_dungeon",
+  "command": [
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/compact-indexed/large/shattered_pixel_dungeon/time.txt",
+    "/tmp/tmp_ctq1rgt/diag/cfra",
+    "--graph",
+    "/tmp/tmpdg9adoos/graph.txt",
+    "--grammar",
+    "/tmp/tmpdg9adoos/name_resolution.cnf",
+    "--algo",
+    "incremental"
+  ],
+  "stderr": "RULES 24707 397\nCOMPACT S Q 0 261447\n",
+  "status": "interrupted during environment restart",
+  "exit_code": null,
+  "completed": false,
+  "observed_runtime_lower_bound_seconds": 894
+}
