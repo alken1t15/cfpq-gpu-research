@@ -1,4 +1,5 @@
 #include "incremental_algo.hpp"
+#include "compact_products.hpp"
 #include "matrix_store.hpp"
 
 #include <cubool/cubool.h>
@@ -241,13 +242,20 @@ struct WitnessGroup {
 };
 
 std::vector<WitnessGroup> plan_witnesses(const CnfGrammar& grammar, const LabeledGraph& graph,
-        const std::vector<BinaryRule>& rules, const std::vector<std::pair<std::string, std::string>>& chains) {
+        const std::vector<BinaryRule>& rules, const std::vector<std::pair<std::string, std::string>>& chains,
+        const std::vector<compact_products::Group>& compact) {
     using Symbol = std::string_view;
     constexpr size_t min_group = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
     if (rules.size() < min_group * 2) return {};
     const auto& labels = graph.edges_by_label();
     const auto& derived = grammar.nonterminals();
     std::unordered_set<Symbol> excluded{grammar.start_symbol()}, defined;
+    // A compact group still consumes its source and defines its target.
+    // Neither can be treated as private by this second planning pass.
+    for (const auto& group : compact) {
+        excluded.insert(group.source);
+        excluded.insert(group.target);
+    }
     for (const auto& a : grammar.epsilon_rules()) excluded.insert(a);
     for (const auto& [a, b] : grammar.terminal_rules()) excluded.insert(a);
     for (const auto& [a, b] : chains) {
@@ -402,8 +410,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     auto chains = grammar.simple_rules();
     const auto factored = start_relation_only ? factor_recursive_products(grammar, graph, distinct, chains)
                                               : std::vector<BinaryRule>{};
-    const auto& complex_rules = factored.empty() ? distinct : factored;
-    const auto delta_only = start_relation_only ? delta_only_symbols(grammar, graph, complex_rules)
+    const auto& full_rules = factored.empty() ? distinct : factored;
+    auto compact = start_relation_only ? compact_products::plan(grammar, graph, full_rules, chains)
+                                       : compact_products::Plan{};
+    const auto& complex_rules = compact.active ? compact.ordinary : full_rules;
+    const auto delta_only = start_relation_only ? delta_only_symbols(grammar, graph, full_rules)
                                                 : std::unordered_set<std::string_view>{};
     // Keep the measured distinct-output path when Java relation prefixes are reused.
     const bool reuse_delta_storage = rewritten.empty();
@@ -631,7 +642,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         by_right.clear();
     };
 
-    auto witnesses = start_relation_only ? plan_witnesses(grammar, graph, complex_rules, chains)
+    auto witnesses = start_relation_only ? plan_witnesses(grammar, graph, complex_rules, chains, compact.groups)
                                          : std::vector<WitnessGroup>{};
     std::vector<unsigned char> skip(witnesses.empty() ? 0 : complex_rules.size());
 
@@ -707,6 +718,8 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             schedule_product(tmp, a, mb, dmc, M.nvals_of(b));
         }
         finish_phase(tmp);
+        for (auto& group : compact.groups)
+            if (group.publish_first) group.publish(tmp, n);
 
         for (auto& nt : grammar.nonterminals()) {
             if (DM.is_empty(nt)) continue;
@@ -760,6 +773,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             schedule_product(tmp, a, dmb, mc, DM.nvals_of(b));
         }
         finish_phase(tmp);
+        for (auto& group : compact.groups)
+            if (!group.publish_first) group.publish(tmp, n);
+
+        // Both phases have read the current delta. Save only its contributions
+        // through private intermediates for the matching phase one round later.
+        bool pending = false;
+        for (auto& group : compact.groups)
+            pending |= group.advance(DM);
 
         for (const auto& [a, b] : chains) {
             if (DM.is_empty(b)) continue;
@@ -811,7 +832,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             dm_total += dnv;
         }
 
-        if (dm_total == 0) {
+        if (dm_total == 0 && !pending) {
             break;
         }
     }
