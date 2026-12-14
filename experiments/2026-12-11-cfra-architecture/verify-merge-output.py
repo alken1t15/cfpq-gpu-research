@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 COMMON = runpy.run_path(str(HERE / "verify-row-cache.py"))
 SIDES, PASSES, REPEATS = (COMMON[k] for k in ("SIDES", "PASSES", "REPEATS"))
 require, group, table = (COMMON[k] for k in ("require", "group", "table"))
+ROWS = False
 PRODUCT = False
 TAG = "merge-output"
 PREVIOUS = "row-cache-lazy"
@@ -30,6 +31,26 @@ def manifest(name):
     return json.loads((HERE / f"{TAG}-{name}-builds.json").read_text())
 
 
+def next_operation(kernel):
+    """Classify the next submitted kernel, not necessarily a read of this array."""
+    names = (("__uninitialized_fill::functor", "another_fill"),
+             ("::classify<", "classify"),
+             ("nsparse::count_nz_functor_t", "permute"),
+             ("nsparse::count_nz_pwarp_row", "short"),
+             ("SpVectorEWiseMultInverted", "difference"),
+             ("SpDisjointMergeFunctor", "disjoint"),
+             ("nsparse::merge_path_count", "merge_count"),
+             ("nsparse::merge_path_fill", "merge_fill"),
+             ("unique_merge_functor_t", "merge_setup"),
+             ("__fill::functor", "fill"),
+             ("SpVectorMatrixReduceFunctor", "reduce"),
+             ("nsparse::count_nz_block_row_large", "global"),
+             ("DeviceSegmentedRadixSortKernel", "global_sort"),
+             ("probeRectanglesKernel", "probe"),
+             ("mergeSmallRows", "small_merge"))
+    return next((label for text, label in names if text in (kernel or "")), "other")
+
+
 def next_writer(path, expected):
     """Wait after a fill followed by an output writer, in host submission order."""
     with path.open("rb") as f:
@@ -38,6 +59,13 @@ def next_writer(path, expected):
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         events = db.execute(sql).fetchall()
     result = {}
+    if ROWS:
+        for a, b, start, end, kernel in events:
+            stats = result.setdefault(next_operation(kernel), [0, 0, 0])
+            stats[0] += 1
+            stats[1] += b - a
+            stats[2] += max(0, min(b, end) - max(a, start))
+        return result
     for key in ("fill_nz_pwarp_row", "fill_nz_block_row", "filter_hash_table"):
         waits = [b - a for a, b, _, _, n in events if "nsparse::" + key + "<" in (n or "")]
         result[key] = [len(waits), sum(waits)]
@@ -45,7 +73,7 @@ def next_writer(path, expected):
 
 
 def prior(root):
-    for r in lines(HERE / "merge-output-api.jsonl"):
+    for r in lines(HERE / ("product-output-api.jsonl" if ROWS else "merge-output-api.jsonl")):
         g = r["graph"]
         path, = root.glob(f"*/{g}/candidate/cuda.sqlite")
         print(json.dumps(dict(graph=g, **next_writer(path, r["variants"]["candidate"]["sqlite_sha256"]))))
@@ -81,6 +109,8 @@ def profile(rows):
         predicted = {r.pop("graph"): r for r in read("prior")}
         require(predicted.keys() == reports.keys(), "prior graphs")
     operation = "Заполнений до записи" if PRODUCT else "Слияния"
+    if ROWS:
+        operation = "Убрано ожиданий"
     print(f"| Граф | {operation} | Заполнения | Ядра | Ожидания потока | cudaMalloc | D2H | Пик, байт |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|")
     for r in rows:
@@ -105,11 +135,20 @@ def profile(rows):
         if PRODUCT:
             before, after = [reports[g][k]["next_writer"] for k in SIDES]
             require({k: v[0] for k, v in predicted[g].items()} == {k: v[0] for k, v in before.items()}, g)
-            removed = sum(v[0] for v in before.values())
-            require(not any(v[0] for v in after.values()), (g, after))
-            require(all(a[k] == b[k] for k in set(a) - {"fills", "kernels", "cudaStreamSynchronize"}), g)
-        for key in ("fills", "kernels", "cudaStreamSynchronize"):
-            require(a[key] - b[key] == removed, (g, key, a, b))
+            if ROWS:
+                # The same kernels are submitted. Count the disappeared waits in
+                # all classes, retaining any ambiguous neighbouring launches.
+                removed = sum(v[0] for v in before.values()) - sum(v[0] for v in after.values())
+                require(sum(v[0] for v in before.values()) == a["fills"], g)
+                require(removed > 0 and a["cudaStreamSynchronize"] - b["cudaStreamSynchronize"] == removed, g)
+                require(all(a[k] == b[k] for k in set(a) - {"cudaStreamSynchronize"}), (g, a, b))
+            else:
+                removed = sum(v[0] for v in before.values())
+                require(not any(v[0] for v in after.values()), (g, after))
+                require(all(a[k] == b[k] for k in set(a) - {"fills", "kernels", "cudaStreamSynchronize"}), g)
+        if not ROWS:
+            for key in ("fills", "kernels", "cudaStreamSynchronize"):
+                require(a[key] - b[key] == removed, (g, key, a, b))
         print(f"| {g} | {removed if PRODUCT else a['emit']} |", " | ".join(
             f"{a[k]} → {b[k]}" if a[k] != b[k] else str(a[k])
             for k in ("fills", "kernels", "cudaStreamSynchronize", "cudaMalloc", "d2h", "peak")), "|")
@@ -162,7 +201,9 @@ def audit(before_install):
             require(saved[1].split()[0] == builds[side]["library_sha256"], prefix)
         coverage = json.loads((HERE / f"{TAG}-coverage.json").read_text())
         require(coverage["base-source.txt"] == BASE and coverage["trial-source.txt"] == TRIAL, "source")
-        require(coverage["coverage.log"].startswith("456 products passed") and
+        if ROWS:
+            require(coverage["coverage.log"].startswith("228 prepared products and row counts"), "prepared")
+        require("456 products passed" in coverage["coverage.log"] and
                 coverage["coverage.log"] == coverage["fallback.log"] and
                 coverage["coverage-merge.log"].startswith("140 full CSR checks passed"), "coverage")
     tests = json.loads((HERE / f"{TAG}-tests.json").read_text())
@@ -192,6 +233,8 @@ def audit(before_install):
             chosen.update(COMMON["affected"](timings[stage]))
         selection = [g for g in group(pooled) if g in chosen]
     for stage in ("review1", "review2"):
+        if ROWS and not selection:
+            continue
         timings[stage] = read(stage)
         if PRODUCT:
             expected = selection if stage == "review1" else selection[::-1]
@@ -240,8 +283,26 @@ def audit(before_install):
     for name, rows in timings.items():
         table(name, rows)
     table("balanced", balanced)
-    table("reviews", timings["review1"] + timings["review2"])
+    if "review1" in timings:
+        table("reviews", timings["review1"] + timings["review2"])
     table("all", sum(timings.values(), []))
+    if ROWS:
+        # A fixed second sample for graphs still above both regression thresholds.
+        original = group(sum(timings.values(), []))
+        slow = COMMON["affected"](sum(timings.values(), []))
+        chosen = [g for g in original if g in slow]
+        extra = read("stability")
+        require(len(chosen) == 2 and len(extra) == 6 * 2 * len(chosen), "additional sweeps")
+        for i, r in enumerate(extra):
+            sweep, offset = divmod(i, 2 * len(chosen))
+            index, pair = divmod(offset, 2)
+            g = (chosen[::-1] if sweep % 2 else chosen)[index]
+            require(r["graph"] == g and r["pair"] == pair + 1 and
+                    tuple(r["order"]) == (SIDES[::-1] if (index + pair) % 2 else SIDES), g)
+            require(r["inputs"] == reference[g]["inputs"] and r["grammar"] == reference[g]["grammar"], g)
+            require(all(r["variants"][k]["pairs"] == reference[g]["reference"]["pairs"] for k in SIDES), g)
+        table("stability", extra)
+        table("repeated", [r for g in chosen for r in original[g]] + extra)
     if not PRODUCT:
         table("without-two", [r for r in balanced if r["graph"] not in ("avrora", "unigraph_3")])
     for k in SIDES:
@@ -302,8 +363,14 @@ if __name__ == "__main__":
     parser.add_argument("--before-install", action="store_true")
     parser.add_argument("--prior", type=Path, help="Local folder with previous merge-output traces")
     parser.add_argument("--product", action="store_true", help="Audit the SpGEMM experiment")
+    parser.add_argument("--rows", action="store_true", help="Audit the SpGEMM row-initialization experiment")
     args = parser.parse_args()
-    if args.product:
+    if args.rows:
+        PRODUCT = ROWS = True
+        PREVIOUS, TAG = "product-output", "product-rows"
+        BASE = "811a9e857ec64eaf9576e9ced7e207c581edd431"
+        TRIAL = "b7aca67a3c70b5bdb59cfc9b808fb269204841ec"
+    elif args.product:
         PRODUCT = True
         PREVIOUS, TAG = TAG, "product-output"
         BASE = "29c939c3148cb606fadc8c666c5f86c745a496df"

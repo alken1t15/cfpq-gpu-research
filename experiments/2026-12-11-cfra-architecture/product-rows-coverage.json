@@ -1,0 +1,9 @@
+{
+  "coverage.log": "228 prepared products and row counts before scan passed\n456 products passed, including CSR contents and allocation addresses",
+  "fallback.log": "228 prepared products and row counts before scan passed\n456 products passed, including CSR contents and allocation addresses",
+  "coverage-merge.log": "140 full CSR checks passed, including counts before scan and addresses",
+  "base-source.txt": "811a9e857ec64eaf9576e9ced7e207c581edd431",
+  "trial-source.txt": "b7aca67a3c70b5bdb59cfc9b808fb269204841ec",
+  "headers.sha256": "4f8b1563724d44be63c2c8b4d6fc0abb7d643420c73e08e5902674d0dfc08c3e  src/cfra/cuBool/deps/nsparse-um/include/nsparse/spgemm.h\n95fcf5876d1c6f40cafa47f89f27399c45e62f7ce08bf8563a66edf6f92d66c2  src/cfra/cuBool/deps/nsparse-um/include/nsparse/detail/count_nz.h\nc5f6eeb228164a1d4794a1a7351321f6b7543a21212a62414d4e06061e29da9f  src/cfra/cuBool/deps/nsparse-um/include/nsparse/detail/csr_output.h",
+  "thrust.sha256": "be9b0835cb60aee988cef534503a9dd25ad23a06f49467a400d55bbec8c34b4e  /usr/local/cuda-12.4/include/thrust/system/cuda/detail/par.h\n8c9dfd24e16359884bec0621df998447a070330b0d693cd1bb5386315559579b  /usr/local/cuda-12.4/include/thrust/system/cuda/detail/parallel_for.h\n16d13a1f0c6299ebcbcf83be13ef344ca01af2fb8a2f1011592bbad3868d8887  /usr/local/cuda-12.4/include/thrust/system/cuda/detail/uninitialized_fill.h"
+}

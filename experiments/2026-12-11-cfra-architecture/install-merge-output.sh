@@ -4,6 +4,12 @@
 set -euo pipefail
 suite=experiments/2026-12-11-cfra-architecture
 case "${1:-}" in
+    --rows)
+        out=data/flpq-all/architecture-2026-12-11/product-rows
+        base=build/gpu-rows-base
+        trial=build/gpu-rows-trial
+        previous="$suite/product-output-installed.sha256"
+        ;;
     --product)
         out=data/flpq-all/architecture-2026-12-11/product-output
         base=build/gpu-product-base
@@ -16,7 +22,7 @@ case "${1:-}" in
         trial=build/gpu-output-trial
         previous="$suite/row-cache-lazy-installed.sha256"
         ;;
-    *) echo "Usage: $0 [--product]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--product|--rows]" >&2; exit 2 ;;
 esac
 installed=src/cfra/build-gpu-cuda124
 lib=cuBool/cubool/libcubool.so
@@ -32,7 +38,13 @@ test "$(wc -l < "$out/profile/results.jsonl")" = 6
 test "$(wc -l < "$out/control/results.jsonl")" = 34
 test "$(wc -l < "$out/confirm/results.jsonl")" = 34
 test "$(cat "$out/full.exit")" = 0
-if [[ ${1:-} == --product ]]; then
+if [[ ${1:-} == --rows ]]; then
+    grep -q '^228 prepared products and row counts' "$out/coverage.log"
+    grep -q '^456 products passed' "$out/coverage.log"
+    grep -q '^140 full CSR checks passed' "$out/coverage-merge.log"
+    python3 "$suite/verify-merge-output.py" --rows --before-install
+    cmp "$out/candidate.sha256" "$suite/product-rows-candidate.sha256"
+elif [[ ${1:-} == --product ]]; then
     grep -q '^456 products passed' "$out/coverage.log"
     grep -q '^140 full CSR checks passed' "$out/coverage-merge.log"
     python3 "$suite/verify-merge-output.py" --product --before-install
