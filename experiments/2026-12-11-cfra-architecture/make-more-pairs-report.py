@@ -122,7 +122,7 @@ def table_rows():
     return [(label, g, ref, *(fmt(t) if t is not None else "-" for t in times))
             for label, g, ref, *times in rows]
 
-def draw(rows, note=None):
+def draw(rows, note=None, header_lines=None):
     REPORT["fonts"]()
     OUT.parent.mkdir(exist_ok=True, parents=True)
     pdf = Canvas(str(OUT), pagesize=A4, pageCompression=1, invariant=1)
@@ -142,16 +142,25 @@ def draw(rows, note=None):
         pdf.drawString(left, h - offset, value)
 
     line(43, title, 20, "Bold")
-    line(63, f"В исходной выборке восемь категорий FLPQ, по два графа в каждой. В расширенной выборке {len(rows)} графов.")
-    line(77, "На CPU запущен FastMatrix (CFL_adv -t -efbl), на GPU — CFRA в режиме incremental с cuBool.")
-    line(91, "В таблице приведены медианы полного времени запуска в секундах. Для jackson указан один запуск на GPU.")
-    line(105, "Прочерк означает, что данных нет.")
-    extra = 14 if note else 0
-    if note:
-        line(119, note)
-    line(125 + extra, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГБ), WSL2, CUDA 12.4",
-         10, "Bold", "#235670")
-    top = h - 138 - extra
+    if header_lines is None:
+        line(63, f"В исходной выборке восемь категорий FLPQ, по два графа в каждой. В расширенной выборке {len(rows)} графов.")
+        line(77, "На CPU запущен FastMatrix (CFL_adv -t -efbl), на GPU — CFRA в режиме incremental с cuBool.")
+        line(91, "В таблице приведены медианы полного времени запуска в секундах. Для jackson указан один запуск на GPU.")
+        line(105, "Прочерк означает, что данных нет.")
+        extra = 14 if note else 0
+        if note:
+            line(119, note)
+        line(125 + extra, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГБ), WSL2, CUDA 12.4",
+             10, "Bold", "#235670")
+        top = h - 138 - extra
+    else:
+        for index, value in enumerate(header_lines):
+            offset = 63 + 15 * index
+            if index == len(header_lines) - 1:
+                line(offset + 5, value, 10, "Bold", "#235670")
+            else:
+                line(offset, value)
+        top = h - offset - 18
     row_height = (top - 25 - 30) / len(rows)
     edges = [left, 172, 335, 429, 497, w - left]
     for i, values in enumerate([HEADER] + rows):
