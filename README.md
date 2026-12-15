@@ -1,5 +1,7 @@
 # CFPQ GPU Research
 
+**Актуальный отчёт.** [Сравнение CPU и GPU на 40 графах FLPQ (PDF)](reports/cfpq-flpq-table-five-runs.pdf) · [Методика, журналы и воспроизведение](experiments/2026-12-11-cfra-architecture/five-runs.md).
+
 Исследование корректности и производительности GPU-алгоритма контекстно-свободной достижимости (CFPQ) на основе [CFRA](https://github.com/vano105/cfra).
 
 ## Рабочая CUDA-сборка
