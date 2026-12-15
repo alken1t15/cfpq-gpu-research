@@ -1,26 +1,19 @@
-# CFPQ GPU Research
+# CFRA · CFL-достижимость на GPU
 
-Исследование корректности и производительности GPU-алгоритма контекстно-свободной достижимости (CFPQ) на основе [CFRA](https://github.com/vano105/cfra).
+CUDA-реализация контекстно-свободной достижимости на CFRA и cuBool. Сравнение с FastMatrix на 40 графах FLPQ.
 
-## Результаты
+[CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad) · [PDF-отчёт](https://github.com/alken1t15/cfpq-gpu-research/blob/research/cfra-unified-gpu/reports/cfpq-flpq-table-five-runs.pdf) · [Скрипт запуска](https://github.com/alken1t15/cfpq-gpu-research/blob/research/cfra-unified-gpu/scripts/run-flpq.py)
 
-- Исправлено раскрытие индексированных шаблонов грамматики. На luindex после адаптации меток ответ изменился с 7472 на эталонные 9677 пар во всех трёх алгоритмах. [Протокол](experiments/2026-11-03-java/README.md).
-- Изолированная CPU-оптимизация accumulated MxM дала 1.606× на incremental/luindex. Результат относится только к этой конфигурации. [Измерения и ограничения](experiments/2026-11-03-empty-union-trial/README.md).
-- GPU-сборка работает, но обнаружены ошибки матричной разности и умножения. Общая GPU-корректность ещё не достигнута, замеры GPU-производительности отложены. [Ошибки](docs/BUGS.md), [GPU-протокол](experiments/2026-11-03-gpu-correctness/README.md).
+## Быстрый запуск
 
-## Восстановление исходников
+Нужны Linux x86_64, NVIDIA с драйвером для CUDA 12.4, Python 3, curl, Git, CMake 3.23+, GCC с OpenMP и Make.
 
-Все исходники CFRA, cuBool и GoogleTest уже включены в репозиторий. Достаточно обычного git clone. [Происхождение и версии](docs/SOURCE_ORIGINS.md).
+```bash
+git clone --branch research/cfra-unified-gpu https://github.com/alken1t15/cfpq-gpu-research.git
+cd cfpq-gpu-research
+python3 scripts/run-flpq.py all --graph atom --out data/run-atom
+```
 
-Инструкции по сборке и запуску актуальной версии находятся в [рабочей ветке проекта](https://github.com/alken1t15/cfpq-gpu-research/tree/research/cfra-unified-gpu#readme).
+Команда скачивает сборку и граф, при необходимости собирает FastMatrix, запускает тесты и делает по пять замеров CPU и GPU. Результаты сохраняются в `data/run-atom/summary.csv`. Для всех 40 графов уберите `--graph atom`.
 
-## Материалы
-
-- [Внешние источники](docs/LINKS.md).
-- [План исследования](docs/BACKLOG.md) и [принятые решения](docs/DECISIONS.md).
-- `scripts/` — сборка, проверки и эксперименты.
-- `experiments/` — протоколы, сырые результаты, патчи и ограничения.
-- `patches/` — коммиты исправлений CFRA в формате git format-patch.
-- `reports/` — заготовка краткого отчёта.
-
-Данные, бинарники и сборки хранятся локально. Опытные CPU/GPU изменения cuBool находятся в отдельных патчах экспериментов и пока не интегрированы в основной код.
+Окружение и остальные команды описаны в [README актуальной версии](https://github.com/alken1t15/cfpq-gpu-research/tree/research/cfra-unified-gpu#readme).
