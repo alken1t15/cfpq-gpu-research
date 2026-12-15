@@ -96,7 +96,13 @@ def binaries(args):
         for dep in re.findall(r"=> (/\S+) ", linked):
             if dep.startswith(envs[key]["LD_LIBRARY_PATH"] + "/"):
                 manifest["libraries"][dep] = sha(Path(dep))
-    if any(v != STOCK[k] for k, v in manifest.items()):
+    stock = dict(STOCK)
+    archived_root = "/project/cfpq-gpu-research/"
+    stock["libraries"] = {
+        str(ROOT / path[len(archived_root):]) if path.startswith(archived_root) else path: digest
+        for path, digest in STOCK["libraries"].items()
+    }
+    if any(v != stock[k] for k, v in manifest.items()):
         raise ValueError("Binary, library or FastMatrix revision differs from stock comparison")
     manifest.update(graphs=args.graphs, timeout=args.timeout, cpu_as_mib=args.cpu_as_mib,
                     threads=env.get("OMP_NUM_THREADS"), modes=STOCK["modes"],

@@ -6,9 +6,9 @@
       "command": [
         "cmake",
         "-S",
-        "/mnt/d/semen_task_avtomat/src/cfra",
+        "/project/cfpq-gpu-research/src/cfra",
         "-B",
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated",
         "-DCMAKE_BUILD_TYPE=Release",
         "-DCMAKE_C_COMPILER=gcc-13",
         "-DCMAKE_CXX_COMPILER=g++-13",

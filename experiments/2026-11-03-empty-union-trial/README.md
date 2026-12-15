@@ -52,8 +52,8 @@ wall_seconds — полный процесс по perf_counter. analysis_seconds
 ## Прямые проверки матричных ответов
 
 ```bash
-python3 scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/src/cfra/build-cpu-gcc13/cuBool/cubool/libcubool.so
-python3 scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/build/cpu-empty-union-trial/libcubool.so
+python3 scripts/check-cubool-mxm-pairs.py /project/cfpq-gpu-research/src/cfra/build-cpu-gcc13/cuBool/cubool/libcubool.so
+python3 scripts/check-cubool-mxm-pairs.py /project/cfpq-gpu-research/build/cpu-empty-union-trial/libcubool.so
 ```
 
 Обе версии прошли **864/864** сравнений полных множеств пар с независимым set-oracle. Это 54 матричных fixture (6 фиксированных, 48 псевдослучайных с seed=20261103), accumulate ON/OFF, обычная загрузка и deferred SetElement, четыре случая алиасинга (отдельная цель, цель=левый, цель=правый, все три совпадают). Результаты — matrix-baseline.json и matrix-trial.json. Проверяются только 3×3 матрицы; это не исчерпывающая верификация библиотеки.

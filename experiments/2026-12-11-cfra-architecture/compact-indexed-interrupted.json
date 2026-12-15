@@ -4,7 +4,7 @@
     "/usr/bin/time",
     "-v",
     "-o",
-    "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/compact-indexed/large/shattered_pixel_dungeon/time.txt",
+    "/project/cfpq-gpu-research/data/flpq-all/architecture-2026-12-11/compact-indexed/large/shattered_pixel_dungeon/time.txt",
     "/tmp/tmp_ctq1rgt/diag/cfra",
     "--graph",
     "/tmp/tmpdg9adoos/graph.txt",

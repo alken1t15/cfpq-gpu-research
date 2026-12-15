@@ -3,34 +3,34 @@
     "name": "check-cubool-mxm-pairs.py",
     "command": [
       "/usr/bin/python3",
-      "/mnt/d/semen_task_avtomat/scripts/check-cubool-mxm-pairs.py",
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cuBool/cubool/libcubool.so",
+      "/project/cfpq-gpu-research/scripts/check-cubool-mxm-pairs.py",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cuBool/cubool/libcubool.so",
       "--gpu",
       "--collect-failures"
     ],
     "exit_code": 0,
-    "stdout": "{\"library\": \"/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cuBool/cubool/libcubool.so\", \"backend\": \"gpu\", \"device\": \"NVIDIA GeForce RTX 3060 Laptop GPU\", \"passed\": 864, \"total\": 864, \"failures\": [], \"fixtures\": 54, \"seed\": 20261103, \"verification\": \"full pair sets; aliases; accumulate on/off; deferred SetElement and Build\"}\n",
+    "stdout": "{\"library\": \"/project/cfpq-gpu-research/build/gpu-mxm-alias/cuBool/cubool/libcubool.so\", \"backend\": \"gpu\", \"device\": \"NVIDIA GeForce RTX 3060 Laptop GPU\", \"passed\": 864, \"total\": 864, \"failures\": [], \"fixtures\": 54, \"seed\": 20261103, \"verification\": \"full pair sets; aliases; accumulate on/off; deferred SetElement and Build\"}\n",
     "stderr": ""
   },
   {
     "name": "probe-matrix-primitives.py",
     "command": [
       "/usr/bin/python3",
-      "/mnt/d/semen_task_avtomat/scripts/probe-matrix-primitives.py",
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cuBool/cubool/libcubool.so",
+      "/project/cfpq-gpu-research/scripts/probe-matrix-primitives.py",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cuBool/cubool/libcubool.so",
       "--gpu"
     ],
     "exit_code": 0,
-    "stdout": "{\n  \"library\": \"/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cuBool/cubool/libcubool.so\",\n  \"gpu\": true,\n  \"total\": 24,\n  \"passed\": 24,\n  \"results\": [\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          0\n        ],\n        [\n          2,\n          0\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          0\n        ],\n        [\n          2,\n          0\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"passed\": true\n    }\n  ]\n}\n",
+    "stdout": "{\n  \"library\": \"/project/cfpq-gpu-research/build/gpu-mxm-alias/cuBool/cubool/libcubool.so\",\n  \"gpu\": true,\n  \"total\": 24,\n  \"passed\": 24,\n  \"results\": [\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"b\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          0,\n          1\n        ],\n        [\n          1,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          1\n        ]\n      ],\n      \"expected\": [],\n      \"actual\": [],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseAdd\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMult\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_Matrix_EWiseMulInverted\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          0\n        ],\n        [\n          2,\n          0\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          0\n        ],\n        [\n          2,\n          0\n        ]\n      ],\n      \"passed\": true\n    },\n    {\n      \"operation\": \"cuBool_MxM\",\n      \"a\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"b\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"expected\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"actual\": [\n        [\n          1,\n          0\n        ],\n        [\n          1,\n          1\n        ],\n        [\n          2,\n          0\n        ],\n        [\n          2,\n          1\n        ],\n        [\n          2,\n          2\n        ]\n      ],\n      \"passed\": true\n    }\n  ]\n}\n",
     "stderr": ""
   },
   {
     "name": "check-gpu-mxm-boundaries.py",
     "command": [
       "/usr/bin/python3",
-      "/mnt/d/semen_task_avtomat/scripts/check-gpu-mxm-boundaries.py",
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cuBool/cubool/libcubool.so",
-      "/mnt/d/semen_task_avtomat/experiments/2026-11-19-gpu-alias/boundaries.json"
+      "/project/cfpq-gpu-research/scripts/check-gpu-mxm-boundaries.py",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cuBool/cubool/libcubool.so",
+      "/project/cfpq-gpu-research/experiments/2026-11-19-gpu-alias/boundaries.json"
     ],
     "exit_code": 0,
     "stdout": "rows-1 True True\nrows-2 True True\nrows-3 True True\nrows-7 True True\nrows-8 True True\nrows-9 True True\nrows-31 True True\nrows-32 True True\nrows-33 True True\nrows-63 True True\nrows-64 True True\nrows-65 True True\nrows-127 True True\nrows-128 True True\nrows-129 True True\ncols-1 True True\ncols-2 True True\ncols-3 True True\ncols-7 True True\ncols-8 True True\ncols-9 True True\ncols-31 True True\ncols-32 True True\ncols-33 True True\ncols-63 True True\ncols-64 True True\ncols-65 True True\ncols-127 True True\ncols-128 True True\ncols-129 True True\ncols-255 True True\ncols-256 True True\ncols-257 True True\ncols-511 True True\ncols-512 True True\ncols-513 True True\ncols-1023 True True\ncols-1024 True True\ncols-1025 True True\ncols-2047 True True\ncols-2048 True True\ncols-2049 True True\ncols-4095 True True\ncols-4096 True True\ncols-4097 True True\nrandom-0 True True\nrandom-1 True True\nrandom-2 True True\nrandom-3 True True\nrandom-4 True True\nrandom-5 True True\nrandom-6 True True\nrandom-7 True True\nrandom-8 True True\nrandom-9 True True\nrandom-10 True True\nrandom-11 True True\nrandom-12 True True\nrandom-13 True True\nrandom-14 True True\nrandom-15 True True\nrandom-16 True True\nrandom-17 True True\nrandom-18 True True\nrandom-19 True True\nrandom-20 True True\nrandom-21 True True\nrandom-22 True True\nrandom-23 True True\n",
@@ -39,11 +39,11 @@
   {
     "name": "atom-base",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "base"
     ],
@@ -54,11 +54,11 @@
   {
     "name": "atom-incremental",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "incremental"
     ],
@@ -69,11 +69,11 @@
   {
     "name": "atom-lazy",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "lazy"
     ],
@@ -84,11 +84,11 @@
   {
     "name": "bzip-base",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/bzip/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/c_alias.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/bzip/c_alias.cnf",
       "--algo",
       "base"
     ],
@@ -99,11 +99,11 @@
   {
     "name": "bzip-incremental",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/bzip/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/c_alias.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/bzip/c_alias.cnf",
       "--algo",
       "incremental"
     ],
@@ -114,11 +114,11 @@
   {
     "name": "bzip-lazy",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/bzip/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/c_alias.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/bzip/c_alias.cnf",
       "--algo",
       "lazy"
     ],
@@ -129,11 +129,11 @@
   {
     "name": "pizza-base",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "base"
     ],
@@ -144,11 +144,11 @@
   {
     "name": "pizza-incremental",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "incremental"
     ],
@@ -159,11 +159,11 @@
   {
     "name": "pizza-lazy",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "lazy"
     ],
@@ -174,11 +174,11 @@
   {
     "name": "gzip-base",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/gzip/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/c_alias.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/gzip/c_alias.cnf",
       "--algo",
       "base"
     ],
@@ -189,11 +189,11 @@
   {
     "name": "gzip-incremental",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/gzip/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/c_alias.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/gzip/c_alias.cnf",
       "--algo",
       "incremental"
     ],
@@ -204,11 +204,11 @@
   {
     "name": "gzip-lazy",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-mxm-alias/cfra",
+      "/project/cfpq-gpu-research/build/gpu-mxm-alias/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/gzip/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/c_alias.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/gzip/c_alias.cnf",
       "--algo",
       "lazy"
     ],

@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/gpu-group-trial/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/gpu-group-trial/libcubool.so",
   "sha256": "377df7d32e05daf79087c2cecb3aeecade61ac548692a3d3e8afb7c58f05ba0a",
   "seed": 20261106,
   "passed": 138,

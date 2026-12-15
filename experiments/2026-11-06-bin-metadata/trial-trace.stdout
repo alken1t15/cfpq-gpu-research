@@ -11,4 +11,4 @@ Generating '/tmp/nsys-report-90f0.qdstrm'
 [1/1] [========================100%] trial.nsys-rep
 [1/1] [========================100%] trial.nsys-rep
 Generated:
-	/mnt/d/semen_task_avtomat/build/gpu-bin-metadata-trace/trial.nsys-rep
+	/project/cfpq-gpu-research/build/gpu-bin-metadata-trace/trial.nsys-rep

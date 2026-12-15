@@ -7,8 +7,8 @@
       "name": "primitive-trial",
       "command": [
         "python3",
-        "/mnt/d/semen_task_avtomat/scripts/probe-matrix-primitives.py",
-        "/mnt/d/semen_task_avtomat/build/mxm-diagnosis/libcubool.so",
+        "/project/cfpq-gpu-research/scripts/probe-matrix-primitives.py",
+        "/project/cfpq-gpu-research/build/mxm-diagnosis/libcubool.so",
         "--gpu"
       ],
       "exit_code": 0
@@ -17,8 +17,8 @@
       "name": "matrix-trial",
       "command": [
         "python3",
-        "/mnt/d/semen_task_avtomat/scripts/check-cubool-mxm-pairs.py",
-        "/mnt/d/semen_task_avtomat/build/mxm-diagnosis/libcubool.so",
+        "/project/cfpq-gpu-research/scripts/check-cubool-mxm-pairs.py",
+        "/project/cfpq-gpu-research/build/mxm-diagnosis/libcubool.so",
         "--gpu",
         "--collect-failures"
       ],

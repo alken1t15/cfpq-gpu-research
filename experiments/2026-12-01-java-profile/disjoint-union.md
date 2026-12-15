@@ -21,7 +21,7 @@ RTX 3060 Laptop GPU, CUDA 12.4.131, `sm_86`, Release, GCC 13.4.0, хост-ко�
 
 ## Воспроизведение
 
-В отдельном рабочем дереве собрана версия `gpu-mxm-disjoint-union` через `CFRA_BUILD_DIR=/mnt/d/semen_task_avtomat/build/gpu-mxm-disjoint-union bash build/cubool-disjoint-union-src/scripts/build-gpu.sh` из основного каталога. Рабочее дерево использует общие каталоги `build` и `data`. В нём выполнена CPU-сборка и штатные проверки командой `bash scripts/cpu-smoke.sh`. GPU-прогоны используют общую блокировку `data/flpq-all/overnight-count-host-bins.lock`.
+В отдельном рабочем дереве собрана версия `gpu-mxm-disjoint-union` через `CFRA_BUILD_DIR="$PWD"/build/gpu-mxm-disjoint-union bash build/cubool-disjoint-union-src/scripts/build-gpu.sh` из основного каталога. Рабочее дерево использует общие каталоги `build` и `data`. В нём выполнена CPU-сборка и штатные проверки командой `bash scripts/cpu-smoke.sh`. GPU-прогоны используют общую блокировку `data/flpq-all/overnight-count-host-bins.lock`.
 
 ```bash
 flock data/flpq-all/overnight-count-host-bins.lock \

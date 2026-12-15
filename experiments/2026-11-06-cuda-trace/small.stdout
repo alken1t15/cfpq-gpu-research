@@ -24,4 +24,4 @@ Generating '/tmp/nsys-report-6e66.qdstrm'
 [1/1] [========================100%] small.nsys-rep
 [1/1] [========================100%] small.nsys-rep
 Generated:
-	/mnt/d/semen_task_avtomat/build/gpu-cuda-trace/small.nsys-rep
+	/project/cfpq-gpu-research/build/gpu-cuda-trace/small.nsys-rep

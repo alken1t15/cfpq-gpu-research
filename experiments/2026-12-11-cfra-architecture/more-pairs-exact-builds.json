@@ -6,7 +6,7 @@
     "/root/cfpq-homka/local/lib/libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
     "/root/cfpq-homka/local/lib/liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
     "/root/cfpq-homka/local/lib/liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5",
-    "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "9668cffd48963c2a693ef247cc6da7f13d3bbdcbe5a366468682082f7a09f43b"
+    "/project/cfpq-gpu-research/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "9668cffd48963c2a693ef247cc6da7f13d3bbdcbe5a366468682082f7a09f43b"
   },
   "graphs": [
     "scikit-learn",
@@ -37,7 +37,7 @@
   "probe": "475792191444c290f2509a1d5725ed8cf1730d2aaf13d502f01159251361245c",
   "retry": false,
   "inputs": {
-    "local": "e7be0307899beab1e6778940f6b8c9a3e97e5f2446c19ce93353482bae799ed4",
+    "local": "e083b5326fec74d531ec294e713e4ceeee43e59dd7de3f8d502cd8aacf66dedd",
     "catalog": "648611527e6662475a60e5b795944826a50f2689669e29ccf9a65478992fafa5"
   }
 }

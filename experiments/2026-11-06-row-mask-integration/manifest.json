@@ -6,9 +6,9 @@
       "command": [
         "cmake",
         "-S",
-        "/mnt/d/semen_task_avtomat/src/cfra",
+        "/project/cfpq-gpu-research/src/cfra",
         "-B",
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated",
         "-DCMAKE_BUILD_TYPE=Release",
         "-DCMAKE_C_COMPILER=gcc-13",
         "-DCMAKE_CXX_COMPILER=g++-13",
@@ -28,7 +28,7 @@
       "command": [
         "cmake",
         "--build",
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated",
         "--target",
         "cfra",
         "test_matrix_mxm",
@@ -40,7 +40,7 @@
     {
       "name": "cpp-regression",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cuBool/cubool/tests/test_matrix_mxm",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cuBool/cubool/tests/test_matrix_mxm",
         "--gtest_filter=cuBool_Matrix.MultiplyDivergentSmallRows:cuBool_Matrix.MultiplySmall"
       ],
       "timeout_seconds": 180,
@@ -50,8 +50,8 @@
       "name": "primitives",
       "command": [
         "/usr/bin/python3",
-        "/mnt/d/semen_task_avtomat/scripts/probe-matrix-primitives.py",
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
+        "/project/cfpq-gpu-research/scripts/probe-matrix-primitives.py",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
         "--gpu"
       ],
       "timeout_seconds": 120,
@@ -61,9 +61,9 @@
       "name": "boundaries",
       "command": [
         "/usr/bin/python3",
-        "/mnt/d/semen_task_avtomat/scripts/check-gpu-mxm-boundaries.py",
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
-        "/mnt/d/semen_task_avtomat/experiments/2026-11-06-row-mask-integration/boundaries.json"
+        "/project/cfpq-gpu-research/scripts/check-gpu-mxm-boundaries.py",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
+        "/project/cfpq-gpu-research/experiments/2026-11-06-row-mask-integration/boundaries.json"
       ],
       "timeout_seconds": 180,
       "exit_code": 0
@@ -72,8 +72,8 @@
       "name": "matrix-alias-diagnostics",
       "command": [
         "/usr/bin/python3",
-        "/mnt/d/semen_task_avtomat/scripts/check-cubool-mxm-pairs.py",
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
+        "/project/cfpq-gpu-research/scripts/check-cubool-mxm-pairs.py",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
         "--gpu",
         "--collect-failures"
       ],
@@ -83,11 +83,11 @@
     {
       "name": "atom-base",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
         "--algo",
         "base"
       ],
@@ -97,11 +97,11 @@
     {
       "name": "atom-incremental",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
         "--algo",
         "incremental"
       ],
@@ -111,11 +111,11 @@
     {
       "name": "atom-lazy",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
         "--algo",
         "lazy"
       ],
@@ -125,11 +125,11 @@
     {
       "name": "bzip-base",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/bzip/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/c_alias.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/bzip/c_alias.cnf",
         "--algo",
         "base"
       ],
@@ -139,11 +139,11 @@
     {
       "name": "bzip-incremental",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/bzip/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/c_alias.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/bzip/c_alias.cnf",
         "--algo",
         "incremental"
       ],
@@ -153,11 +153,11 @@
     {
       "name": "bzip-lazy",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/bzip/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/bzip/c_alias.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/bzip/c_alias.cnf",
         "--algo",
         "lazy"
       ],
@@ -167,11 +167,11 @@
     {
       "name": "pizza-base",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
         "--algo",
         "base"
       ],
@@ -181,11 +181,11 @@
     {
       "name": "pizza-incremental",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
         "--algo",
         "incremental"
       ],
@@ -195,11 +195,11 @@
     {
       "name": "pizza-lazy",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
         "--algo",
         "lazy"
       ],
@@ -209,11 +209,11 @@
     {
       "name": "gzip-base",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/gzip/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/c_alias.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/gzip/c_alias.cnf",
         "--algo",
         "base"
       ],
@@ -223,11 +223,11 @@
     {
       "name": "gzip-incremental",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/gzip/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/c_alias.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/gzip/c_alias.cnf",
         "--algo",
         "incremental"
       ],
@@ -237,11 +237,11 @@
     {
       "name": "gzip-lazy",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/gzip/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/gzip/c_alias.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/gzip/c_alias.cnf",
         "--algo",
         "lazy"
       ],
@@ -251,11 +251,11 @@
     {
       "name": "luindex-incremental",
       "command": [
-        "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+        "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
         "--graph",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/luindex/cfra-graph.txt",
+        "/project/cfpq-gpu-research/data/trial-catalog/luindex/cfra-graph.txt",
         "--grammar",
-        "/mnt/d/semen_task_avtomat/data/trial-catalog/luindex/java_points_to.cnf",
+        "/project/cfpq-gpu-research/data/trial-catalog/luindex/java_points_to.cnf",
         "--algo",
         "incremental"
       ],

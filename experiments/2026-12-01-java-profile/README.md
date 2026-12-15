@@ -70,7 +70,7 @@ Unprofiled, те же build pair/input hashes, warmup + 5 пар, timeout 900 s 
 
 ## Точные сценарии воспроизведения
 
-Команды GPU выполнялись из Ubuntu и обёрнуты в `flock -n /mnt/d/semen_task_avtomat/data/flpq-all/overnight-count-host-bins.lock`; сборки ограничены build helper timeout 120 s configure / 360 s compile. Основные benchmark команды:
+Команды GPU выполнялись из Ubuntu и обёрнуты в `flock -n data/flpq-all/overnight-count-host-bins.lock`; сборки ограничены build helper timeout 120 s configure / 360 s compile. Основные benchmark команды:
 
 ```sh
 python3 scripts/build-pack-count-meta-memset.py

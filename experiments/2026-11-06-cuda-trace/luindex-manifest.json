@@ -6,14 +6,14 @@
     "--trace=cuda",
     "--sample=none",
     "--cpuctxsw=none",
-    "--output=/mnt/d/semen_task_avtomat/build/gpu-cuda-trace/luindex",
+    "--output=/project/cfpq-gpu-research/build/gpu-cuda-trace/luindex",
     "--duration=30",
     "--kill=sigterm",
-    "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+    "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
     "--graph",
-    "/mnt/d/semen_task_avtomat/data/trial-catalog/luindex/cfra-graph.txt",
+    "/project/cfpq-gpu-research/data/trial-catalog/luindex/cfra-graph.txt",
     "--grammar",
-    "/mnt/d/semen_task_avtomat/data/trial-catalog/luindex/java_points_to.cnf",
+    "/project/cfpq-gpu-research/data/trial-catalog/luindex/java_points_to.cnf",
     "--algo",
     "incremental"
   ],
@@ -26,7 +26,7 @@
     "stats",
     "--report=cuda_api_sum,cuda_gpu_kern_sum,cuda_gpu_mem_time_sum",
     "--format=csv",
-    "/mnt/d/semen_task_avtomat/build/gpu-cuda-trace/luindex.nsys-rep"
+    "/project/cfpq-gpu-research/build/gpu-cuda-trace/luindex.nsys-rep"
   ],
   "stats_exit_code": 0,
   "report_sha256": "cad43f12991cbe995c39ae3b81862b95384ac2d55af9b7fc389730403629b856"

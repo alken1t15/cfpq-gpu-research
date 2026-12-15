@@ -36,3 +36,5 @@ python -X utf8 experiments/2026-12-11-cfra-architecture/make-five-runs-report.py
 ```
 
 Отчёт сохраняется в `output/pdf/cfpq-flpq-table-five-runs.pdf`. Требуется ReportLab и Arial либо Liberation Sans.
+
+В опубликованных журналах абсолютный путь к рабочему каталогу заменён на условный `/project/cfpq-gpu-research`. При проверке установленной библиотеки этот префикс сопоставляется с фактическим корнем проекта. Времена, результаты и SHA256 бинарников сохранены.

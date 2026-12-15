@@ -18,7 +18,7 @@ git clone https://github.com/vano105/cfra.git src/cfra
 git -C src/cfra submodule update --init --recursive
 ```
 
-В Ubuntu рабочая папка `/mnt/d/semen_task_avtomat/src/cfra`:
+В Ubuntu рабочая папка `/project/cfpq-gpu-research/src/cfra`:
 
 ```bash
 cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCUBOOL_WITH_CUDA=OFF -DCUBOOL_COPY_TO_PY_PACKAGE=OFF -DCUBOOL_BUILD_TESTS=OFF

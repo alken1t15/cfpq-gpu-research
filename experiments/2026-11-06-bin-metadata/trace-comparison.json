@@ -6,12 +6,12 @@
       "--trace=cuda",
       "--sample=none",
       "--cpuctxsw=none",
-      "--output=/mnt/d/semen_task_avtomat/build/gpu-bin-metadata-trace/baseline",
-      "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+      "--output=/project/cfpq-gpu-research/build/gpu-bin-metadata-trace/baseline",
+      "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "incremental"
     ],
@@ -20,7 +20,7 @@
       "stats",
       "--report=cuda_api_sum,cuda_gpu_mem_time_sum",
       "--format=csv",
-      "/mnt/d/semen_task_avtomat/build/gpu-bin-metadata-trace/baseline.nsys-rep"
+      "/project/cfpq-gpu-research/build/gpu-bin-metadata-trace/baseline.nsys-rep"
     ],
     "exit_code": 0,
     "dtoh_sizes": [
@@ -58,12 +58,12 @@
       "--trace=cuda",
       "--sample=none",
       "--cpuctxsw=none",
-      "--output=/mnt/d/semen_task_avtomat/build/gpu-bin-metadata-trace/trial",
-      "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cfra",
+      "--output=/project/cfpq-gpu-research/build/gpu-bin-metadata-trace/trial",
+      "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/pizza/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "incremental"
     ],
@@ -72,7 +72,7 @@
       "stats",
       "--report=cuda_api_sum,cuda_gpu_mem_time_sum",
       "--format=csv",
-      "/mnt/d/semen_task_avtomat/build/gpu-bin-metadata-trace/trial.nsys-rep"
+      "/project/cfpq-gpu-research/build/gpu-bin-metadata-trace/trial.nsys-rep"
     ],
     "exit_code": 0,
     "dtoh_sizes": [

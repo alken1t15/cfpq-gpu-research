@@ -10,10 +10,10 @@
       "-arch=sm_86",
       "--expt-extended-lambda",
       "--expt-relaxed-constexpr",
-      "-I/mnt/d/semen_task_avtomat/src/cfra/cuBool/deps/nsparse-um/include",
-      "/mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/fill-guard.cu",
+      "-I/project/cfpq-gpu-research/src/cfra/cuBool/deps/nsparse-um/include",
+      "/project/cfpq-gpu-research/experiments/2026-11-06-fixed-mask/fill-guard.cu",
       "-o",
-      "/mnt/d/semen_task_avtomat/build/gpu-fixed-mask/fill-guard-baseline"
+      "/project/cfpq-gpu-research/build/gpu-fixed-mask/fill-guard-baseline"
     ],
     "compile_exit": 0,
     "compile_stderr": "",
@@ -32,11 +32,11 @@
       "-arch=sm_86",
       "--expt-extended-lambda",
       "--expt-relaxed-constexpr",
-      "-I/mnt/d/semen_task_avtomat/build/gpu-fixed-mask",
-      "-I/mnt/d/semen_task_avtomat/src/cfra/cuBool/deps/nsparse-um/include",
-      "/mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/fill-guard.cu",
+      "-I/project/cfpq-gpu-research/build/gpu-fixed-mask",
+      "-I/project/cfpq-gpu-research/src/cfra/cuBool/deps/nsparse-um/include",
+      "/project/cfpq-gpu-research/experiments/2026-11-06-fixed-mask/fill-guard.cu",
       "-o",
-      "/mnt/d/semen_task_avtomat/build/gpu-fixed-mask/fill-guard-fixed"
+      "/project/cfpq-gpu-research/build/gpu-fixed-mask/fill-guard-fixed"
     ],
     "compile_exit": 0,
     "compile_stderr": "",

@@ -37,9 +37,9 @@
 
 ```bash
 python3 scripts/build-gpu-fixed-mask.py
-python3 scripts/check-gpu-mxm-boundaries.py /mnt/d/semen_task_avtomat/build/gpu-fixed-mask/libcubool.so /mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/boundaries-trial.json
+python3 scripts/check-gpu-mxm-boundaries.py /project/cfpq-gpu-research/build/gpu-fixed-mask/libcubool.so /project/cfpq-gpu-research/experiments/2026-11-06-fixed-mask/boundaries-trial.json
 python3 scripts/build-gpu-fixed-mask.py --alias
-python3 scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/build/gpu-alias-trial/libcubool.so --gpu --collect-failures
+python3 scripts/check-cubool-mxm-pairs.py /project/cfpq-gpu-research/build/gpu-alias-trial/libcubool.so --gpu --collect-failures
 ```
 
 Baseline boundaries запускается той же командой с library build/gpu-cubool-pr19/cuBool/cubool/libcubool.so. Остальные проверки:probe-matrix-primitives.py с выбранной library и --gpu. Проверки проводились параллельно с отдельной длительной luindex-пробой; это допустимо для проверки результатов, но времена не являются benchmark.
@@ -71,5 +71,5 @@ python3 scripts/probe-gpu-fill-guard.py
 
 ```bash
 python3 scripts/build-gpu-fixed-mask.py --tile
-python3 scripts/check-gpu-mxm-boundaries.py /mnt/d/semen_task_avtomat/build/gpu-group-trial/libcubool.so /mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/boundaries-tile-trial.json
+python3 scripts/check-gpu-mxm-boundaries.py /project/cfpq-gpu-research/build/gpu-group-trial/libcubool.so /project/cfpq-gpu-research/experiments/2026-11-06-fixed-mask/boundaries-tile-trial.json
 ```

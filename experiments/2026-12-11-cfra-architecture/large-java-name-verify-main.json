@@ -6,7 +6,7 @@
     "/root/cfpq-homka/local/lib/libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
     "/root/cfpq-homka/local/lib/liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
     "/root/cfpq-homka/local/lib/liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5",
-    "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "9668cffd48963c2a693ef247cc6da7f13d3bbdcbe5a366468682082f7a09f43b"
+    "/project/cfpq-gpu-research/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "9668cffd48963c2a693ef247cc6da7f13d3bbdcbe5a366468682082f7a09f43b"
   },
   "graphs": [
     "tradebeans",
@@ -28,6 +28,6 @@
   "probe": "345810f2b2f46e415038f5ad228bbca4b02baf60d9102a12edfeb934cc9399b7",
   "retry": true,
   "inputs": {
-    "main": "da00775da7ffd79472c1fa78b8d568ef0a8de8507e8f4a2e924638346a996122"
+    "main": "32ab50f8992e7f27c15316d724540d8d5ee2d338687d32f943fb8e6c3186a17a"
   }
 }

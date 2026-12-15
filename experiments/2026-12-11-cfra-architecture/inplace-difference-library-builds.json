@@ -16,9 +16,9 @@
       "-DCUBOOL_VERSION_SUB=0",
       "-DCUBOOL_WITH_CUDA",
       "-Dcubool_EXPORTS",
-      "-I/mnt/d/semen_task_avtomat/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/cubool/include",
-      "-I/mnt/d/semen_task_avtomat/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/cubool/sources",
-      "-I/mnt/d/semen_task_avtomat/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/deps/nsparse-um/include",
+      "-I/project/cfpq-gpu-research/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/cubool/include",
+      "-I/project/cfpq-gpu-research/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/cubool/sources",
+      "-I/project/cfpq-gpu-research/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/deps/nsparse-um/include",
       "-O3",
       "-DNDEBUG",
       "--generate-code=arch=compute_86,code=[compute_86,sm_86]",
@@ -32,9 +32,9 @@
       "-x",
       "cu",
       "-c",
-      "/mnt/d/semen_task_avtomat/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/cubool/sources/cuda/cuda_matrix_ewisemult_inverted.cu",
+      "/project/cfpq-gpu-research/build/cfra-cubool-inplace-difference-src/src/cfra/cuBool/cubool/sources/cuda/cuda_matrix_ewisemult_inverted.cu",
       "-o",
-      "/mnt/d/semen_task_avtomat/build/gpu-cubool-inplace-difference/ewisemult_inverted.o"
+      "/project/cfpq-gpu-research/build/gpu-cubool-inplace-difference/ewisemult_inverted.o"
     ]
   ],
   "link": [
@@ -45,7 +45,7 @@
     "-shared",
     "-Wl,-soname,libcubool.so",
     "-o",
-    "/mnt/d/semen_task_avtomat/build/gpu-cubool-inplace-difference/libcubool.so",
+    "/project/cfpq-gpu-research/build/gpu-cubool-inplace-difference/libcubool.so",
     "CMakeFiles/cubool.dir/sources/core/library.cpp.o",
     "CMakeFiles/cubool.dir/sources/core/object.cpp.o",
     "CMakeFiles/cubool.dir/sources/core/matrix.cpp.o",
@@ -102,7 +102,7 @@
     "CMakeFiles/cubool.dir/sources/cuda/cuda_matrix.cu.o",
     "CMakeFiles/cubool.dir/sources/cuda/cuda_matrix_ewiseadd.cu.o",
     "CMakeFiles/cubool.dir/sources/cuda/cuda_matrix_ewisemult.cu.o",
-    "/mnt/d/semen_task_avtomat/build/gpu-cubool-inplace-difference/ewisemult_inverted.o",
+    "/project/cfpq-gpu-research/build/gpu-cubool-inplace-difference/ewisemult_inverted.o",
     "CMakeFiles/cubool.dir/sources/cuda/cuda_matrix_kronecker.cu.o",
     "CMakeFiles/cubool.dir/sources/cuda/cuda_matrix_multiply.cu.o",
     "CMakeFiles/cubool.dir/sources/cuda/cuda_matrix_transpose.cu.o",

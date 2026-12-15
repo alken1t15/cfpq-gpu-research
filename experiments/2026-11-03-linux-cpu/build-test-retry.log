@@ -30,7 +30,7 @@ This warning is for project developers.  Use -Wno-dev to suppress it.
 
 -- Configuring done
 -- Generating done
--- Build files have been written to: /mnt/d/semen_task_avtomat/src/cfra/build-cpu-gcc13
+-- Build files have been written to: /project/cfpq-gpu-research/src/cfra/build-cpu-gcc13
 [  1%] Building CXX object cuBool/cubool/CMakeFiles/cubool.dir/sources/core/library.cpp.o
 [  4%] Building CXX object cuBool/cubool/CMakeFiles/cubool.dir/sources/core/object.cpp.o
 [  4%] Building CXX object cuBool/cubool/CMakeFiles/cubool.dir/sources/core/matrix.cpp.o

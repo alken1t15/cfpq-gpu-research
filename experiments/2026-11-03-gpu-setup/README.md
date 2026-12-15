@@ -35,8 +35,8 @@ cuBool_GetDeviceCaps подтвердил NVIDIA GeForce RTX3060 Laptop GPU, CUD
 Команды прямых проб:
 
 ```bash
-python3 scripts/probe-matrix-primitives.py /mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so --gpu
-python3 scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so --gpu --collect-failures
+python3 scripts/probe-matrix-primitives.py /project/cfpq-gpu-research/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so --gpu
+python3 scripts/check-cubool-mxm-pairs.py /project/cfpq-gpu-research/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so --gpu --collect-failures
 ```
 
 Вторая команда возвращает код1 при несовпадениях; результаты сохранены, не считаются успешными тестами. Отдельное исправление GPU-разности и результат после него — ../2026-11-03-gpu-difference/.

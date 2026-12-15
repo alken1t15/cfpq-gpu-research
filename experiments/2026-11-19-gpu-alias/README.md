@@ -5,7 +5,7 @@
 Проверяется новая Release-сборка CUDA 12.4 для SM 86 в Ubuntu, с отключённым sequential backend. Историческая сборка `gpu-row-mask-integrated` прошла 622/864 проверки. Все 242 несовпадения относились к совпадению выхода со входом без накопления. См. [исходное сравнение](../2026-11-06-row-mask-integration/README.md).
 
 ```bash
-CFRA_BUILD_DIR=/mnt/d/semen_task_avtomat/build/gpu-mxm-alias bash scripts/build-gpu.sh
+CFRA_BUILD_DIR="$PWD"/build/gpu-mxm-alias bash scripts/build-gpu.sh
 python3 scripts/validate-gpu-alias.py
 ```
 

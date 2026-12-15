@@ -5,7 +5,7 @@
     "/root/cfpq-homka/local/lib/libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
     "/root/cfpq-homka/local/lib/liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
     "/root/cfpq-homka/local/lib/liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5",
-    "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "fddcf44d0510a109362be4a7ed57eb2fc2885ccc3f2de85056b02ef520259d15"
+    "/project/cfpq-gpu-research/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "fddcf44d0510a109362be4a7ed57eb2fc2885ccc3f2de85056b02ef520259d15"
   },
   "cpu_source": "ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a",
   "gpu_source": "efb9c3b385c4904735970aec5c47b38aa9c1cfa3",

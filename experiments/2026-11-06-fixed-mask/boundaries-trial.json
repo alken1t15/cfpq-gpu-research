@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/gpu-fixed-mask/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/gpu-fixed-mask/libcubool.so",
   "sha256": "884588105a568edc46c4c4d487bcf6339d6e4a439a74aa399815d20a1978b383",
   "seed": 20261106,
   "passed": 138,

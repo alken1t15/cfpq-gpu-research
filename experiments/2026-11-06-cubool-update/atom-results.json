@@ -2,11 +2,11 @@
   {
     "algorithm": "base",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-cubool-pr19/cfra",
+      "/project/cfpq-gpu-research/build/gpu-cubool-pr19/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "base"
     ],
@@ -20,11 +20,11 @@
   {
     "algorithm": "incremental",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-cubool-pr19/cfra",
+      "/project/cfpq-gpu-research/build/gpu-cubool-pr19/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "incremental"
     ],
@@ -38,11 +38,11 @@
   {
     "algorithm": "lazy",
     "command": [
-      "/mnt/d/semen_task_avtomat/build/gpu-cubool-pr19/cfra",
+      "/project/cfpq-gpu-research/build/gpu-cubool-pr19/cfra",
       "--graph",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/cfra-graph.txt",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/cfra-graph.txt",
       "--grammar",
-      "/mnt/d/semen_task_avtomat/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
+      "/project/cfpq-gpu-research/data/trial-catalog/atom/nested_parentheses_subClassOf_type.cnf",
       "--algo",
       "lazy"
     ],

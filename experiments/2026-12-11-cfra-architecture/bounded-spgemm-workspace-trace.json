@@ -50,7 +50,7 @@
         "candidate": "86006742babb6547e8304e42fadd4827a277ae14"
       },
       "library": "636b82b698184ffd309153e41108aff27e2e4fddf69273613a757ac17f0a1e87",
-      "library_path": "/mnt/d/semen_task_avtomat/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cuBool/cubool/libcubool.so",
+      "library_path": "/project/cfpq-gpu-research/data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace/baseline/cuBool/cubool/libcubool.so",
       "executables": {
         "candidate": "112c0ce275f52087020c598cf71f3e1d10fa31ac1b5c9ff8b83164ef0eb1af02"
       }
@@ -128,7 +128,7 @@
         "candidate": "3323652a979b5751073b9fe984eb6368fb21b37a"
       },
       "library": "cdd8f135b8a5d3e247b58db75ffc5544d9804cfe748467899073325429b360d7",
-      "library_path": "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
+      "library_path": "/project/cfpq-gpu-research/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so",
       "executables": {
         "candidate": "0426d9259858b5f24eabe77ca833a0b35e9571cb1002fc09bfe8e73fa8db0709"
       }

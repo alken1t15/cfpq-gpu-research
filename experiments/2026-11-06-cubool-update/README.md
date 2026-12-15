@@ -7,8 +7,8 @@
 Новая сборка не затрагивает baseline-каталоги. Команда в Linux (параметры идентичны фактическому прямому вызову CMake в build.log):
 
 ```bash
-CFRA_BUILD_DIR=/mnt/d/semen_task_avtomat/build/gpu-cubool-pr19 bash scripts/build-gpu.sh
-python3 scripts/probe-matrix-primitives.py /mnt/d/semen_task_avtomat/build/gpu-cubool-pr19/cuBool/cubool/libcubool.so --gpu
+CFRA_BUILD_DIR="$PWD"/build/gpu-cubool-pr19 bash scripts/build-gpu.sh
+python3 scripts/probe-matrix-primitives.py /project/cfpq-gpu-research/build/gpu-cubool-pr19/cuBool/cubool/libcubool.so --gpu
 ```
 
 Сборка: Release, gcc/g++13, nvcc12.4, CUDA host gcc11, arch86, CUDA ON, CPU fallback OFF, upstream тесты OFF. Вместо полного набора upstream выполнена целевая проверка полных множеств пар 24 маленьких примитивных случаев. Её фактический результат записывается после сборки. Повторный benchmark не выполняется.

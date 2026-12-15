@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/gpu-row-mask-integrated/cuBool/cubool/libcubool.so",
   "sha256": "7e9ad798af460cdb0a3ea7a3c9082ac07fe519d5591a866ee11f0fe3e9948c23",
   "seed": 20261106,
   "passed": 138,

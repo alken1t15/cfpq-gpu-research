@@ -22,7 +22,7 @@ This warning is for project developers.  Use -Wno-dev to suppress it.
 
 -- Configuring done
 -- Generating done
--- Build files have been written to: /mnt/d/semen_task_avtomat/src/cfra/build
+-- Build files have been written to: /project/cfpq-gpu-research/src/cfra/build
 [  1%] Building CXX object cuBool/cubool/CMakeFiles/cubool.dir/sources/core/library.cpp.o
 [  2%] Building CXX object cuBool/cubool/CMakeFiles/cubool.dir/sources/core/object.cpp.o
 [  4%] Building CXX object cuBool/cubool/CMakeFiles/cubool.dir/sources/core/matrix.cpp.o
@@ -93,17 +93,17 @@ This warning is for project developers.  Use -Wno-dev to suppress it.
 [ 90%] Building CXX object CMakeFiles/cfra.dir/src/grammar/grammar.cpp.o
 [ 93%] Building CXX object CMakeFiles/cfra.dir/src/graph/graph.cpp.o
 [ 93%] Building CXX object CMakeFiles/cfra.dir/src/base_algo/base_algo.cpp.o
-In file included from /mnt/d/semen_task_avtomat/src/cfra/src/base_algo/base_algo.hpp:5,
-                 from /mnt/d/semen_task_avtomat/src/cfra/src/base_algo/base_algo.cpp:1:
-/mnt/d/semen_task_avtomat/src/cfra/src/common.hpp:7:10: fatal error: format: No such file or directory
+In file included from /project/cfpq-gpu-research/src/cfra/src/base_algo/base_algo.hpp:5,
+                 from /project/cfpq-gpu-research/src/cfra/src/base_algo/base_algo.cpp:1:
+/project/cfpq-gpu-research/src/cfra/src/common.hpp:7:10: fatal error: format: No such file or directory
     7 | #include <format>
       |          ^~~~~~~~
 compilation terminated.
 gmake[2]: *** [CMakeFiles/cfra.dir/build.make:118: CMakeFiles/cfra.dir/src/base_algo/base_algo.cpp.o] Error 1
 gmake[2]: *** Waiting for unfinished jobs....
-In file included from /mnt/d/semen_task_avtomat/src/cfra/src/base_algo/base_algo.hpp:5,
-                 from /mnt/d/semen_task_avtomat/src/cfra/src/main.cpp:3:
-/mnt/d/semen_task_avtomat/src/cfra/src/common.hpp:7:10: fatal error: format: No such file or directory
+In file included from /project/cfpq-gpu-research/src/cfra/src/base_algo/base_algo.hpp:5,
+                 from /project/cfpq-gpu-research/src/cfra/src/main.cpp:3:
+/project/cfpq-gpu-research/src/cfra/src/common.hpp:7:10: fatal error: format: No such file or directory
     7 | #include <format>
       |          ^~~~~~~~
 compilation terminated.

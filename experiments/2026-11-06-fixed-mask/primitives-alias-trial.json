@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/gpu-alias-trial/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/gpu-alias-trial/libcubool.so",
   "gpu": true,
   "total": 24,
   "passed": 24,

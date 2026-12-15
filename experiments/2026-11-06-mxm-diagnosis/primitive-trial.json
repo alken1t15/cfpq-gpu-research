@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/mxm-diagnosis/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/mxm-diagnosis/libcubool.so",
   "gpu": true,
   "total": 24,
   "passed": 24,

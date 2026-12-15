@@ -10,7 +10,7 @@
 В Linux созданы две библиотеки из проверенных объектных файлов. CUDA использует базу `gpu-cubool-validated-primitives`, Sequential — `/tmp/cfra-transpose-sequential-1211`. При линковке заменены `core/matrix.cpp.o`, `core/vector.cpp.o` и реализация вектора соответствующего бэкенда. Группы тестов GoogleTest проверялись параллельно на обоих бэкендах, таймеры включают генерацию случайных данных и проверку эталонов. Для проверки полного запроса CFRA отдельно собирается с нуля на CUDA 12.4, RTX 3060 Laptop GPU, Release, `sm_86`, Sequential отключён.
 
 ```bash
-CFRA_BUILD_DIR=/mnt/d/semen_task_avtomat/build/gpu-cubool-checked-axes bash scripts/build-gpu.sh
+CFRA_BUILD_DIR="$PWD"/build/gpu-cubool-checked-axes bash scripts/build-gpu.sh
 ```
 
 Для извлечения отдельно проверены выходные векторы с ожидающей записью и уже материализованным элементом. В случае ошибки существующее значение сохраняется. При чтении из пустой матрицы имеющееся значение должно исчезнуть. [Тест размеров разности](check-difference-dimensions.py) · [Тест извлечения](check-extract-axis.py).

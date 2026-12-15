@@ -11,4 +11,4 @@ Generating '/tmp/nsys-report-77c8.qdstrm'
 [1/1] [========================100%] baseline.nsys-rep
 [1/1] [========================100%] baseline.nsys-rep
 Generated:
-	/mnt/d/semen_task_avtomat/build/gpu-bin-metadata-trace/baseline.nsys-rep
+	/project/cfpq-gpu-research/build/gpu-bin-metadata-trace/baseline.nsys-rep

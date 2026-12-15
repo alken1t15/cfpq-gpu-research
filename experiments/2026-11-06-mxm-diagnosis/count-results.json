@@ -10,11 +10,11 @@
       "-arch=sm_86",
       "--expt-extended-lambda",
       "--expt-relaxed-constexpr",
-      "-I/mnt/d/semen_task_avtomat/build/mxm-diagnosis/baseline",
-      "-I/mnt/d/semen_task_avtomat/src/cfra/cuBool/deps/nsparse-um/include",
-      "/mnt/d/semen_task_avtomat/experiments/2026-11-06-mxm-diagnosis/count-probe.cu",
+      "-I/project/cfpq-gpu-research/build/mxm-diagnosis/baseline",
+      "-I/project/cfpq-gpu-research/src/cfra/cuBool/deps/nsparse-um/include",
+      "/project/cfpq-gpu-research/experiments/2026-11-06-mxm-diagnosis/count-probe.cu",
       "-o",
-      "/mnt/d/semen_task_avtomat/build/mxm-diagnosis/baseline/probe"
+      "/project/cfpq-gpu-research/build/mxm-diagnosis/baseline/probe"
     ],
     "compile_exit": 0,
     "compile_stderr": "",
@@ -36,11 +36,11 @@
       "-arch=sm_86",
       "--expt-extended-lambda",
       "--expt-relaxed-constexpr",
-      "-I/mnt/d/semen_task_avtomat/build/mxm-diagnosis/sync_before_mask",
-      "-I/mnt/d/semen_task_avtomat/src/cfra/cuBool/deps/nsparse-um/include",
-      "/mnt/d/semen_task_avtomat/experiments/2026-11-06-mxm-diagnosis/count-probe.cu",
+      "-I/project/cfpq-gpu-research/build/mxm-diagnosis/sync_before_mask",
+      "-I/project/cfpq-gpu-research/src/cfra/cuBool/deps/nsparse-um/include",
+      "/project/cfpq-gpu-research/experiments/2026-11-06-mxm-diagnosis/count-probe.cu",
       "-o",
-      "/mnt/d/semen_task_avtomat/build/mxm-diagnosis/sync_before_mask/probe"
+      "/project/cfpq-gpu-research/build/mxm-diagnosis/sync_before_mask/probe"
     ],
     "compile_exit": 0,
     "compile_stderr": "",
@@ -62,11 +62,11 @@
       "-arch=sm_86",
       "--expt-extended-lambda",
       "--expt-relaxed-constexpr",
-      "-I/mnt/d/semen_task_avtomat/build/mxm-diagnosis/early_mask",
-      "-I/mnt/d/semen_task_avtomat/src/cfra/cuBool/deps/nsparse-um/include",
-      "/mnt/d/semen_task_avtomat/experiments/2026-11-06-mxm-diagnosis/count-probe.cu",
+      "-I/project/cfpq-gpu-research/build/mxm-diagnosis/early_mask",
+      "-I/project/cfpq-gpu-research/src/cfra/cuBool/deps/nsparse-um/include",
+      "/project/cfpq-gpu-research/experiments/2026-11-06-mxm-diagnosis/count-probe.cu",
       "-o",
-      "/mnt/d/semen_task_avtomat/build/mxm-diagnosis/early_mask/probe"
+      "/project/cfpq-gpu-research/build/mxm-diagnosis/early_mask/probe"
     ],
     "compile_exit": 0,
     "compile_stderr": "",

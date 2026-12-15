@@ -5,7 +5,7 @@
   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
   0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0
 100  4328  100  4328    0     0   2147      0  0:00:02  0:00:02 --:--:--  2148
-eea6cc5f0eaeb99082d054b8c05ae206a378e31e88048df0310d59f651dceed2  /mnt/d/semen_task_avtomat/downloads/cuda-keyring_1.1-1_all.deb
+eea6cc5f0eaeb99082d054b8c05ae206a378e31e88048df0310d59f651dceed2  /project/cfpq-gpu-research/downloads/cuda-keyring_1.1-1_all.deb
 Selecting previously unselected package cuda-keyring.
 (Reading database ... 46572 files and directories currently installed.)
 Preparing to unpack .../cuda-keyring_1.1-1_all.deb ...

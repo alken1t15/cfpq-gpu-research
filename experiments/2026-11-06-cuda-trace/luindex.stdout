@@ -106,4 +106,4 @@ Generating '/tmp/nsys-report-b12e.qdstrm'
 [1/1] [========================100%] luindex.nsys-rep
 [1/1] [========================100%] luindex.nsys-rep
 Generated:
-	/mnt/d/semen_task_avtomat/build/gpu-cuda-trace/luindex.nsys-rep
+	/project/cfpq-gpu-research/build/gpu-cuda-trace/luindex.nsys-rep

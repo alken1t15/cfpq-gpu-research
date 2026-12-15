@@ -2,15 +2,15 @@
   "source": "5ec9e176ef814f186458b55584d8323c97a41d53",
   "variants": {
     "baseline": {
-      "path": "/mnt/d/semen_task_avtomat/build/gpu-output-base/cfra",
+      "path": "/project/cfpq-gpu-research/build/gpu-output-base/cfra",
       "binary_sha256": "0d7fe92f462d972219c0e8960eeba5c1afc59647757fd983c01f0dba572d7dc3",
-      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-output-base/cuBool/cubool/libcubool.so",
+      "library_path": "/project/cfpq-gpu-research/build/gpu-output-base/cuBool/cubool/libcubool.so",
       "library_sha256": "ad37801b878554c0bf85716a843485d5d3f202d950326a57acdaf4278ad67241"
     },
     "candidate": {
-      "path": "/mnt/d/semen_task_avtomat/build/gpu-output-base/cfra",
+      "path": "/project/cfpq-gpu-research/build/gpu-output-base/cfra",
       "binary_sha256": "0d7fe92f462d972219c0e8960eeba5c1afc59647757fd983c01f0dba572d7dc3",
-      "library_path": "/mnt/d/semen_task_avtomat/build/gpu-output-trial/cuBool/cubool/libcubool.so",
+      "library_path": "/project/cfpq-gpu-research/build/gpu-output-trial/cuBool/cubool/libcubool.so",
       "library_sha256": "2865595c77d39833ce056f118bb41af809fc6fdc44499daf8feb335877ed3bda"
     }
   }
