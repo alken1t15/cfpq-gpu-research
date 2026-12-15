@@ -18,7 +18,7 @@ This warning is for project developers.  Use -Wno-dev to suppress it.
 
 -- Configuring done
 -- Generating done
--- Build files have been written to: /mnt/d/semen_task_avtomat/src/cfra/build-cpu-gcc13
+-- Build files have been written to: /project/cfpq-gpu-research/src/cfra/build-cpu-gcc13
 Consolidate compiler generated dependencies of target cubool
 [ 87%] Built target cubool
 Consolidate compiler generated dependencies of target cfra

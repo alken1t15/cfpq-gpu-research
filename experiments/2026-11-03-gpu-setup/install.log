@@ -5,7 +5,7 @@
   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
   0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0
 100  4328  100  4328    0     0   2147      0  0:00:02  0:00:02 --:--:--  2148
-eea6cc5f0eaeb99082d054b8c05ae206a378e31e88048df0310d59f651dceed2  /mnt/d/semen_task_avtomat/downloads/cuda-keyring_1.1-1_all.deb
+eea6cc5f0eaeb99082d054b8c05ae206a378e31e88048df0310d59f651dceed2  /project/cfpq-gpu-research/downloads/cuda-keyring_1.1-1_all.deb
 Selecting previously unselected package cuda-keyring.
 (Reading database ... 46572 files and directories currently installed.)
 Preparing to unpack .../cuda-keyring_1.1-1_all.deb ...
@@ -20,8 +20,8 @@ Hit:6 https://ppa.launchpadcontent.net/ubuntu-toolchain-r/test/ubuntu jammy InRe
 Get:7 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [3674 kB]
 Get:8 http://security.ubuntu.com/ubuntu jammy-security/main Translation-en [513 kB]
 Get:9 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1055 kB]
-Get:10 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  InRelease [1581 B]
-Get:11 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  Packages [905 kB]
+Get:10 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  InRelease [1581 B]
+Get:11 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  Packages [905 kB]
 Fetched 6534 kB in 18s (359 kB/s)
 Reading package lists...
 Reading package lists...
@@ -39,16 +39,16 @@ The following NEW packages will be installed:
 0 upgraded, 10 newly installed, 0 to remove and 209 not upgraded.
 Need to get 54.0 MB of archives.
 After this operation, 242 MB of additional disk space will be used.
-Get:1 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-cccl-12-4 12.4.127-1 [1200 kB]
-Get:2 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-toolkit-config-common 13.3.29-1 [17.4 kB]
-Get:3 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-toolkit-12-config-common 12.9.79-1 [16.6 kB]
-Get:4 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-toolkit-12-4-config-common 12.4.127-1 [16.4 kB]
-Get:5 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-cudart-12-4 12.4.127-1 [165 kB]
-Get:6 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-driver-dev-12-4 12.4.127-1 [28.6 kB]
-Get:7 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-cudart-dev-12-4 12.4.127-1 [1000 kB]
-Get:8 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-crt-12-4 12.4.131-1 [78.0 kB]
-Get:9 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-nvvm-12-4 12.4.131-1 [19.5 MB]
-Get:10 https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64  cuda-nvcc-12-4 12.4.131-1 [32.0 MB]
+Get:1 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-cccl-12-4 12.4.127-1 [1200 kB]
+Get:2 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-toolkit-config-common 13.3.29-1 [17.4 kB]
+Get:3 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-toolkit-12-config-common 12.9.79-1 [16.6 kB]
+Get:4 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-toolkit-12-4-config-common 12.4.127-1 [16.4 kB]
+Get:5 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-cudart-12-4 12.4.127-1 [165 kB]
+Get:6 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-driver-dev-12-4 12.4.127-1 [28.6 kB]
+Get:7 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-cudart-dev-12-4 12.4.127-1 [1000 kB]
+Get:8 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-crt-12-4 12.4.131-1 [78.0 kB]
+Get:9 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-nvvm-12-4 12.4.131-1 [19.5 MB]
+Get:10 https://developer.download.nvidia.com/compute/cuda/repos/[repo-platform]/x86_64  cuda-nvcc-12-4 12.4.131-1 [32.0 MB]
 Fetched 54.0 MB in 54s (992 kB/s)
 Selecting previously unselected package cuda-cccl-12-4.
 (Reading database ... 

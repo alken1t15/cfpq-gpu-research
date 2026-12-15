@@ -5,15 +5,15 @@
   "original_source_sha256": "939b15902c4c8017a653fb57881d9bb00ba6fde7327d9c0edb399b4985b6409c",
   "instrumented_source_sha256": "d9928de16b890a4078e886d23db9754c2a6e7fe7b604149343e0d2cd1e9ae8d6",
   "command": [
-    "/mnt/d/semen_task_avtomat/src/cfra/build-cpu-gcc13/cfra",
+    "/project/cfpq-gpu-research/src/cfra/build-cpu-gcc13/cfra",
     "--graph",
-    "/mnt/d/semen_task_avtomat/data/catalog-v6/luindex/cfra-adapted.txt",
+    "/project/cfpq-gpu-research/data/catalog-v6/luindex/cfra-adapted.txt",
     "--grammar",
-    "/mnt/d/semen_task_avtomat/data/catalog-v6/luindex/java_points_to.cnf",
+    "/project/cfpq-gpu-research/data/catalog-v6/luindex/java_points_to.cnf",
     "--algo",
     "incremental",
     "--cpu"
   ],
-  "LD_LIBRARY_PATH": "/mnt/d/semen_task_avtomat/build/cpu-mxm-counters",
+  "LD_LIBRARY_PATH": "/project/cfpq-gpu-research/build/cpu-mxm-counters",
   "exit_code": 0
 }

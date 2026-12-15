@@ -23,7 +23,7 @@ GoogleTest: `6910c9d9165801d8827d628cb72eb7ea9dd538c5`.
 README указывает Linux (Ubuntu 22.04), C++20, GCC, CMake >=3.15 и CUDA Toolkit для GPU. Корневой CMake указывает 3.10, но cuBool требует 3.15.
 CI собирает CPU Release с отключёнными CUDA, тестами самой cuBool и копированием в Python-пакет. Это CPU sequential fallback, а не FastMatrix/GraphBLAS baseline из сравнения автора.
 
-Локально Ubuntu в WSL2 работает, CMake 3.22.1 и GCC 11.4.0 доступны, GPU видна внутри WSL. `nvcc` в PATH WSL не найден. Установка Toolkit в этой сессии не выполнялась.
+Локально Ubuntu в Linux работает, CMake 3.22.1 и GCC 11.4.0 доступны, GPU видна внутри Linux. `nvcc` в PATH Linux не найден. Установка Toolkit в этой сессии не выполнялась.
 
 ## Наблюдения, которые влияют на план
 

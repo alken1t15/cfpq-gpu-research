@@ -27,7 +27,3 @@
 
 Проверенный Java-граф: https://formallanguageconstrainedpathquerying.github.io/FLPQ_Data/graphs/data/luindex.html
 Архив luindex v6: https://cfpq-data.storage.yandexcloud.net/6.0.0/graph/luindex.tar.gz
-
-Официальное руководство CUDA/WSL (изучено при подготовке среды): https://docs.nvidia.com/cuda/wsl-user-guide/index.html
-Официальный SDK apt repo: https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/
-

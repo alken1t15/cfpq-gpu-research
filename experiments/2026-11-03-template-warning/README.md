@@ -15,8 +15,8 @@
 ## Проверки
 
 ```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-template-warning.py
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-edge-cases.py
+python3 scripts/check-template-warning.py
+python3 scripts/check-edge-cases.py
 ```
 
 Диагностика: **12/12**. Входы raw_indexed и epsilon_no_indices выдают предупреждение; adapted_indexed и non_indexed — нет. Во всех случаях проверены stdout, stderr, код 0 и количество пар для трёх алгоритмов. В epsilon_no_indices ответ 2 сохраняется.

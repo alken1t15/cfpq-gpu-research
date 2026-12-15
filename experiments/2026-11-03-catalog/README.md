@@ -9,13 +9,13 @@
 ## Происхождение и среда
 
 CFRA main `3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1`, cuBool `1d4e760bc0d76906b81c70c505d6b29b4d9d3f11`. Код не менялся.
-CPU Release, GCC 13.4.0, Ubuntu 22.04 WSL2; конфигурация и полное окружение сохранены в ../2026-11-03-wsl-cpu/.
+CPU Release, GCC 13.4.0, Ubuntu 22.04 Linux; конфигурация и полное окружение сохранены в ../2026-11-03-linux-cpu/.
 Каталог документации FLPQ_Data 6.1.2, опубликованные архивы v6.0.0. Ссылки и SHA256 архивов, преобразованных графов и таблицы эталонов — manifest.json. SHA256 грамматик — results.json. Датасет обозначен CC-BY 4.0 в README архива atom; происхождение: FLPQ_Data, https://github.com/FormalLanguageConstrainedPathQuerying/FLPQ_Data.
 
 ## Воспроизведение
 
 ```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/catalog-check.py
+python3 scripts/catalog-check.py
 ```
 
 Скрипт скачивает два маленьких архива и контрольную таблицу. Данные лежат в data/catalog-v6/ и исключены из Git. Загруженные файлы не исполняются. Грамматики берутся без изменений из архивов. На каждую грамматику запускаются base/incremental/lazy с явным --cpu, таймаут 60 секунд.

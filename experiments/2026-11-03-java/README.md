@@ -8,7 +8,7 @@
 
 Эталон java_points_to.cnf: 9677 пар из reachable_pairs.csv и совпадающее количество в results.mtx архива. Оба источника относятся к одному датасету. Грамматика взята из архива без изменения.
 
-Основа CFRA `3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1`, cuBool `1d4e760bc0d76906b81c70c505d6b29b4d9d3f11`; CPU Release GCC13.4, Ubuntu22.04 WSL2. Исходная и исправленная версии используют одну и ту же библиотеку cuBool. GPU не запускался.
+Основа CFRA `3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1`, cuBool `1d4e760bc0d76906b81c70c505d6b29b4d9d3f11`; CPU Release GCC13.4, Ubuntu22.04 Linux. Исходная и исправленная версии используют одну и ту же библиотеку cuBool. GPU не запускался.
 
 ## Два формата меток
 
@@ -25,7 +25,7 @@
 ## Воспроизведение и сравнение версий
 
 ```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-java-cpu.py
+python3 scripts/check-java-cpu.py
 ```
 
 Скрипт получает исходный grammar.cpp через git show записанного SHA, компилирует отдельный бинарник cfra-upstream с остальными неизменёнными production-исходниками и уже собранной неизменённой cuBool. Все остальные production-файлы дополнительно сверены с исходным SHA. Полная команда компиляции — compile-command.json. Текущая исправленная версия берётся из build-cpu-gcc13/cfra. SHA256 обоих бинарников сохранены; бинарник upstream исключён из Git.

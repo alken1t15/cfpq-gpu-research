@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/gpu-cubool-pr19/cuBool/cubool/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/gpu-cubool-pr19/cuBool/cubool/libcubool.so",
   "gpu": true,
   "total": 24,
   "passed": 23,

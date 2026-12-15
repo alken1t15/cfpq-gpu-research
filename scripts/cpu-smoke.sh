@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from Ubuntu WSL; paths are derived from this script's location.
+# Run from Ubuntu Linux; paths are derived from this script's location.
 set -euo pipefail
 
 workspace=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)

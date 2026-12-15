@@ -1,5 +1,5 @@
 {
-  "library": "/mnt/d/semen_task_avtomat/build/gpu-empty-difference/libcubool.so",
+  "library": "/project/cfpq-gpu-research/build/gpu-empty-difference/libcubool.so",
   "gpu": true,
   "total": 24,
   "passed": 23,

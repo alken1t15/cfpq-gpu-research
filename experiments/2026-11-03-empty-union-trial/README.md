@@ -18,10 +18,10 @@ Baseline-библиотека, код основного клона и cuBool su
 ## Воспроизведение
 
 ```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/trial-cpu-empty-union.py
+python3 scripts/trial-cpu-empty-union.py
 ```
 
-База CFRA 3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1 плюс исправление/предупреждение парсера. cuBool 1d4e760bc0d76906b81c70c505d6b29b4d9d3f11. GCC13.4 Release, Ubuntu22.04 WSL2, CPU i7-11370H. Исходник варианта optimized-sq_matrix.cpp, build-команды build-commands.json, хеши библиотек/бинарника/графа/грамматики manifest.json. Исходный git-клон сохраняет ранее подготовленные незакоммиченные правки парсера; настоящая оптимизация пока только в экспериментальном варианте.
+База CFRA 3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1 плюс исправление/предупреждение парсера. cuBool 1d4e760bc0d76906b81c70c505d6b29b4d9d3f11. GCC13.4 Release, Ubuntu22.04 Linux, CPU i7-11370H. Исходник варианта optimized-sq_matrix.cpp, build-команды build-commands.json, хеши библиотек/бинарника/графа/грамматики manifest.json. Исходный git-клон сохраняет ранее подготовленные незакоммиченные правки парсера; настоящая оптимизация пока только в экспериментальном варианте.
 
 ## Методика
 
@@ -52,8 +52,8 @@ wall_seconds — полный процесс по perf_counter. analysis_seconds
 ## Прямые проверки матричных ответов
 
 ```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/src/cfra/build-cpu-gcc13/cuBool/cubool/libcubool.so
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/build/cpu-empty-union-trial/libcubool.so
+python3 scripts/check-cubool-mxm-pairs.py /project/cfpq-gpu-research/src/cfra/build-cpu-gcc13/cuBool/cubool/libcubool.so
+python3 scripts/check-cubool-mxm-pairs.py /project/cfpq-gpu-research/build/cpu-empty-union-trial/libcubool.so
 ```
 
 Обе версии прошли **864/864** сравнений полных множеств пар с независимым set-oracle. Это 54 матричных fixture (6 фиксированных, 48 псевдослучайных с seed=20261103), accumulate ON/OFF, обычная загрузка и deferred SetElement, четыре случая алиасинга (отдельная цель, цель=левый, цель=правый, все три совпадают). Результаты — matrix-baseline.json и matrix-trial.json. Проверяются только 3×3 матрицы; это не исчерпывающая верификация библиотеки.

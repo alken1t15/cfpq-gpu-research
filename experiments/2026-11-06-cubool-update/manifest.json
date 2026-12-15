@@ -8,8 +8,8 @@
   },
   "primitive_command": [
     "/usr/bin/python3",
-    "/mnt/d/semen_task_avtomat/scripts/probe-matrix-primitives.py",
-    "/mnt/d/semen_task_avtomat/build/gpu-cubool-pr19/cuBool/cubool/libcubool.so",
+    "/project/cfpq-gpu-research/scripts/probe-matrix-primitives.py",
+    "/project/cfpq-gpu-research/build/gpu-cubool-pr19/cuBool/cubool/libcubool.so",
     "--gpu"
   ],
   "primitive_exit_code": 1
