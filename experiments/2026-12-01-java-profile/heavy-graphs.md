@@ -15,20 +15,20 @@
 
 ## Окружение и методика
 
-WSL2 с ядром 5.15.167.4, Intel Core i7-11370H, RTX 3060 Laptop GPU с 6144 МиБ, драйвер 621.01. CUDA Toolkit 12.4.131, Release `sm_86`, GCC 13.4.0, хост-компилятор CUDA GCC 11.4.0. Nsight Systems 2026.1.3. С трассой собираются интервалы CUDA API, CUDA-ядер, memset и memcpy и отдельные замеры в обёртке API cuBool. Трасса и обёртка включены только в диагностических запусках. Время вызова API может включать ожидание GPU и перекрываться с интервалами ядра или копирования. Для классификации запусков SpGEMM граница вызова — запуск ядра оценки, класс задаётся наблюдаемыми ядрами подсчёта до следующей оценки.
+Linux с ядром 5.15.167.4, Intel Core i7-11370H, RTX 3060 Laptop GPU с 6144 МиБ, драйвер 621.01. CUDA Toolkit 12.4.131, Release `sm_86`, GCC 13.4.0, хост-компилятор CUDA GCC 11.4.0. Nsight Systems 2026.1.3. С трассой собираются интервалы CUDA API, CUDA-ядер, memset и memcpy и отдельные замеры в обёртке API cuBool. Трасса и обёртка включены только в диагностических запусках. Время вызова API может включать ожидание GPU и перекрываться с интервалами ядра или копирования. Для классификации запусков SpGEMM граница вызова — запуск ядра оценки, класс задаётся наблюдаемыми ядрами подсчёта до следующей оценки.
 
 В парных измерениях сравниваются неизменная базовая сборка и новый CUDA-бинарник на той же GPU последовательно под общей блокировкой. На `jiaozi`, `avrora`, `luindex` запланированы две пары с обратным порядком во втором повторе, на `jsonpath` одна пара из-за длительности. Отдельных прогревов в этой серии нет. `AnalysisTime` относится к анализу до выпуска полного ответа, `wall_seconds` включает чтение, инициализацию и выгрузку. Скрипт проверяет строгий порядок и уникальность экспорта и сравнивает пары побайтово.
 
 ## Воспроизведение
 
-Команды выполняются из корня проекта в WSL. Каталоги с сырыми трассами находятся в `data/flpq-all` и исключены из Git.
+Команды выполняются из корня проекта в Linux. Каталоги с сырыми трассами находятся в `data/flpq-all` и исключены из Git.
 
 ```bash
 flock data/flpq-all/overnight-count-host-bins.lock \
   python3 experiments/2026-12-01-java-profile/profile-heavy-graphs.py \
   --out data/flpq-all/heavy-graphs-baseline-trace jiaozi avrora jsonpath luindex
 
-CFRA_BUILD_DIR="$PWD/build/gpu-mxm-direct-small-bin" bash scripts/build-wsl-gpu.sh
+CFRA_BUILD_DIR="$PWD/build/gpu-mxm-direct-small-bin" bash scripts/build-gpu.sh
 bash experiments/2026-12-01-java-profile/validate-direct-small-bin.sh
 ```
 

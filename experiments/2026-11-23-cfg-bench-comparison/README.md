@@ -17,7 +17,7 @@ python3 scripts/prepare-cfg-bench.py --out data/flpq-all/cfg-bench-inputs
 python3 scripts/run-cfg-bench.py --repo /root/cfpq-homka/CFG_bench --inputs data/flpq-all/cfg-bench-inputs --out data/flpq-all/cfg-bench-runs
 ```
 
-Для запуска нужна сборка CFG_bench с GraphBLAS и LAGraph в пути загрузки библиотек. Сырые файлы остаются в каталоге данных. Библиотеки собраны в локальном префиксе WSL. GraphBLAS compact собран с CPU JIT и OpenMP, CUDA-компилятор отсутствовал, CUDA JIT отключён. Для CFG_bench использован GCC 13 с флагами Makefile и добавленным -D_GNU_SOURCE: без него на этой системе strchrnul не объявлялась и штатный тест падал при чтении CSV. Штатная проверка и сокращённая выборка прошли 16/16. Серия из семи запросов завершена.
+Для запуска нужна сборка CFG_bench с GraphBLAS и LAGraph в пути загрузки библиотек. Сырые файлы остаются в каталоге данных. Библиотеки собраны в локальном префиксе Linux. GraphBLAS compact собран с CPU JIT и OpenMP, CUDA-компилятор отсутствовал, CUDA JIT отключён. Для CFG_bench использован GCC 13 с флагами Makefile и добавленным -D_GNU_SOURCE: без него на этой системе strchrnul не объявлялась и штатный тест падал при чтении CSV. Штатная проверка и сокращённая выборка прошли 16/16. Серия из семи запросов завершена.
 
 Промежуточную или итоговую таблицу сравнения можно собрать из накопленных результатов:
 

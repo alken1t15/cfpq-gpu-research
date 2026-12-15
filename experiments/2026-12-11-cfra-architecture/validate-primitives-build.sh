@@ -10,7 +10,7 @@ flock 9
 mkdir "$out"
 
 git rev-parse HEAD >"$out/source-sha.txt"
-CFRA_BUILD_DIR="$build" bash scripts/build-wsl-gpu.sh >"$out/build.log" 2>&1
+CFRA_BUILD_DIR="$build" bash scripts/build-gpu.sh >"$out/build.log" 2>&1
 sha256sum "$build/cfra" "$library" >"$out/build-sha256.txt"
 env -u LD_PRELOAD LD_LIBRARY_PATH="$(dirname "$library")" ldd "$build/cfra" >"$out/ldd.txt"
 grep -F "libcubool.so => $library " "$out/ldd.txt"

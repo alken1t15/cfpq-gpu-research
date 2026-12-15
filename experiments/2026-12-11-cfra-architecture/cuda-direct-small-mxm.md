@@ -1,6 +1,6 @@
 # Булево умножение без чтения групп для ограниченного числа выходных столбцов
 
-База `1596e59`, CUDA cuBool `cdd8f135…`. Кандидат `12bd067`. Проверка от 11 декабря 2026 года на RTX 3060 Laptop в WSL2, CUDA 12.4, Release.
+База `1596e59`, CUDA cuBool `cdd8f135…`. Кандидат `12bd067`. Проверка от 11 декабря 2026 года на RTX 3060 Laptop в CUDA 12.4, Release.
 
 ## Гипотеза
 
@@ -72,7 +72,7 @@
 
 ## Воспроизведение
 
-Команды выполнялись из корня проекта в WSL. Каталог `$out` содержит исходную сборку в `baseline` и результаты измерений. Для сбора исходных форм используйте базовые исходники и рабочий каталог сборки до компиляции кандидата.
+Команды выполнялись из корня проекта в Linux. Каталог `$out` содержит исходную сборку в `baseline` и результаты измерений. Для сбора исходных форм используйте базовые исходники и рабочий каталог сборки до компиляции кандидата.
 
 ```bash
 exp=experiments/2026-12-11-cfra-architecture
@@ -86,7 +86,7 @@ python3 "$exp/census-mxm-shapes.py"
 Для замера кандидата после перехода на проверяемые исходники.
 
 ```bash
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 python3 scripts/check-gpu-mxm-boundaries.py "$base/cuBool/cubool/libcubool.so" "$out/base-boundaries.json"
 python3 scripts/check-gpu-mxm-boundaries.py "$lib/libcubool.so" "$out/candidate-boundaries.json"
 python3 scripts/check-cubool-mxm-pairs.py "$lib/libcubool.so" --gpu

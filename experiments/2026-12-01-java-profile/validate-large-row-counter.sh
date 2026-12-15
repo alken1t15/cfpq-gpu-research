@@ -11,7 +11,7 @@ relations="$data/mxm-large-row-counter-relations"
 exec 9>"$data/overnight-count-host-bins.lock"
 flock 9
 mkdir "$out"
-CFRA_BUILD_DIR="$PWD/$build" bash scripts/build-wsl-gpu.sh > "$out/build.log" 2>&1
+CFRA_BUILD_DIR="$PWD/$build" bash scripts/build-gpu.sh > "$out/build.log" 2>&1
 python3 "$experiment/check-large-mxm-duplicates.py" "$library" "$out/large-rows.json"
 python3 scripts/check-gpu-mxm-boundaries.py "$library" "$out/boundaries.json" > "$out/boundaries.log"
 python3 scripts/check-cubool-mxm-pairs.py "$library" --gpu > "$out/mxm.log"

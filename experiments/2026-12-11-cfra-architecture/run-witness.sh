@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the repository root in WSL. Both builds must already exist.
+# Run from the repository root in Linux. Both builds must already exist.
 set -euo pipefail
 suite=experiments/2026-12-11-cfra-architecture
 out=data/flpq-all/architecture-2026-12-11/support-index

@@ -2,7 +2,7 @@
 
 Дата: 2026-11-03. Статус: воспроизведено и локально исправлено.
 Основа: CFRA `3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1`, cuBool `1d4e760bc0d76906b81c70c505d6b29b4d9d3f11`.
-Ветка `fix/indexed-template-expansion`, изменения пока не закоммичены и не опубликованы. Среда CPU Release GCC13.4/WSL из предыдущего smoke-test. GPU не проверялся.
+Ветка `fix/indexed-template-expansion`, изменения пока не закоммичены и не опубликованы. Среда CPU Release GCC13.4/Linux из предыдущего smoke-test. GPU не проверялся.
 
 ## Вопрос и воспроизведение
 
@@ -11,8 +11,8 @@
 Грамматика: `S open_i close_i`, старт S. Язык — open_i_k close_i_k с одним и тем же индексом k. Единственная ожидаемая пара (0,2).
 Явная грамматика `S open_i_3 close_i_3` даёт 1, шаблонная в исходном коде даёт 0 для всех трёх алгоритмов.
 
-```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-edge-cases.py
+```bash
+python3 scripts/check-edge-cases.py
 ```
 
 Восемь малых случаев, по три алгоритма: chain, epsilon_chain, epsilon_product, duplicates_loop, absent_terminal, indexed_explicit, indexed_template, indexed_two_values. Ожидаемые пары заданы вручную в скрипте и сохранены вместе с входами. Первичный код завершения 1, после исправления 0.
@@ -31,7 +31,7 @@ wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-edge-cases.py
 - Внешние atom/bzip: 12/12 после исправления; [catalog-before.json](catalog-before.json), [catalog-after.json](catalog-after.json).
 - `git diff --check`: успешно. Сборка после изменения: [rebuild.log](rebuild.log).
 
-Повторная CPU-сборка — `wsl -d Ubuntu -- bash /mnt/d/semen_task_avtomat/scripts/wsl-cpu-smoke.sh`. Прямой запуск тестов без повторной конфигурации: из WSL в src/cfra выполнить `bash <(sed -e 's/\r$//' -e 's|^CFRA=./build/cfra$|CFRA=./build-cpu-gcc13/cfra|' ci/test.sh)`.
+Повторная CPU-сборка — `bash scripts/cpu-smoke.sh`. Прямой запуск тестов без повторной конфигурации: из Linux в src/cfra выполнить `bash <(sed -e 's/\r$//' -e 's|^CFRA=./build/cfra$|CFRA=./build-cpu-gcc13/cfra|' ci/test.sh)`.
 
 Патч отслеживаемых файлов: [cfra.patch](cfra.patch); новые fixture-файлы лежат в клоне. Внешний скрипт с полными восемью входами сохранён в scripts/check-edge-cases.py, а фактические входы — в подпапках этого эксперимента.
 

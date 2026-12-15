@@ -5,13 +5,13 @@
 
 ## Методика
 
-```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/count-cpu-mxm.py
+```bash
+python3 scripts/count-cpu-mxm.py
 ```
 
 Исходные CFRA и cuBool не меняются. Скрипт генерирует копию sq_matrix.cpp со счётчиками и таймером вокруг sq_ewiseadd внутри multiply, компилирует её теми же flags.make, линкует отдельную libcubool.so из неизменённых объектных файлов cuBool и нового объекта. LD_LIBRARY_PATH указывает только инструментированному процессу на build/cpu-mxm-counters. Базовые библиотека и бинарник не перезаписываются, их SHA256 проверяются до/после. Generated source с исходным уведомлением MIT, полные build-команды, manifest и stdout/stderr сохранены здесь.
 
-База CFRA 3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1 плюс исправление/диагностика парсера, тот же бинарник CPU baseline. cuBool 1d4e760bc0d76906b81c70c505d6b29b4d9d3f11. Ubuntu22.04 WSL2, GCC13.4 Release, incremental, luindex с адаптированными метками, CPU sequential. Условия среды см. предыдущий baseline. Таймер steady_clock только для accumulated union после выделения storage целевой матрицы; он не охватывает spgemm.
+База CFRA 3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1 плюс исправление/диагностика парсера, тот же бинарник CPU baseline. cuBool 1d4e760bc0d76906b81c70c505d6b29b4d9d3f11. Ubuntu22.04 GCC13.4 Release, incremental, luindex с адаптированными метками, CPU sequential. Условия среды см. предыдущий baseline. Таймер steady_clock только для accumulated union после выделения storage целевой матрицы; он не охватывает spgemm.
 
 ## Результаты
 

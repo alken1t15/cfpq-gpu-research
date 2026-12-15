@@ -1,6 +1,6 @@
 # Избирательная загрузка входных матриц в CFRA
 
-11 декабря 2026 года. Ветка `research/cfra-live-input-labels`, изменение `ea68e05`. Сравнение с `research/cfra-architecture` проводится поверх проекции `S`. В обеих версиях загружается один `libcubool.so` сборки `gpu-name-push-support`, SHA256 `7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02`. Сборка Release для RTX 3060 Laptop GPU (6 ГиБ) и CUDA 12.4, WSL2, драйвер 621.01, Intel Core i7-11370H.
+11 декабря 2026 года. Ветка `research/cfra-live-input-labels`, изменение `ea68e05`. Сравнение с `research/cfra-architecture` проводится поверх проекции `S`. В обеих версиях загружается один `libcubool.so` сборки `gpu-name-push-support`, SHA256 `7e9e2bbff9c5198edd046fe94804a5b7c622d4d26cc5eed64a4bd00cebfb1c02`. Сборка Release для RTX 3060 Laptop GPU (6 ГиБ) и CUDA 12.4, драйвер 621.01, Intel Core i7-11370H.
 
 ## Критерий отбора
 
@@ -28,7 +28,7 @@
 
 ## Команды
 
-Из `build/cfra-live-input-labels-src` в WSL. Для повторной серии нужен новый выходной каталог, расположение базового дерева указывается параметром `--baseline`.
+Из `build/cfra-live-input-labels-src` в Linux. Для повторной серии нужен новый выходной каталог, расположение базового дерева указывается параметром `--baseline`.
 
 ```bash
 exp=experiments/2026-12-11-cfra-architecture

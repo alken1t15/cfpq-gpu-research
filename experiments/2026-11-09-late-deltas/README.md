@@ -13,10 +13,10 @@
 ## Выполненная команда
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/diagnose-gpu-progress.py --deltas
+python3 scripts/diagnose-gpu-progress.py --deltas
 ```
 
-Сначала pizza с эталоном1356 и120с,затемluindex9677 и300с. При timeout сохраняются живые stdout/progress и JSON. Опросnvidia-smi раз10с диагностический. CUDA12.4/RTX3060Laptop/driver621.01/WSL2Ubuntu. Прогрева/замеровspeedup нет. Входы/грамматики/labels/epsilon/вершины не меняются; происхождение/SHA/mapping: ../2026-11-03-trial-catalog/inputs.json и ../2026-11-09-metadata-repeat/results.json. CLI сравнивает количества, не множества CFPQ-пар.
+Сначала pizza с эталоном1356 и120с,затемluindex9677 и300с. При timeout сохраняются живые stdout/progress и JSON. Опросnvidia-smi раз10с диагностический. CUDA12.4/RTX3060Laptop/driver621.01/Ubuntu. Прогрева/замеровspeedup нет. Входы/грамматики/labels/epsilon/вершины не меняются; происхождение/SHA/mapping: ../2026-11-03-trial-catalog/inputs.json и ../2026-11-09-metadata-repeat/results.json. CLI сравнивает количества, не множества CFPQ-пар.
 
 ## Результаты
 
@@ -27,7 +27,7 @@ Pizza:exit0,1356,4итерации,10MxM/4Add/4Diff,extra probes=0(итерац�
 Runnerexit0,хешипроизводственногоисходника/бинарника/libпослезавершенияпрошли. Данные:luindex.progress,pizza.progress,runs.json,luindex-gpu.json. Получение сводки:
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/summarize-late-deltas.py
+python3 scripts/summarize-late-deltas.py
 ```
 
 ## Вывод и следующий эксперимент

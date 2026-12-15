@@ -1,6 +1,6 @@
 # Сборка CFRA с проверенными изменениями cuBool
 
-11 декабря 2026 года. Исходники `689c88107f187c34d7b3a396e7eeff1135450b20`, ветка `research/cubool-validated-primitives`. Сборка из чистого каталога `build/gpu-cubool-validated-primitives`, WSL2, CUDA 12.4, `sm_86`, RTX 3060 Laptop GPU. Параметры CMake выбирают CUDA и исключают Sequential. Для тестов используется SHA загруженной библиотеки, подтверждённый `ldd`. [Скрипт сборки и проверок](validate-primitives-build.sh).
+11 декабря 2026 года. Исходники `689c88107f187c34d7b3a396e7eeff1135450b20`, ветка `research/cubool-validated-primitives`. Сборка из чистого каталога `build/gpu-cubool-validated-primitives`, CUDA 12.4, `sm_86`, RTX 3060 Laptop GPU. Параметры CMake выбирают CUDA и исключают Sequential. Для тестов используется SHA загруженной библиотеки, подтверждённый `ldd`. [Скрипт сборки и проверок](validate-primitives-build.sh).
 
 ## Изменения cuBool
 

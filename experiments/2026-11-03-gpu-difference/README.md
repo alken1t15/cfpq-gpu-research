@@ -10,8 +10,8 @@ A={(0,1)}, B=empty, обе матрицы3×3, выход отдельный. М
 
 ## Изменение и воспроизведение
 
-```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/trial-gpu-empty-difference.py
+```bash
+python3 scripts/trial-gpu-empty-difference.py
 ```
 
 A пусто → пустой результат. B пусто → копия A, либо no-op если результат уже A. Иначе прежняя CUDA-операция. Поддержка alias-empty ветки предусмотрена кодом, но прямой тест alias этой операции пока не добавлен. Патч меняет только один guard и не меняет MxM.

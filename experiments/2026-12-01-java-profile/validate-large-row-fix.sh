@@ -9,7 +9,7 @@ exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock -n 9
 mkdir "$out"
 export CFRA_BUILD_DIR="$PWD/$build"
-bash scripts/build-wsl-gpu.sh > "$out/build.log" 2>&1
+bash scripts/build-gpu.sh > "$out/build.log" 2>&1
 library="$build/cuBool/cubool/libcubool.so"
 python3 "$experiment/check-large-mxm-duplicates.py" "$library" "$out/large-rows.json"
 python3 scripts/check-cubool-mxm-pairs.py "$library" --gpu > "$out/mxm.log"

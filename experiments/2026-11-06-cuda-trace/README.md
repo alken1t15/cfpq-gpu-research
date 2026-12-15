@@ -8,9 +8,9 @@
 
 ## Окружение и происхождение
 
-WSL2 Ubuntu, RTX 3060 Laptop, CUDA 12.4, Windows driver 621.01; исходники и бинарники прежней полной CUDA-only сборки. SHA256 приложений и библиотеки записаны в small/luindex-manifest.json и совпадают с интеграционным протоколом row-mask. Sequential fallback OFF. Изменений маски, alias или tile в этой сессии нет.
+Ubuntu, RTX 3060 Laptop, CUDA 12.4, Windows driver 621.01; исходники и бинарники прежней полной CUDA-only сборки. SHA256 приложений и библиотеки записаны в small/luindex-manifest.json и совпадают с интеграционным протоколом row-mask. Sequential fallback OFF. Изменений маски, alias или tile в этой сессии нет.
 
-Установлен nsight-systems-2026.1.3 версии 2026.1.3.425-261338342291v0 из подключённого NVIDIA WSL APT repo: 422 MB, 15 новых пакетов, 0 обновлений, без рекомендованных пакетов. Linux display driver не устанавливался. install.log сохраняет фактический вывод APT; его необычную оценку дополнительного места не используем как измерение установленного размера. CLI сообщает работоспособное CPU environment; CUDA trace фактически проверен отдельно. Compute Sanitizer по-прежнему не проверялся повторно.
+Установлен nsight-systems-2026.1.3 версии 2026.1.3.425-261338342291v0 из подключённого NVIDIA Linux APT repo: 422 MB, 15 новых пакетов, 0 обновлений, без рекомендованных пакетов. Linux display driver не устанавливался. install.log сохраняет фактический вывод APT; его необычную оценку дополнительного места не используем как измерение установленного размера. CLI сообщает работоспособное CPU environment; CUDA trace фактически проверен отдельно. Compute Sanitizer по-прежнему не проверялся повторно.
 
 Вход luindex и грамматика прежние: FLPQ_Data v6, 18532 вершины, 34750 рёбер, адаптация Java-меток; SHA256 и mapping в ../2026-11-03-trial-catalog/inputs.json и ../2026-11-06-gpu-repeatability/manifest.json. Малый тест содержит матрицы 3×3 и пять ожидаемых пар.
 
@@ -21,9 +21,9 @@ apt-get install -y --no-install-recommends nsight-systems-2026.1.3
 nsys --version
 nsys profile --help
 nsys status --environment
-python3 /mnt/d/semen_task_avtomat/scripts/trace-gpu-cuda.py small
-python3 /mnt/d/semen_task_avtomat/scripts/trace-gpu-cuda.py luindex
-python3 /mnt/d/semen_task_avtomat/scripts/summarize-cuda-trace.py
+python3 scripts/trace-gpu-cuda.py small
+python3 scripts/trace-gpu-cuda.py luindex
+python3 scripts/summarize-cuda-trace.py
 ```
 
 Точные profile/stats команды в manifest. trace=cuda, CPU sample и context switches отключены. Малый тест запускается до завершения; luindex — первые 30 секунд с kill=sigterm. Прогрева и измеряемых повторов здесь нет: это диагностические профили с накладными расходами, а не baseline. Init и выделение памяти входят в trace. Внешний timeout runner 240 с; фактически не сработал. После profile выполняются cuda_api_sum, cuda_gpu_kern_sum и cuda_gpu_mem_time_sum в CSV; суммирование интервалов — отдельный скрипт.
@@ -32,7 +32,7 @@ python3 /mnt/d/semen_task_avtomat/scripts/summarize-cuda-trace.py
 
 ## Корректность и статусы
 
-Small: MultiplyDivergentSmallRows прошёл, profile exit0, stats exit0, CUDA API и 25 GPU-ядер присутствуют. Полный набор из пяти ожидаемых пар проверен самим C++-тестом. Это фактическая проверка CUDA trace в данном WSL/WDDM, а не предположение на основании документации.
+Small: MultiplyDivergentSmallRows прошёл, profile exit0, stats exit0, CUDA API и 25 GPU-ядер присутствуют. Полный набор из пяти ожидаемых пар проверен самим C++-тестом. Это фактическая проверка CUDA trace в данном Linux/WDDM, а не предположение на основании документации.
 
 Luindex: profile exit143 — ожидаемое завершение SIGTERM после окна 30с, stats exit0, stderr пуст. Полного ответа CFPQ нет; этот запуск нельзя считать успешной проверкой количества 9677 или новым timeout вычисления. При прежней непрофилированной серии один процесс дал9677, другой достиг300с без ответа; результаты не подменяются профилем.
 

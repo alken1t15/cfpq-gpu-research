@@ -1,5 +1,7 @@
 # CFPQ GPU Research
 
+[Скачать готовую CUDA-сборку для Linux x86_64](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad).
+
 **Актуальный отчёт.** [Сравнение CPU и GPU на 40 графах FLPQ (PDF)](reports/cfpq-flpq-table-five-runs.pdf) · [Методика, журналы и воспроизведение](experiments/2026-12-11-cfra-architecture/five-runs.md).
 
 Исследование корректности и производительности GPU-алгоритма контекстно-свободной достижимости (CFPQ) на основе [CFRA](https://github.com/vano105/cfra).
@@ -30,10 +32,10 @@
 
 **Предыдущая версия с битовым набором cuBool.** В парном сравнении с контрольной точкой на 16 графах сумма медиан времени анализа составила 104,457 → 66,901 с (−35,95%), полного запуска 113,728 → 75,117 с (−33,95%). В отдельной серии на 15 сопоставимых задачах FastMatrix CPU потратил 53,442 с, CFRA GPU — 56,211 с. На unigraph_3 GPU быстрее в 10,65 раза, на arch — в 1,86 раза. [Таблицы, повторные замеры, координаты, профиль и ограничения](experiments/2026-12-11-cfra-architecture/checkpoint-to-row-bits.md) · [SHA установленных файлов](experiments/2026-12-11-cfra-architecture/row-bits-installed.sha256) · [Как создать локальный отчёт](experiments/2026-12-11-cfra-architecture/checkpoint-to-row-bits.md#локальный-отчёт-для-разбора-результатов).
 
-Сборка в WSL из корня проекта.
+Сборка в Linux из корня проекта.
 
 ```bash
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 ```
 
 Запуск общего исполняемого файла для любого входного графа.
@@ -66,7 +68,7 @@ CFRA объединяет подходящие префиксы рекурсив
 
 Все исходники CFRA, cuBool и GoogleTest уже включены в репозиторий. Достаточно обычного git clone. [Происхождение и версии](docs/SOURCE_ORIGINS.md).
 
-CPU-сборка и штатные проверки: `wsl -d Ubuntu -- bash /mnt/d/semen_task_avtomat/scripts/wsl-cpu-smoke.sh`. GPU-сборка: scripts/build-wsl-gpu.sh. Скрипты экспериментов пока используют локальный путь `/mnt/d/semen_task_avtomat`; при размещении в другом каталоге его требуется адаптировать. Окружение, версии и фактические команды сохранены в протоколах experiments/.
+CPU-сборка и штатные проверки: `bash scripts/cpu-smoke.sh`. GPU-сборка: scripts/build-gpu.sh. Скрипты экспериментов пока используют локальный путь `/mnt/d/semen_task_avtomat`; при размещении в другом каталоге его требуется адаптировать. Окружение, версии и фактические команды сохранены в протоколах experiments/.
 
 ## Материалы
 

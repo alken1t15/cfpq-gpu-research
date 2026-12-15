@@ -64,13 +64,13 @@ Unprofiled, те же build pair/input hashes, warmup + 5 пар, timeout 900 s 
 
 Проверка изолированной вершины на current HEAD: синтетический graph `0 2 a`, `2 0 a` создаёт 3 vertices, при этом ID 1 не имеет рёбер; grammar `S → a | S S`, start `S`. Baseline и candidate code 0, `Graph: 3 vertices`, `#SEdges=4`; контрольный relation состоит из двух исходных дуг и двух транзитивных петель для ID 0 и 2. См. `scripts/check-pack-count-meta-isolated-vertex.py` и локальные `build/gpu-pack-count-meta-head-isolated-vertex/` stdout/stderr.
 
-Среда: WSL2 Linux 5.15.167.4; Intel i7-11370H; доступная Linux RAM 7.6 GiB; NVIDIA RTX 3060 Laptop 6 GiB, driver 621.01; CUDA 12.4.131, gcc/g++ 13.4.0, Nsight Systems 2026.1.3, perf 5.15.222. Bench timer — Python monotonic wall вокруг CFRA subprocess, с загрузкой/инициализацией; profiler выключен. Для этих новых пар отдельный VRAM sampler не запускался.
+Среда: Linux 5.15.167.4; Intel i7-11370H; доступная ОЗУ 7.6 GiB; NVIDIA RTX 3060 Laptop 6 GiB, driver 621.01; CUDA 12.4.131, gcc/g++ 13.4.0, Nsight Systems 2026.1.3, perf 5.15.222. Bench timer — Python monotonic wall вокруг CFRA subprocess, с загрузкой/инициализацией; profiler выключен. Для этих новых пар отдельный VRAM sampler не запускался.
 
 Вывод: packed metadata + исходный `cudaMemsetAsync` даёт положительный результат в текущем HEAD source context на трёх графах и синтетическом примере с внутренней изолированной вершиной. Экспериментальный протокол и самодостаточная трансформация в build helper зафиксированы локально на ветке `research/flpq-expanded`; изменение пока не перенесено в рабочий `src/cfra`. Широкая suite всех FLPQ входов и прямое сравнение полных отношений на крупных графах остаются до интеграции.
 
 ## Точные сценарии воспроизведения
 
-Команды GPU выполнялись из WSL Ubuntu и обёрнуты в `flock -n /mnt/d/semen_task_avtomat/data/flpq-all/overnight-count-host-bins.lock`; сборки ограничены build helper timeout 120 s configure / 360 s compile. Основные benchmark команды:
+Команды GPU выполнялись из Ubuntu и обёрнуты в `flock -n /mnt/d/semen_task_avtomat/data/flpq-all/overnight-count-host-bins.lock`; сборки ограничены build helper timeout 120 s configure / 360 s compile. Основные benchmark команды:
 
 ```sh
 python3 scripts/build-pack-count-meta-memset.py

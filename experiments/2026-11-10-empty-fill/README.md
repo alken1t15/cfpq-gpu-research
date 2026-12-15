@@ -13,13 +13,13 @@ CSRrow_idx—готовыйexclusiveprefixsumнеотрицательныхсч�
 ## Выполненные команды
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/trial-gpu-bin-metadata.py --empty-fill
-python3 /mnt/d/semen_task_avtomat/scripts/check-gpu-bin-metadata.py --empty-fill
-python3 /mnt/d/semen_task_avtomat/scripts/trace-bin-metadata.py --empty-fill
-python3 /mnt/d/semen_task_avtomat/scripts/check-metadata-luindex.py --empty-fill
+python3 scripts/trial-gpu-bin-metadata.py --empty-fill
+python3 scripts/check-gpu-bin-metadata.py --empty-fill
+python3 scripts/trace-bin-metadata.py --empty-fill
+python3 scripts/check-metadata-luindex.py --empty-fill
 ```
 
-Имена скриптов исторические; --empty-fill выбирает отдельныеbuild/output и не включаетmetadatapatch. CUDA12.4/RTX3060Laptop/driver621.01/WSL2Ubuntu;ReleaseCUDA-only,sequentialOFF,флагиизbaseline flags.make. Сборкаexit0,build.logпуст. Источникивходов/эталоны/labels/SHA: ../2026-11-03-trial-catalog/inputs.json. Грамматики/epsilon/вершинынеизменены. Матричныепроверкисравниваютмножества/nvals,CFPQ—количества.
+Имена скриптов исторические; --empty-fill выбирает отдельныеbuild/output и не включаетmetadatapatch. CUDA12.4/RTX3060Laptop/driver621.01/Ubuntu;ReleaseCUDA-only,sequentialOFF,флагиизbaseline flags.make. Сборкаexit0,build.logпуст. Источникивходов/эталоны/labels/SHA: ../2026-11-03-trial-catalog/inputs.json. Грамматики/epsilon/вершинынеизменены. Матричныепроверкисравниваютмножества/nvals,CFPQ—количества.
 
 ## Проверки и измерения
 

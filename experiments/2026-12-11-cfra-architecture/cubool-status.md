@@ -8,12 +8,12 @@
 
 ## Воспроизведение и контроль
 
-WSL2, RTX 3060 Laptop, CUDA 12.4, Release SM 86. Тест использует C API через ctypes. Исправление `16a2a9f`, перенесено в `02a6f5b`. Вариант до правки на двух библиотеках возвращал 1 во всех трёх случаях. После правки на всех трёх входах возвращается 5. [Машиночитаемые результаты](cubool-status-codes.jsonl). При запуске на старой версии ожидается ненулевой выход теста.
+RTX 3060 Laptop, CUDA 12.4, Release SM 86. Тест использует C API через ctypes. Исправление `16a2a9f`, перенесено в `02a6f5b`. Вариант до правки на двух библиотеках возвращал 1 во всех трёх случаях. После правки на всех трёх входах возвращается 5. [Машиночитаемые результаты](cubool-status-codes.jsonl). При запуске на старой версии ожидается ненулевой выход теста.
 
 ```bash
 suite=experiments/2026-12-11-cfra-architecture
 python3 "$suite/check-status-codes.py" build/checkpoints/cfra-cuda124-2026-12-12-080c018/cuBool/cubool/libcubool.so
-CFRA_BUILD_DIR="$PWD/build/gpu-cubool-status" bash build/cubool-status-src/scripts/build-wsl-gpu.sh
+CFRA_BUILD_DIR="$PWD/build/gpu-cubool-status" bash build/cubool-status-src/scripts/build-gpu.sh
 python3 "$suite/check-status-codes.py" build/gpu-cubool-status/cuBool/cubool/libcubool.so
 ```
 

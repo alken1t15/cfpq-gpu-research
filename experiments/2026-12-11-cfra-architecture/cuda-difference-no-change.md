@@ -1,6 +1,6 @@
 # Ранний возврат из CUDA-разности без префиксной суммы
 
-База от 11 декабря 2026 года, исходники `dda531f`. Кандидат `0a709aa`. CUDA 12.4, RTX 3060 Laptop, WSL2, Release.
+База от 11 декабря 2026 года, исходники `dda531f`. Кандидат `0a709aa`. CUDA 12.4, RTX 3060 Laptop, Release.
 
 ## Гипотеза
 
@@ -69,7 +69,7 @@
 
 ## Воспроизведение
 
-Из корня проекта в WSL. До обновления в `$out/baseline` сохранены бинарник и библиотека в обычной структуре сборки.
+Из корня проекта в Linux. До обновления в `$out/baseline` сохранены бинарник и библиотека в обычной структуре сборки.
 
 ```bash
 exp=experiments/2026-12-11-cfra-architecture
@@ -77,7 +77,7 @@ out=data/flpq-all/architecture-2026-12-11/cuda-difference-no-change
 build=src/cfra/build-gpu-cuda124
 lib=$build/cuBool/cubool
 base_lib=$out/baseline/cuBool/cubool
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 python3 scripts/probe-matrix-primitives.py "$base_lib/libcubool.so" --gpu --difference-boundaries --disjoint-union
 python3 scripts/probe-matrix-primitives.py "$lib/libcubool.so" --gpu --difference-boundaries --disjoint-union
 python3 "$exp/check-difference-dimensions.py" "$lib/libcubool.so"

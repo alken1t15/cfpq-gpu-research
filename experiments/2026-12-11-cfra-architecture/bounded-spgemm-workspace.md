@@ -10,7 +10,7 @@ CUDA SpGEMM хранит перестановку строк и счётчики
 
 ## Сборка и методика
 
-RTX 3060 Laptop, WSL2, CUDA 12.4, Release. Сборка обновляется на штатном пути командой `bash scripts/build-wsl-gpu.sh`. Первая часть парных замеров охватывает `jsonpath`, `jiaozi` и `avrora`. Остальные графы каталога и `gson` проверяются тем же раннером и с теми же файлами. По два замера каждой стороны в обратных порядках, без профилирования. Таймер `AnalysisTime` не включает выгрузку координат. Nsight Systems отдельно сравнивает счётчики вызовов CUDA на `jiaozi`.
+RTX 3060 Laptop, CUDA 12.4, Release. Сборка обновляется на штатном пути командой `bash scripts/build-gpu.sh`. Первая часть парных замеров охватывает `jsonpath`, `jiaozi` и `avrora`. Остальные графы каталога и `gson` проверяются тем же раннером и с теми же файлами. По два замера каждой стороны в обратных порядках, без профилирования. Таймер `AnalysisTime` не включает выгрузку координат. Nsight Systems отдельно сравнивает счётчики вызовов CUDA на `jiaozi`.
 
 ## Проверки корректности и профиль
 
@@ -46,14 +46,14 @@ RTX 3060 Laptop, WSL2, CUDA 12.4, Release. Сборка обновляется �
 
 ## Воспроизведение
 
-Базовые `cfra` и `libcubool.so` сохранены из проверенной единой сборки до перекомпиляции. Команды выполнялись из корня проекта в WSL.
+Базовые `cfra` и `libcubool.so` сохранены из проверенной единой сборки до перекомпиляции. Команды выполнялись из корня проекта в Linux.
 
 ```bash
 exp=experiments/2026-12-11-cfra-architecture
 data=data/flpq-all/architecture-2026-12-11/bounded-spgemm-workspace
 build=src/cfra/build-gpu-cuda124
 lib=$build/cuBool/cubool
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 python3 scripts/check-gpu-mxm-boundaries.py "$lib/libcubool.so" "$data/final/mxm-boundaries.json"
 python3 scripts/check-cubool-mxm-pairs.py "$lib/libcubool.so" --gpu
 python3 experiments/2026-12-01-java-profile/check-large-mxm-duplicates.py "$lib/libcubool.so" "$data/final/mxm-large.json"

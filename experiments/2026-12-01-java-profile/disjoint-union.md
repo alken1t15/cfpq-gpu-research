@@ -17,11 +17,11 @@
 
 ## Окружение и методика
 
-RTX 3060 Laptop GPU, WSL2, CUDA 12.4.131, `sm_86`, Release, GCC 13.4.0, хост-компилятор nvcc GCC 11.4.0. Две пары на граф с противоположным порядком запуска, без отдельных прогревов и профилировщика. Время анализа записывается до выгрузки результата. Время процесса содержит инициализацию и выгрузку. Проверяются количество, строгая сортировка, уникальность и полное побайтовое совпадение выгруженных пар.
+RTX 3060 Laptop GPU, CUDA 12.4.131, `sm_86`, Release, GCC 13.4.0, хост-компилятор nvcc GCC 11.4.0. Две пары на граф с противоположным порядком запуска, без отдельных прогревов и профилировщика. Время анализа записывается до выгрузки результата. Время процесса содержит инициализацию и выгрузку. Проверяются количество, строгая сортировка, уникальность и полное побайтовое совпадение выгруженных пар.
 
 ## Воспроизведение
 
-В отдельном рабочем дереве собрана версия `gpu-mxm-disjoint-union` через `CFRA_BUILD_DIR=/mnt/d/semen_task_avtomat/build/gpu-mxm-disjoint-union bash build/cubool-disjoint-union-src/scripts/build-wsl-gpu.sh` из основного каталога. Рабочее дерево использует общие каталоги `build` и `data`. В нём выполнена CPU-сборка и штатные проверки командой `bash scripts/wsl-cpu-smoke.sh`. GPU-прогоны используют общую блокировку `data/flpq-all/overnight-count-host-bins.lock`.
+В отдельном рабочем дереве собрана версия `gpu-mxm-disjoint-union` через `CFRA_BUILD_DIR=/mnt/d/semen_task_avtomat/build/gpu-mxm-disjoint-union bash build/cubool-disjoint-union-src/scripts/build-gpu.sh` из основного каталога. Рабочее дерево использует общие каталоги `build` и `data`. В нём выполнена CPU-сборка и штатные проверки командой `bash scripts/cpu-smoke.sh`. GPU-прогоны используют общую блокировку `data/flpq-all/overnight-count-host-bins.lock`.
 
 ```bash
 flock data/flpq-all/overnight-count-host-bins.lock \

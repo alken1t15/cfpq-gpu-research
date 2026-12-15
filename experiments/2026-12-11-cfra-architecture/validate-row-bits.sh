@@ -19,7 +19,7 @@ git diff --exit-code "$(cat "$out/base-source.txt")" -- src/cfra
 mkdir "$out/base-src"
 git archive "$(cat "$out/base-source.txt")" src/cfra | tar -xf - -C "$out/base-src"
 nvidia-smi > "$out/device.txt"
-CFRA_BUILD_DIR="$PWD/$trial" bash "$tree/scripts/build-wsl-gpu.sh"
+CFRA_BUILD_DIR="$PWD/$trial" bash "$tree/scripts/build-gpu.sh"
 sha256sum "$trial/cfra" "$trial/cuBool/cubool/libcubool.so" > "$out/candidate.sha256"
 for kind in base candidate; do
     lib="$base/cuBool/cubool/libcubool.so"

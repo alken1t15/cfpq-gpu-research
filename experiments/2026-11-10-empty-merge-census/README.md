@@ -9,15 +9,15 @@
 ## Методика и воспроизведение
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/diagnose-gpu-progress.py --deltas --merge-census
-python3 /mnt/d/semen_task_avtomat/scripts/summarize-late-deltas.py --merge-census
+python3 scripts/diagnose-gpu-progress.py --deltas --merge-census
+python3 scripts/summarize-late-deltas.py --merge-census
 ```
 
 Обе команды выполнены; вторая — после завершения измерений. Генерируется отдельная incremental_algo.cpp. Наитерациях33–42 передoriginalaccumulatedMxM считывается Nvals(out) накопленнойC. Затем дополнительное distinct-output произведение вscratch определяет product_size. Оригинальныйaccumulate вызов выполняется без изменения входов/флага. НакопленнаяC измеряется до оригинального умножения, не после. ДобавленныеNvals могут материализовать отложенную работу и влиять на планирование,поэтому время неbaseline. Extra product probes,журнал иGPUопрос также добавляют нагрузку.
 
 Четыре категории вычисляются изtested,empty_products,nonempty_c,empty_product_nonempty_c. Их сумма должна совпасть с числомпроб;пустаяCобрабатывается прежним fastpath и не считается кандидатом экономииmerge. Числа относятся только кпозднемуокнуодногоluindex,не ковсемумножениям/всемграфам.
 
-Исходники,compile/link,librarySHA:manifest.json иinstrumentation.patch. Baseline CUDA-only cuBool сrowmask,безmetadata/alias/tile/streamreuse. CUDA12.4,RTX3060Laptop,driver621.01,WSL2Ubuntu. Прогрева/повторовдляspeedupнет. Сначалаpizza1356,потомluindex9677с300слимитом. Живыеprogress/stdout,опросGPU10с иruns.json сохраняются. Матрицы/метки/epsilon/вершины/грамматики не меняются. Источники/SHA/mappingвходов: ../2026-11-03-trial-catalog/inputs.json и ../2026-11-09-metadata-repeat/results.json. CLI сравнивает количество,не полное множество CFPQ-пар.
+Исходники,compile/link,librarySHA:manifest.json иinstrumentation.patch. Baseline CUDA-only cuBool сrowmask,безmetadata/alias/tile/streamreuse. CUDA12.4,RTX3060Laptop,driver621.01,Ubuntu. Прогрева/повторовдляspeedupнет. Сначалаpizza1356,потомluindex9677с300слимитом. Живыеprogress/stdout,опросGPU10с иruns.json сохраняются. Матрицы/метки/epsilon/вершины/грамматики не меняются. Источники/SHA/mappingвходов: ../2026-11-03-trial-catalog/inputs.json и ../2026-11-09-metadata-repeat/results.json. CLI сравнивает количество,не полное множество CFPQ-пар.
 
 ## Результаты
 

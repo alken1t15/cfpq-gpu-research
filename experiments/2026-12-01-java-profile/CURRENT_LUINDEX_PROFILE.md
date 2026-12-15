@@ -2,7 +2,7 @@
 
 ## Условия и воспроизведение
 
-Исходный SHA `cbe9721`, штатный CUDA-бинарник incremental из `build/gpu-cfra-all-filters`, luindex / java_points_to.cnf из FLPQ_Data 6.0.0. Хеши бинарника, cuBool и входов сверены. RTX 3060 Laptop GPU, WSL2 Ubuntu. Оба прогона вернули 9 677 пар. Сначала снята CUDA-трасса Nsight Systems. Второй прогон использовал perf stat и отдельный C-перехват открытых вызовов cuBool. Профилированные времена служат для атрибуции.
+Исходный SHA `cbe9721`, штатный CUDA-бинарник incremental из `build/gpu-cfra-all-filters`, luindex / java_points_to.cnf из FLPQ_Data 6.0.0. Хеши бинарника, cuBool и входов сверены. RTX 3060 Laptop GPU, Ubuntu. Оба прогона вернули 9 677 пар. Сначала снята CUDA-трасса Nsight Systems. Второй прогон использовал perf stat и отдельный C-перехват открытых вызовов cuBool. Профилированные времена служат для атрибуции.
 
 ```bash
 flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/profile-current-luindex.py
@@ -50,7 +50,7 @@ AnalysisTime под Nsight 68,336 с. На GPU зарегистрировано 
 
 Во втором прогоне perf зарегистрировал 688 394 921 cache-references и 157 428 388 cache-misses, 22,87%. L1-dcache-loads — 42 969 913 478, L1-dcache-load-misses — 1 546 970 700, 3,60%. Это агрегаты CPU по процессу, включая драйвер. Без атрибуции к функциям или сравнения с контрольной конфигурацией они не доказывают ограничение производительности на уровне кэша.
 
-Nsight Systems при опросе GPU Metrics вернул Insufficient privilege / ERR_NVGPUCTRPERM. Nsight Compute в WSL отсутствует. Попадания GPU L1/L2 в этой серии не измерялись.
+Nsight Systems при опросе GPU Metrics вернул Insufficient privilege / ERR_NVGPUCTRPERM. Nsight Compute в Linux отсутствует. Попадания GPU L1/L2 в этой серии не измерялись.
 
 ## Вывод
 

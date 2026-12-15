@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compare a CFRA-only change to a fixed CUDA build, retaining all outputs.
-# Run from the repository root in WSL. The baseline must provide both runtime files.
+# Run from the repository root in Linux. The baseline must provide both runtime files.
 set -euo pipefail
 if (($# != 4 && $# != 5)); then
     echo "Usage: $0 BASE_BUILD BASE_REVISION TRIAL_BUILD NEW_OUTPUT_DIR [shared-definitions|recursive-factor]" >&2

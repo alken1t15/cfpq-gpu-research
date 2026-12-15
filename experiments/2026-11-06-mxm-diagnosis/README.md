@@ -1,6 +1,6 @@
 # Диагностика GPU MxM: редукция счётчиков строк
 
-Дата:2026-11-06. База исследования:4c74a2d25aa31eef2a9bdfcca0c49c2003a8939a, cuBool fork37ccfd8 с PR19. RTX3060Laptop8.6, CUDA12.4, WSL. Ветка research/gpu-mxm-diagnosis. Production-код не менялся; trial подставлен только через отдельную библиотеку.
+Дата:2026-11-06. База исследования:4c74a2d25aa31eef2a9bdfcca0c49c2003a8939a, cuBool fork37ccfd8 с PR19. RTX3060Laptop8.6, CUDA12.4. Ветка research/gpu-mxm-diagnosis. Production-код не менялся; trial подставлен только через отдельную библиотеку.
 
 ## Воспроизведение
 
@@ -25,9 +25,9 @@ count_nz_pwarp_row считает локальные nz в четырёх пот
 ## Команды
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/diagnose-gpu-count.py
-python3 /mnt/d/semen_task_avtomat/scripts/trial-gpu-count-mask.py
-python3 /mnt/d/semen_task_avtomat/scripts/check-gpu-mask-catalog.py
+python3 scripts/diagnose-gpu-count.py
+python3 scripts/trial-gpu-count-mask.py
+python3 scripts/check-gpu-mask-catalog.py
 ```
 
 count-results.json включает compile-команды/ошибки и выходы трёх вариантов. Первый standalone compile с недостающим include описан выше, его stderr сохранён в ходе сессии, но отдельного log-файла нет. summary.json группирует оставшиеся несовпадения. Генерируемые headers и binaries находятся в игнорируемом build; воспроизводятся скриптами. Время этих запусков не используется для performance-сравнения.

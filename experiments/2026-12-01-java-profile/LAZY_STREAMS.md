@@ -6,7 +6,7 @@
 
 ## Окружение и воспроизведение
 
-Baseline — `97fd1f6e79b16c3a55941bde064cb93e0cad273a`. Обе CUDA Release сборки используют один снимок исходников, GCC 13, CUDA 12.4 и архитектуру 86. В экспериментальной сборке заменён только `count_nz.h`. Сборка и проверки идут из WSL Ubuntu под общей блокировкой GPU.
+Baseline — `97fd1f6e79b16c3a55941bde064cb93e0cad273a`. Обе CUDA Release сборки используют один снимок исходников, GCC 13, CUDA 12.4 и архитектуру 86. В экспериментальной сборке заменён только `count_nz.h`. Сборка и проверки идут из Ubuntu под общей блокировкой GPU.
 
 ```bash
 flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/validate-lazy-streams.py

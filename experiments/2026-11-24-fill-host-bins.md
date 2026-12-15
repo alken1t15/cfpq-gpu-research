@@ -16,7 +16,7 @@ The previous `count_nz` change moved bin metadata to host vectors and reduced sc
 
 ## Environment and method
 
-CUDA 12.4 under WSL, NVIDIA RTX 3060 Laptop. Baseline and candidate were run in one alternating sequence after one warmup each, five pairs, 900-second per-process timeout, with no Nsight profiling during timing. The application `AnalysisTime` excludes graph/grammar loading; the paired wall times below are the runner's process duration. Profiling is reported separately.
+CUDA 12.4 under NVIDIA RTX 3060 Laptop. Baseline and candidate were run in one alternating sequence after one warmup each, five pairs, 900-second per-process timeout, with no Nsight profiling during timing. The application `AnalysisTime` excludes graph/grammar loading; the paired wall times below are the runner's process duration. Profiling is reported separately.
 
 ## Reproduction
 

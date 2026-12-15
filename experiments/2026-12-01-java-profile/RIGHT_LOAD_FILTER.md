@@ -2,7 +2,7 @@
 
 ## Диагностика
 
-Исходный SHA `367827c`, CFRA incremental с обоими фильтрами store. CUDA Release, WSL Ubuntu, GCC 13, CUDA 12.4, архитектура 86. В одноразовой диагностике время снималось на хосте вокруг cuBool MxM, пустота проверялась до слияния с накопителем. Логирование и асинхронность влияют на измерение. Эти суммы служат для выбора кандидата.
+Исходный SHA `367827c`, CFRA incremental с обоими фильтрами store. CUDA Release, Ubuntu, GCC 13, CUDA 12.4, архитектура 86. В одноразовой диагностике время снималось на хосте вокруг cuBool MxM, пустота проверялась до слияния с накопителем. Логирование и асинхронность влияют на измерение. Эти суммы служат для выбора кандидата.
 
 ```bash
 flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/check-avrora-empty-mxm.py --by-phase

@@ -8,7 +8,7 @@
 
 ## Проверки
 
-WSL Ubuntu, CUDA 12.4, GCC 13, Release, CUDA-only, RTX 3060 Laptop GPU. Команды выполняются из корня репозитория.
+Ubuntu, CUDA 12.4, GCC 13, Release, CUDA-only, RTX 3060 Laptop GPU. Команды выполняются из корня репозитория.
 
 ```bash
 bash experiments/2026-12-01-java-profile/validate-large-row-fix.sh gpu-mxm-count-safety

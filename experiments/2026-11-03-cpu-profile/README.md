@@ -6,17 +6,17 @@
 ## Среда, версии, исходники
 
 Тот же CPU Release-бинарник, что в ../2026-11-03-cpu-baseline/manifest.json: SHA256 сверена, совпадает. База CFRA 3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1 плюс текущие правки парсера/диагностики; cuBool 1d4e760bc0d76906b81c70c505d6b29b4d9d3f11. Код в этой сессии не менялся, добавлен только внешний профильный скрипт. Патч — tracked-changes.patch.
-Ubuntu22.04 WSL2, Linux 5.15.167.4-microsoft-standard-WSL2, GCC13.4, i7-11370H. Снимок среды в предыдущем smoke-test. CPU sequential backend, luindex с явно адаптированными метками, java_points_to.cnf. Хеши бинарника, библиотеки, входов и perf.data — manifest.json.
+Ubuntu22.04 Linux 5.15.167.4-microsoft-standard-GCC13.4, i7-11370H. Снимок среды в предыдущем smoke-test. CPU sequential backend, luindex с явно адаптированными метками, java_points_to.cnf. Хеши бинарника, библиотеки, входов и perf.data — manifest.json.
 
 ## Установка и проверка инструмента
 
 Установлен `apt-get install -y --no-install-recommends linux-tools-generic` (5 новых пакетов, 29.9 MB, без обновления ядра). Полный лог: install.log.
-Стандартная обёртка perf не находит пакет под специальное ядро WSL. Прямой бинарник `/usr/lib/linux-tools/5.15.0-202-generic/perf`, версия 5.15.222, работает: `perf stat -e task-clock:u -- true` успешен. Вывод обоих вызовов: perf-probe.log. perf_event_paranoid=2, запуск в WSL под root; sysctl не менялся. Совместимость конкретного программного события проверена запуском; аппаратные счётчики не проверялись.
+Стандартная обёртка perf не находит пакет под специальное ядро Linux. Прямой бинарник `/usr/lib/linux-tools/5.15.0-202-generic/perf`, версия 5.15.222, работает: `perf stat -e task-clock:u -- true` успешен. Вывод обоих вызовов: perf-probe.log. perf_event_paranoid=2, запуск в Linux под root; sysctl не менялся. Совместимость конкретного программного события проверена запуском; аппаратные счётчики не проверялись.
 
 ## Воспроизведение
 
-```powershell
-wsl -d Ubuntu -- bash /mnt/d/semen_task_avtomat/scripts/profile-cpu.sh
+```bash
+bash scripts/profile-cpu.sh
 ```
 
 Скрипт запускает `perf record -e cpu-clock:u -F 199 --call-graph dwarf,8192` для --algo incremental --cpu. Записаны 2642 samples, lost samples=0, файл 21.590 MB. perf.data хранится локально, исключён из Git; команда воспроизводит запись. Текстовые отчёты сохраняются рядом.

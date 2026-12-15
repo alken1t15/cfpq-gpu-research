@@ -10,13 +10,13 @@
 
 [Протокол, конфигурация, команды и проверка пар](row-cache-lazy.md) · [SHA штатной сборки](row-cache-lazy-installed.sha256) · [контрольные суммы трасс и исходная группировка](row-cache-lazy-waits.jsonl) · [тайминги без трассировки](fastmatrix-row-cache-lazy-paired.jsonl) · [разбор](cache-fill-timeline.py) · [числа по каждому графу](cache-fill-timeline.jsonl).
 
-WSL2, Core i7-11370H, RTX 3060 Laptop 6 ГиБ, CUDA 12.4, CFRA incremental, cuBool ad37801b. На каждый граф одна трасса кандидата с Nsight Systems за процесс. Данные и семантика FLPQ_Data 6.0.0, контроль точных пар на 17 графах из исходного опыта. Отдельная серия FastMatrix и штатной CFRA использует по прогреву и две пары свежих процессов с чередованием порядка. Новых тестов производительности и выгрузок пар здесь нет.
+Core i7-11370H, RTX 3060 Laptop 6 ГиБ, CUDA 12.4, CFRA incremental, cuBool ad37801b. На каждый граф одна трасса кандидата с Nsight Systems за процесс. Данные и семантика FLPQ_Data 6.0.0, контроль точных пар на 17 графах из исходного опыта. Отдельная серия FastMatrix и штатной CFRA использует по прогреву и две пары свежих процессов с чередованием порядка. Новых тестов производительности и выгрузок пар здесь нет.
 
 Из корня в PowerShell с Python 3.11 или новее и локальными каталогами row-cache-lazy и fastmatrix-row-cache-lazy под data/flpq-all/architecture-2026-12-11 выполнены команды
 
 ```powershell
 $e='experiments/2026-12-11-cfra-architecture'
-wsl.exe -d Ubuntu -- bash -lc 'sha256sum -c experiments/2026-12-11-cfra-architecture/row-cache-lazy-installed.sha256'
+bash -lc 'sha256sum -c experiments/2026-12-11-cfra-architecture/row-cache-lazy-installed.sha256'
 python -X utf8 "$e/cache-fill-timeline.py" > "$e/cache-fill-timeline.jsonl"
 ```
 

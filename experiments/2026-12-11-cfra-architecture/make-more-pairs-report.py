@@ -150,7 +150,7 @@ def draw(rows, note=None, header_lines=None):
         extra = 14 if note else 0
         if note:
             line(119, note)
-        line(125 + extra, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГБ), WSL2, CUDA 12.4",
+        line(125 + extra, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГБ), CUDA 12.4",
              10, "Bold", "#235670")
         top = h - 138 - extra
     else:

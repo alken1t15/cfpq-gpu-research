@@ -13,11 +13,11 @@ CUDA trace показал 232440 DtoH-передач по4байта в30с luin
 ## Команды и методика
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/trial-gpu-bin-metadata.py
-python3 /mnt/d/semen_task_avtomat/scripts/check-gpu-bin-metadata.py
+python3 scripts/trial-gpu-bin-metadata.py
+python3 scripts/check-gpu-bin-metadata.py
 ```
 
-CUDA12.4, RTX3060Laptop, WSL2Ubuntu, driver621.01; параметры компиляции извлечены из flags.make интеграционной CUDA-only сборки, baseline7e9ad798 и triale73d91f5. LD_LIBRARY_PATH явно выбирает библиотеку; binary CFRA прежний. Проверки C++/24примитивов/138границ/864alias на обеих библиотеках,12малых внешних конфигураций trial. Эталон/mapping/SHA256 входов: ../2026-11-03-trial-catalog/inputs.json. CFPQ сравнивает количества, прямые матрицы — множества. bzip/gzip сохраняют epsilon-грамматику; в count/fill семантика грамматик/вершин не меняется.
+CUDA12.4, RTX3060Laptop, Ubuntu, driver621.01; параметры компиляции извлечены из flags.make интеграционной CUDA-only сборки, baseline7e9ad798 и triale73d91f5. LD_LIBRARY_PATH явно выбирает библиотеку; binary CFRA прежний. Проверки C++/24примитивов/138границ/864alias на обеих библиотеках,12малых внешних конфигураций trial. Эталон/mapping/SHA256 входов: ../2026-11-03-trial-catalog/inputs.json. CFPQ сравнивает количества, прямые матрицы — множества. bzip/gzip сохраняют epsilon-грамматику; в count/fill семантика грамматик/вершин не меняется.
 
 План времени — pizza/incremental,1прогрев+5измерений на библиотеку, порядок baseline/trial чередуется. Полное wall время subprocess до завершения с finalize, а не длительность асинхронного launch. Нет профилировщика в timing-серии. Внешняя нагрузка/частоты/питание ноутбука не зафиксированы. На correctness-прогонах уже замечены сильные колебания времени, они не используются для заявления speedup.
 
@@ -34,7 +34,7 @@ Baseline и trial: C++2/2, примитивы24/24, границы138/138. Alias
 После окончания непрофилированных измерений выполнено отдельно:
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/trace-bin-metadata.py
+python3 scripts/trace-bin-metadata.py
 ```
 
 Два полных pizza/incremental запроса, Nsight2026.1.3, trace=cuda,sample=none,cpuctxsw=none. Оба profile/stats exit0, ответы1356. Команды и счётчики — trace-comparison.json, штатные CSV — baseline/trial-trace-stats.csv. Nsight rep/sqlite только в build/gpu-bin-metadata-trace. Не сравниваем равные по времени окна с разным объёмом работы.
@@ -61,7 +61,7 @@ Metadata-only trial корректен на выбранных матричны�
 После прерываний сервера проверены Git, отсутствие luindex-pair.json и процессов CFRA/runner. Скрипт успел сохраниться, но подтверждённого запуска/результатов не было. Дубликат не запускался. Выполнено:
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/check-metadata-luindex.py
+python3 scripts/check-metadata-luindex.py
 ```
 
 Проверены ровно прежние binary/library SHA256 из manifest; входы и алгоритм incremental одинаковые. Два отдельных процесса последовательно: trial, затем baseline; лимит каждого300с, без прогрева и профилировщика. Полное wall время включает чтение входа, CUDA context, анализ, вывод, finalize и завершение. Клиентский AnalysisTime сохранён отдельно. Ноутбук подключён к питанию (подтверждение пользователя), режимы/частоты агент не менял. Снимок окружения — luindex-environment-2026-11-09.txt, единичный снимок не устанавливает причину разброса времени.

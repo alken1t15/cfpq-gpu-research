@@ -5,7 +5,7 @@
 В профиле исходного luindex было 96 039 умножений. Порядок CUDA-вызовов указывал на 126 492 скалярных чтения около pwarp-пути и 96 039 около глобального пути. Гипотеза — переиспользование массивов устранит эти чтения и часть синхронизаций. Сверяем число передач отдельно, по профилированным запускам. Время сравниваем по непрофилированным парным замерам.
 
 ```bash
-CFRA_BUILD_DIR="$(pwd)/build/gpu-count-host-bins" bash scripts/build-wsl-gpu.sh
+CFRA_BUILD_DIR="$(pwd)/build/gpu-count-host-bins" bash scripts/build-gpu.sh
 python3 scripts/check-gpu-empty-fill-alias.py --count-host-bins
 python3 scripts/trace-gpu-empty-fill-luindex.py --count-host-bins
 python3 scripts/attribute-luindex-d2h.py data/flpq-all/gpu-count-host-bins-profile/luindex.sqlite --out data/flpq-all/gpu-count-host-bins-profile/d2h-attribution.json

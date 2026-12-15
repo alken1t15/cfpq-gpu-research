@@ -36,10 +36,10 @@
 ## Воспроизведение
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/build-gpu-fixed-mask.py
-python3 /mnt/d/semen_task_avtomat/scripts/check-gpu-mxm-boundaries.py /mnt/d/semen_task_avtomat/build/gpu-fixed-mask/libcubool.so /mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/boundaries-trial.json
-python3 /mnt/d/semen_task_avtomat/scripts/build-gpu-fixed-mask.py --alias
-python3 /mnt/d/semen_task_avtomat/scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/build/gpu-alias-trial/libcubool.so --gpu --collect-failures
+python3 scripts/build-gpu-fixed-mask.py
+python3 scripts/check-gpu-mxm-boundaries.py /mnt/d/semen_task_avtomat/build/gpu-fixed-mask/libcubool.so /mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/boundaries-trial.json
+python3 scripts/build-gpu-fixed-mask.py --alias
+python3 scripts/check-cubool-mxm-pairs.py /mnt/d/semen_task_avtomat/build/gpu-alias-trial/libcubool.so --gpu --collect-failures
 ```
 
 Baseline boundaries запускается той же командой с library build/gpu-cubool-pr19/cuBool/cubool/libcubool.so. Остальные проверки:probe-matrix-primitives.py с выбранной library и --gpu. Проверки проводились параллельно с отдельной длительной luindex-пробой; это допустимо для проверки результатов, но времена не являются benchmark.
@@ -49,7 +49,7 @@ Baseline boundaries запускается той же командой с libra
 
 ## Ограниченная попытка luindex
 
-Запущен incremental с explicit-mask library и GNU timeout180s. Ответ в stdout не получен. При передаче shell-команды через Windows/WSL переменные оболочки были изменены; запись exit-status оказалась пустой, внешняя оболочка завершилась1 с numeric argument required. Надёжного кода дочернего процесса нет. Попытка считается inconclusive_wrapper_error, не подтверждённым таймаутом/зависанием. Будущие длительные запуски — через Python subprocess.run(timeout=...) с JSON. Данные:luindex-attempt.json,stdout,stderr,exit. Старую подтверждённую30с серию предыдущего эксперимента это не меняет.
+Запущен incremental с explicit-mask library и GNU timeout180s. Ответ в stdout не получен. При передаче shell-команды через Windows и Linux переменные оболочки были изменены; запись exit-status оказалась пустой, внешняя оболочка завершилась1 с numeric argument required. Надёжного кода дочернего процесса нет. Попытка считается inconclusive_wrapper_error, не подтверждённым таймаутом/зависанием. Будущие длительные запуски — через Python subprocess.run(timeout=...) с JSON. Данные:luindex-attempt.json,stdout,stderr,exit. Старую подтверждённую30с серию предыдущего эксперимента это не меняет.
 
 ## Проверка записи за логической границей
 
@@ -60,7 +60,7 @@ Baseline:логический размер3, fill пишет5значений и
 В реальном fill_nz.h values_count=row_idx.back() задаёт размер выходного vector, то есть3вместо5наэтом пути. Следовательно, подтверждённая ошибка count имеет также последствие для границ записи fill. Это не просто неверное число пар. Проба намеренно использует физический запас; не утверждаем, что ComputeSanitizer обнаружил нарушение, поскольку он не запустился. Причина всех прежних illegal memory access этим экспериментом не доказана; эксплуатируемость как уязвимость безопасности не исследована.
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/probe-gpu-fill-guard.py
+python3 scripts/probe-gpu-fill-guard.py
 ```
 
 ## Отдельный отрицательный результат: создание tile до return
@@ -70,6 +70,6 @@ python3 /mnt/d/semen_task_avtomat/scripts/probe-gpu-fill-guard.py
 Сборка exit0. check-gpu-mxm-boundaries.py с этой библиотекой:138/138, exit0, то же что у explicit mask без изменения tile. Это подтверждает работоспособность кандидата на проверенных входах, но не воспроизводит отдельного сбоя старого tile-кода и не устанавливает его как причину прошлых неверных ответов. Изменение не интегрировано в production.
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/build-gpu-fixed-mask.py --tile
-python3 /mnt/d/semen_task_avtomat/scripts/check-gpu-mxm-boundaries.py /mnt/d/semen_task_avtomat/build/gpu-group-trial/libcubool.so /mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/boundaries-tile-trial.json
+python3 scripts/build-gpu-fixed-mask.py --tile
+python3 scripts/check-gpu-mxm-boundaries.py /mnt/d/semen_task_avtomat/build/gpu-group-trial/libcubool.so /mnt/d/semen_task_avtomat/experiments/2026-11-06-fixed-mask/boundaries-tile-trial.json
 ```

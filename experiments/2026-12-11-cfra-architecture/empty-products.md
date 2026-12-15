@@ -4,7 +4,7 @@
 
 ## Источники и границы
 
-Использованы только записи candidate из [серии с контрольной точкой](checkpoint-to-row-bits.md#что-изменилось-в-cuda). По одной трассе на задачу, диапазон NVTX `CFRA solve`. RTX 3060 Laptop 6 ГиБ, WSL2, CUDA 12.4, Release, FLPQ_Data 6.0.0, запрос стартового отношения, `--algo incremental`. [Версии диагностических файлов](checkpoint-to-row-bits-profile-builds.json) · [метрики и ответы](checkpoint-to-row-bits-profile.jsonl) · [сверка координат](row-bits.md). Инструментированный CFRA из `122744a` имеет SHA256 `6f6af357…`, штатный `a3d322c6…`. У обоих cuBool `bccce7f0…`. Проверены [хеши штатных файлов](row-bits-installed.sha256) и отсутствие разницы в src/cfra между `122744a` и `8d7e44b`. Исходники вычислений, входы и сборка не менялись.
+Использованы только записи candidate из [серии с контрольной точкой](checkpoint-to-row-bits.md#что-изменилось-в-cuda). По одной трассе на задачу, диапазон NVTX `CFRA solve`. RTX 3060 Laptop 6 ГиБ, CUDA 12.4, Release, FLPQ_Data 6.0.0, запрос стартового отношения, `--algo incremental`. [Версии диагностических файлов](checkpoint-to-row-bits-profile-builds.json) · [метрики и ответы](checkpoint-to-row-bits-profile.jsonl) · [сверка координат](row-bits.md). Инструментированный CFRA из `122744a` имеет SHA256 `6f6af357…`, штатный `a3d322c6…`. У обоих cuBool `bccce7f0…`. Проверены [хеши штатных файлов](row-bits-installed.sha256) и отсутствие разницы в src/cfra между `122744a` и `8d7e44b`. Исходники вычислений, входы и сборка не менялись.
 
 ## Как восстановлен результат
 

@@ -27,7 +27,7 @@ exec 9>data/flpq-all/overnight-count-host-bins.lock
 flock -n 9
 mkdir "$out"
 export CFRA_BUILD_DIR="$PWD/$build"
-bash scripts/build-wsl-gpu.sh > "$out/build.log" 2>&1
+bash scripts/build-gpu.sh > "$out/build.log" 2>&1
 python3 - "$out" "$build/cfra" "$build/cuBool/cubool/libcubool.so" <<'PY'
 import hashlib
 import json
@@ -51,7 +51,7 @@ fi
 python3 scripts/check-gpu-flpq-data.py "$catalog_flag" --algo incremental \
     --timeout 1200 --case-list "$experiment/store-filter-cases.csv" --out "$out/catalog"
 if [[ ${1:-} == --all ]]; then
-    bash scripts/wsl-cpu-smoke.sh > "$out/cpu-smoke.log" 2>&1
+    bash scripts/cpu-smoke.sh > "$out/cpu-smoke.log" 2>&1
     python3 "$experiment/check-store-filter-mutability.py" src/cfra/build-cpu-gcc13/cfra \
         | tee "$out/cpu-mutability.log"
     python3 "$experiment/check-relations.py" "$out/benchmark" --benchmark-all-filters

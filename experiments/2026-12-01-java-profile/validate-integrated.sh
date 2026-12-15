@@ -7,7 +7,7 @@ flock -n 9
 test ! -e "$build"
 mkdir "$out"
 export CFRA_BUILD_DIR="$PWD/$build"
-bash scripts/build-wsl-gpu.sh > "$out/build.log" 2>&1
+bash scripts/build-gpu.sh > "$out/build.log" 2>&1
 library="$build/cuBool/cubool/libcubool.so"
 python3 - "$out" "$build/cfra" "$library" <<'PY'
 from pathlib import Path

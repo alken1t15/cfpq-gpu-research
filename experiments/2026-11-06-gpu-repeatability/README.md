@@ -11,18 +11,18 @@
 ## Происхождение и воспроизведение
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/repeat-gpu-luindex.py
+python3 scripts/repeat-gpu-luindex.py
 ```
 
 Runner отказывается перезаписывать raw.json. Он проверяет SHA256 cfra/libcubool.so против успешной интеграции row-mask, сохраняет SHA256 графа и грамматики, linkage, lscpu, uname и nvidia-smi. LD_LIBRARY_PATH явно выбирает интегрированную cuBool; sequential fallback OFF. Сборки и входы не меняются. Входы FLPQ_Data v6 luindex, адаптация меток и эталон — ../2026-11-03-trial-catalog/inputs.json. Размеры/раскрытая грамматика присутствуют в каждом stdout. Сравнивается количество пар, не множество ответов CFPQ.
 
-Измерения выполняются без профилировщика и без параллельных экспериментов агента. Частоты/питание/температура не фиксируются принудительно; это ноутбук под WSL2, внешняя нагрузка не контролируется полностью. Предыдущую CPU-медиану из другого этапа не используем для заявления GPU/CPU speedup.
+Измерения выполняются без профилировщика и без параллельных экспериментов агента. Частоты/питание/температура не фиксируются принудительно; это ноутбук под внешняя нагрузка не контролируется полностью. Предыдущую CPU-медиану из другого этапа не используем для заявления GPU/CPU speedup.
 
 ## Выбор профилировщика
 
 Проверка command -v: nsys и ncu отсутствуют; perf доступен. Никакие пакеты в ходе измерений не устанавливались. perf показывает host CPU samples, а не GPU kernel durations; это возможный дополнительный инструмент, не замена CUDA trace.
 
-По [руководству CUDA/WSL NVIDIA](https://docs.nvidia.com/cuda/wsl-user-guide/) Nsight Systems CLI и CUPTI trace поддерживаются в WSL; фактическую работоспособность здесь ещё надо проверить. Следующий инструмент для временной шкалы — Nsight Systems с CUDA trace: [официальное руководство](https://docs.nvidia.com/nsight-systems/UserGuide/). Отказ Compute Sanitizer на этой машине не доказывает отказ Nsight Systems. Установка и пробный trace остаются отдельным этапом после измерений. Аппаратные performance counters пока не требуются.
+Работу Nsight Systems CLI и CUPTI trace в этой среде предстояло проверить. Следующий инструмент для временной шкалы — Nsight Systems с CUDA trace: [официальное руководство](https://docs.nvidia.com/nsight-systems/UserGuide/). Отказ Compute Sanitizer на этой машине не доказывает отказ Nsight Systems. Установка и пробный trace остаются отдельным этапом после измерений. Аппаратные performance counters пока не требуются.
 
 ## Результаты
 
@@ -43,7 +43,7 @@ Runner отказывается перезаписывать raw.json. Он пр
 Выполнено отдельно от измерений:
 
 ```bash
-bash /mnt/d/semen_task_avtomat/scripts/profile-gpu-host.sh
+bash scripts/profile-gpu-host.sh
 ```
 
 perf record cpu-clock:u, 99 Hz, DWARF stack 4096 байт; дочерний процесс ограничен GNU timeout 60s. Статус 124 ожидаем для этой диагностической пробы, stdout пустой: полного CFPQ-ответа за этот интервал нет. Записано 5070 samples, 21.048 MB perf.data; Lost Samples=0. Бинарный perf.data остаётся локально в build/gpu-host-profile, текстовые отчёты находятся рядом с протоколом. Ошибки размотки/атрибуции возможны и при Lost Samples=0.

@@ -41,7 +41,7 @@ CUDA-3 исправлена в ветке fix/gpu-mxm-alias. Новая CUDA-с�
 
 В исходной реализации `count_nz_block_row_large` при `table_sz < n_cols` записывал каждый кандидат, включая дубликаты. `exec_global_row` сортировал сегменты и сохранял исходный счётчик. При пустом накопителе `spgemm_functor_t` возвращал полученный CSR напрямую. Исправление считает и записывает только уникальные столбцы. Оно прошло восемь целевых проверок и сравнение полных отношений на xz, luindex и avrora. [Протокол](../experiments/2026-12-01-java-profile/LARGE_ROW_FIX.md)
 
-Воспроизведение под WSL Ubuntu из корня проекта с базовой библиотекой предыдущего эксперимента. На базовой библиотеке ожидается код возврата 1.
+Воспроизведение под Ubuntu из корня проекта с базовой библиотекой предыдущего эксперимента. На базовой библиотеке ожидается код возврата 1.
 
 ```bash
 flock -n data/flpq-all/overnight-count-host-bins.lock python3 experiments/2026-12-01-java-profile/check-large-mxm-duplicates.py "$PWD/build/gpu-lazy-streams-baseline/cuBool/cubool/libcubool.so" data/flpq-all/lazy-streams-build/large-mxm-duplicates.json

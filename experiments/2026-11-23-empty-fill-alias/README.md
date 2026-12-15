@@ -6,10 +6,10 @@
 
 ## Сборка и проверка
 
-В WSL из корня репозитория:
+В Linux из корня репозитория:
 
 ```bash
-CFRA_BUILD_DIR="$(pwd)/build/gpu-empty-fill-alias" bash scripts/build-wsl-gpu.sh
+CFRA_BUILD_DIR="$(pwd)/build/gpu-empty-fill-alias" bash scripts/build-gpu.sh
 python3 scripts/check-gpu-empty-fill-alias.py
 ```
 

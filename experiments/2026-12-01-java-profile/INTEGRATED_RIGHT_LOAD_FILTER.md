@@ -6,11 +6,11 @@
 
 ## Методика
 
-Исходный алгоритм и baseline `367827c`, экспериментальные замеры `c48538e`. Интеграционная сборка CUDA Release под WSL Ubuntu с GCC 13, CUDA 12.4, архитектурой 86. Диагностическая пара на каждом графе использует одну и ту же свежую cuBool, результат сравнивается по полному множеству. Каталожная проверка сравнивает количества пар штатного бинарника на 16 запросах FLPQ_Data 6.0.0. CPU smoke проверяет общий код на последовательном бэкенде.
+Исходный алгоритм и baseline `367827c`, экспериментальные замеры `c48538e`. Интеграционная сборка CUDA Release под Ubuntu с GCC 13, CUDA 12.4, архитектурой 86. Диагностическая пара на каждом графе использует одну и ту же свежую cuBool, результат сравнивается по полному множеству. Каталожная проверка сравнивает количества пар штатного бинарника на 16 запросах FLPQ_Data 6.0.0. CPU smoke проверяет общий код на последовательном бэкенде.
 
 ```bash
 bash experiments/2026-12-01-java-profile/validate-integrated-store-filter.sh --load
-flock -w 5400 data/flpq-all/overnight-count-host-bins.lock bash scripts/wsl-cpu-smoke.sh
+flock -w 5400 data/flpq-all/overnight-count-host-bins.lock bash scripts/cpu-smoke.sh
 python3 experiments/2026-12-01-java-profile/check-store-filter-mutability.py src/cfra/build-cpu-gcc13/cfra
 ```
 

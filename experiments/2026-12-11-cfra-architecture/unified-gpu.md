@@ -38,13 +38,13 @@
 
 ## Сборка и методика проверки
 
-RTX 3060 Laptop, WSL2, CUDA 12.4, Release, CUDA-only cuBool. Для проверки итогового бинарника используется прежняя проверенная Java-сборка. На 16 задачах каталога и дополнительно на `gson` обе стороны запускаются в новых процессах. Для каждой задачи две пары с обратным порядком запуска, одни и те же нормализованные входы и опубликованное число пар FLPQ_Data 6.0.0. Измеряется `AnalysisTime` без профилировщика и выгрузки координат. Выгрузка и точное сравнение координат выполняются отдельно.
+RTX 3060 Laptop, CUDA 12.4, Release, CUDA-only cuBool. Для проверки итогового бинарника используется прежняя проверенная Java-сборка. На 16 задачах каталога и дополнительно на `gson` обе стороны запускаются в новых процессах. Для каждой задачи две пары с обратным порядком запуска, одни и те же нормализованные входы и опубликованное число пар FLPQ_Data 6.0.0. Измеряется `AnalysisTime` без профилировщика и выгрузки координат. Выгрузка и точное сравнение координат выполняются отдельно.
 
 ```bash
 exp=experiments/2026-12-11-cfra-architecture
 data=data/flpq-all/architecture-2026-12-11/unified-gpu
 build=src/cfra/build-gpu-cuda124
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 python3 scripts/check-edge-cases.py --gpu-build "$build" --out "$data/edge"
 python3 scripts/probe-matrix-primitives.py "$build/cuBool/cubool/libcubool.so" --gpu --difference-boundaries --disjoint-union
 python3 "$exp/check-difference-dimensions.py" "$build/cuBool/cubool/libcubool.so"

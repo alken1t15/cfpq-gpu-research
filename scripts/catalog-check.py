@@ -1,4 +1,4 @@
-"""Prepare and check two small FLPQ_Data v6 archives (run inside WSL)."""
+"""Prepare and check two small FLPQ_Data v6 archives (run inside Linux)."""
 import csv
 import hashlib
 import io

@@ -6,7 +6,7 @@
 Код: https://github.com/vano105/cfra, main, SHA `3bc9794a509ca2f40c82b04e6c31e21ef9d1dbf1`.
 cuBool: `1d4e760bc0d76906b81c70c505d6b29b4d9d3f11`.
 Исходники не менялись; `git status --short` пустой.
-Среда: Ubuntu 22.04 в WSL2, Linux 5.15.167.4, GCC/libstdc++ 11.4.0, CMake 3.22.1.
+Среда: Ubuntu 22.04 в Linux 5.15.167.4, GCC/libstdc++ 11.4.0, CMake 3.22.1.
 Конфигурация взята из `.github/workflows/ci.yml` (фактическое имя файла см. в клоне).
 
 ## Команды
@@ -18,7 +18,7 @@ git clone https://github.com/vano105/cfra.git src/cfra
 git -C src/cfra submodule update --init --recursive
 ```
 
-В Ubuntu WSL, рабочая папка `/mnt/d/semen_task_avtomat/src/cfra`:
+В Ubuntu рабочая папка `/mnt/d/semen_task_avtomat/src/cfra`:
 
 ```bash
 cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCUBOOL_WITH_CUDA=OFF -DCUBOOL_COPY_TO_PY_PACKAGE=OFF -DCUBOOL_BUILD_TESTS=OFF

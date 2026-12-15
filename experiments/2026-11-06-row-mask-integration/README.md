@@ -10,10 +10,10 @@
 
 ## Методика и воспроизведение
 
-Фактически выполнено в WSL Ubuntu:
+Фактически выполнено в Ubuntu:
 
 ```bash
-python3 /mnt/d/semen_task_avtomat/scripts/validate-gpu-row-mask.py
+python3 scripts/validate-gpu-row-mask.py
 ```
 
 Release, CUDA 12.4, архитектура 86 (RTX 3060 Laptop), gcc/g++13 для CFRA, g++11 как CUDA host compiler. CUDA ON, sequential fallback OFF, tests ON. Новый каталог `build/gpu-row-mask-integrated`; прежние baseline не менялись. Полные команды, лимиты и статусы находятся в manifest.json, stdout/stderr разделены по фазам. Это проверки корректности без профилировщика, прогрева и измерения ускорения. Завершённые API-вызовы извлечения пар обеспечивают наблюдение результата GPU.

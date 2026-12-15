@@ -1,4 +1,4 @@
-"""Alternate CFRA and CFL_adv in fresh processes on the same FLPQ tasks in WSL."""
+"""Alternate CFRA and CFL_adv in fresh processes on the same FLPQ tasks in Linux."""
 import argparse
 import csv
 import json

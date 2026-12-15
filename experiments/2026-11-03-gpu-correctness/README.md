@@ -4,8 +4,8 @@
 
 ## Воспроизведение
 
-```powershell
-wsl -d Ubuntu -- python3 /mnt/d/semen_task_avtomat/scripts/check-gpu-catalog.py
+```bash
+python3 scripts/check-gpu-catalog.py
 ```
 
 Скрипт читает подготовленные входы предыдущей CPU-серии: ../2026-11-03-trial-catalog/inputs.json. Их URL/контрольные суммы/размеры и mapping хранятся там. Планировалось 6 графов × 3 алгоритма, таймаут180с. Фактически сохранено 14 результатов; оставшиеся4 (luindex lazy и gson три алгоритма) намеренно не запускались дальше после провала корректности. Не трактовать их как успешные/таймауты.

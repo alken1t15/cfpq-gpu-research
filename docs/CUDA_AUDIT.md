@@ -21,7 +21,7 @@
 
 ## Ограничение инструментария
 
-Установлен cuda-sanitizer-12-4 12.4.127-1 из уже подключённого NVIDIA WSL repo:9148116байт download,38627KiB installed. memcheck и synccheck на прямом count-probe не смогли инициализировать WDDM debugger interface и сообщили Device not supported. Проверка GPU-памяти/синхронизации инструментом фактически не выполнена. Два сообщения ERROR SUMMARY — ошибки инициализации инструмента, а не две найденные ошибки ядра. Глобальные настройки Windows/debugger не менялись. Логи experiments/2026-11-06-fixed-mask.
+Установлен cuda-sanitizer-12-4 12.4.127-1 из уже подключённого репозитория NVIDIA:9148116байт download,38627KiB installed. memcheck и synccheck на прямом count-probe не смогли инициализировать WDDM debugger interface и сообщили Device not supported. Проверка GPU-памяти/синхронизации инструментом фактически не выполнена. Два сообщения ERROR SUMMARY — ошибки инициализации инструмента, а не две найденные ошибки ядра. Глобальные настройки Windows/debugger не менялись. Логи experiments/2026-11-06-fixed-mask.
 
 ## Последствие ошибочной редукции для памяти
 
@@ -34,4 +34,4 @@
 Explicit row mask перенесена в count_nz.cuh исследовательской ветки fix/gpu-mxm-row-mask. Полная новая CUDA-only сборка: C++ 2/2, примитивы 24/24, границы 138/138, внешний каталог 13/13, включая luindex/incremental: 9677. Alias 622/864, оставшиеся 242 ошибки только nonaccumulate alias. Alias/tile не интегрированы. Протокол: experiments/2026-11-06-row-mask-integration. Первоначальное описание «только trial» выше относится к более раннему этапу.
 ## Создание группы в fill_nz — 2026-12-01
 
-В CUDA-ядре малых строк tiled_partition перенесён до выхода потоков неполного блока. Группа используется при сортировке строки. Команда WSL из корня проекта: bash experiments/2026-12-01-java-profile/validate-large-row-fix.sh gpu-mxm-fill-tile. CUDA Release сборка успешна, 8/8 целевых, 864/864 MxM, 24/24 примитивов, 138/138 границ. Отдельный CFRA incremental на pizza завершился кодом 0, 1356 пар. Артефакты data/flpq-all/gpu-mxm-fill-tile. Старый самостоятельный сбой на этом месте не воспроизведён. Скорость не измерялась.
+В CUDA-ядре малых строк tiled_partition перенесён до выхода потоков неполного блока. Группа используется при сортировке строки. Команда Linux из корня проекта: bash experiments/2026-12-01-java-profile/validate-large-row-fix.sh gpu-mxm-fill-tile. CUDA Release сборка успешна, 8/8 целевых, 864/864 MxM, 24/24 примитивов, 138/138 границ. Отдельный CFRA incremental на pizza завершился кодом 0, 1356 пар. Артефакты data/flpq-all/gpu-mxm-fill-tile. Старый самостоятельный сбой на этом месте не воспроизведён. Скорость не измерялась.

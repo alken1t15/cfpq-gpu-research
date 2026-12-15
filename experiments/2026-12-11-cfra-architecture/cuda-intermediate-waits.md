@@ -8,7 +8,7 @@
 
 ## Условия и корректность
 
-Использованы исходники `5de42fe` и `c94b065`, WSL2, CUDA 12.4, RTX 3060 Laptop и Release. SHA исполняемого CFRA совпал у обеих сторон. Каждый процесс загружал свою cuBool, что раннер проверяет командой `ldd`. Для каждой задачи сравнили два порядка. Таймер `AnalysisTime` охватывает алгоритм, включая сборку отношений cuBool, до выгрузки результата. В этих запусках профилирование было выключено. [SHA файлов](cuda-intermediate-waits-builds.json).
+Использованы исходники `5de42fe` и `c94b065`, CUDA 12.4, RTX 3060 Laptop и Release. SHA исполняемого CFRA совпал у обеих сторон. Каждый процесс загружал свою cuBool, что раннер проверяет командой `ldd`. Для каждой задачи сравнили два порядка. Таймер `AnalysisTime` охватывает алгоритм, включая сборку отношений cuBool, до выгрузки результата. В этих запусках профилирование было выключено. [SHA файлов](cuda-intermediate-waits-builds.json).
 
 Совпали количества ответов и SHA графов и грамматик на 16 задачах FLPQ_Data 6.0.0 и на дополнительном `gson`. Пройдено 864 проверки MxM, 148 граничных конфигураций, 8 произведений с длинными строками, 48 проб примитивов и 60 сценариев CFRA. [Сырые парные результаты](cuda-intermediate-waits-paired.jsonl).
 
@@ -42,14 +42,14 @@
 
 ## Воспроизведение
 
-Перед сборкой кандидата сохранены исходные `cfra` и `cuBool/cubool/libcubool.so` вместе под `$out/baseline`. Команды из корня проекта в WSL.
+Перед сборкой кандидата сохранены исходные `cfra` и `cuBool/cubool/libcubool.so` вместе под `$out/baseline`. Команды из корня проекта в Linux.
 
 ```bash
 exp=experiments/2026-12-11-cfra-architecture
 out=data/flpq-all/architecture-2026-12-11/cuda-intermediate-waits
 build=src/cfra/build-gpu-cuda124
 lib=$build/cuBool/cubool/libcubool.so
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 python3 scripts/check-gpu-mxm-boundaries.py "$lib" "$out/mxm-boundaries.json"
 python3 scripts/check-cubool-mxm-pairs.py "$lib" --gpu
 python3 experiments/2026-12-01-java-profile/check-large-mxm-duplicates.py "$lib" "$out/mxm-large.json"

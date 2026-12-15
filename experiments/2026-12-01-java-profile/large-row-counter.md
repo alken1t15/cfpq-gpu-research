@@ -12,7 +12,7 @@
 
 ## Методика и воспроизведение
 
-WSL2, Core i7-11370H, RTX 3060 Laptop GPU 6 ГиБ, драйвер 621.01, CUDA 12.4, Release `sm_86`. Контрольные входы FLPQ_Data 6.0.0, CFRA `incremental`. База `build/gpu-mxm-direct-small-bin`, кандидат `build/gpu-mxm-large-row-counter`, каждый запрос запускается в новом процессе, отдельного прогрева нет. В парных проверках порядок двух сборок меняется при повторе. Время анализа записывается до выгрузки полного отношения. Отдельно снимается трасса кандидата на `unigraph_3`.
+Core i7-11370H, RTX 3060 Laptop GPU 6 ГиБ, драйвер 621.01, CUDA 12.4, Release `sm_86`. Контрольные входы FLPQ_Data 6.0.0, CFRA `incremental`. База `build/gpu-mxm-direct-small-bin`, кандидат `build/gpu-mxm-large-row-counter`, каждый запрос запускается в новом процессе, отдельного прогрева нет. В парных проверках порядок двух сборок меняется при повторе. Время анализа записывается до выгрузки полного отношения. Отдельно снимается трасса кандидата на `unigraph_3`.
 
 ```bash
 bash experiments/2026-12-01-java-profile/validate-large-row-counter.sh

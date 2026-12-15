@@ -24,7 +24,7 @@
 
 ## Условия и проверка корректности
 
-WSL2 Ubuntu 22.04.1, Core i7-11370H, около 7,6 ГиБ RAM в WSL, RTX 3060 Laptop 6 ГиБ, драйвер 621.01. CMake Release, GCC 13, nvcc 12.4 с g++-11, sm_86, только CUDA. [Входы FLPQ_Data](https://formallanguageconstrainedpathquerying.github.io/FLPQ_Data/dataset.html) 6.0.0, тот же стартовый символ из Count, нормализация графа и грамматики, число вершин и метки, что в [предыдущем опыте](witness.md). SHA256 входов сверены для всех журналов. До правки сохранены исходное состояние Git, бинарники и новая контрольная сумма базы. Перед измерениями для каждой версии проверяются SHA и путь к загруженной библиотеке. В [манифесте](small-merge-paired-builds.json) база `0d7fe92f…` с библиотекой `d2625f1d…`, кандидат `7ca789b0…` с библиотекой `505b4305…`.
+Ubuntu 22.04.1, Core i7-11370H, около 7,6 ГиБ RAM в RTX 3060 Laptop 6 ГиБ, драйвер 621.01. CMake Release, GCC 13, nvcc 12.4 с g++-11, sm_86, только CUDA. [Входы FLPQ_Data](https://formallanguageconstrainedpathquerying.github.io/FLPQ_Data/dataset.html) 6.0.0, тот же стартовый символ из Count, нормализация графа и грамматики, число вершин и метки, что в [предыдущем опыте](witness.md). SHA256 входов сверены для всех журналов. До правки сохранены исходное состояние Git, бинарники и новая контрольная сумма базы. Перед измерениями для каждой версии проверяются SHA и путь к загруженной библиотеке. В [манифесте](small-merge-paired-builds.json) база `0d7fe92f…` с библиотекой `d2625f1d…`, кандидат `7ca789b0…` с библиотекой `505b4305…`.
 
 На каждой версии выполнены [120 проверок слияния](check-small-merge.py). Сверены число, порядок и координаты с объединением множеств Python. Включены 8 191, 8 192 и 8 193 элемента, одна длинная строка, разреженные и прямоугольные входы, полные и частичные пересечения, пустые строки, результат на месте одного из аргументов и прибавление булева произведения. Также прошли 178 матричных проверок, тесты кодов ошибок, 21 проверка пакетных умножений с общим правым операндом и 20 со смешанными, 1 604 признака фильтра, 8 малых замыканий и 60 запусков CFRA. [Протокол малых тестов](small-merge-tests.json).
 
@@ -172,7 +172,7 @@ AnalysisTime охватывает Incremental со штатными переда
 
 ## Воспроизведение
 
-Из корня проекта в WSL. Ниже записаны каталоги опыта. При повторении потребуются свободные пути и проверенная библиотека базы. Архив базы для диагностической линковки содержит исходники CFRA и заголовки. Сами библиотеки сохранены отдельно. Использованная копия базы требует явного LD_LIBRARY_PATH, потому что RPATH её исполняемого файла указывает в штатный каталог.
+Из корня проекта в Linux. Ниже записаны каталоги опыта. При повторении потребуются свободные пути и проверенная библиотека базы. Архив базы для диагностической линковки содержит исходники CFRA и заголовки. Сами библиотеки сохранены отдельно. Использованная копия базы требует явного LD_LIBRARY_PATH, потому что RPATH её исполняемого файла указывает в штатный каталог.
 
 ```bash
 suite=experiments/2026-12-11-cfra-architecture
@@ -189,7 +189,7 @@ git rev-parse HEAD > "$out/base-source.txt"
 git archive HEAD src/cfra/src src/cfra/cuBool/cubool/include | tar -xf - -C "$out/base-src"
 cp "$installed/cfra" "$out/prebuild/"
 cp "$installed/$lib" "$out/prebuild/$lib"
-bash scripts/build-wsl-gpu.sh
+bash scripts/build-gpu.sh
 sha256sum "$installed/cfra" "$installed/$lib" > "$out/rebuilt.sha256"
 cp "$installed/cfra" "$base/cfra"
 cp "$installed/$lib" "$base/$lib"
@@ -202,7 +202,7 @@ python3 scripts/check-edge-cases.py --gpu-build "$installed" --out "$out/base-ed
 
 # С правкой 41e772e, тест слияния отдельно на сохранённой базе
 python3 "$suite/check-small-merge.py" "$base/$lib"
-CFRA_BUILD_DIR="$PWD/$trial" bash scripts/build-wsl-gpu.sh
+CFRA_BUILD_DIR="$PWD/$trial" bash scripts/build-gpu.sh
 sha256sum "$trial/cfra" "$trial/$lib" > "$out/candidate.sha256"
 git rev-parse HEAD > "$out/trial-source.txt"
 bash "$suite/run-small-merge.sh" tests exact paired repeat profile control extra

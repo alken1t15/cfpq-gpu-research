@@ -229,7 +229,7 @@ def draw(pdf, tag, date, protocol, table, before, after, calls, hashes):
     y = para(y + 9, "Эталон показывает, для скольких пар вершин существует путь, допустимый по грамматике. "
              "Координаты пар в ответах GPU совпали с эталоном FLPQ_Data на всех 16 графах. "
              "На 15 графах с парными замерами ответы CPU и GPU совпали по всем координатам.", 10, 13.8)
-    y = para(y + 17, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГиБ). WSL2, CUDA 12.4.", 10)
+    y = para(y + 17, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГиБ). CUDA 12.4.", 10)
     if y > 782:
         raise ValueError("Page one overflow")
     footer(1)
