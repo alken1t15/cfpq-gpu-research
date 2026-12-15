@@ -1,0 +1,23 @@
+{
+  "cpu_source": "ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a",
+  "cpu": "4519e207b74bc80835d868fce2aae47170952e92f67e7eda1a08b222203f5d24",
+  "gpu": "f7b618ad4909bc2ae50ff350a0e82d10c5fa73561dda78110d3fd0b8c96a5e3a",
+  "libraries": {
+    "/root/cfpq-homka/local/lib/libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
+    "/root/cfpq-homka/local/lib/liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
+    "/root/cfpq-homka/local/lib/liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5",
+    "/mnt/d/semen_task_avtomat/src/cfra/build-gpu-cuda124/cuBool/cubool/libcubool.so": "9668cffd48963c2a693ef247cc6da7f13d3bbdcbe5a366468682082f7a09f43b"
+  },
+  "graphs": [
+    "taxonomy"
+  ],
+  "timeout": 300,
+  "cpu_as_mib": 6400,
+  "threads": null,
+  "modes": [
+    "CFL_adv -t -efbl",
+    "incremental"
+  ],
+  "source": "f7b3a089c3f334b3fc572978c12e2d38a3813800",
+  "script_sha256": "b0c67a3f21c8d9b587369e19c06067ff57f803440fe99d9b92c1bbe8b8bef0f8"
+}

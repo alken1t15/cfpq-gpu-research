@@ -1,0 +1,17 @@
+{
+  "graph": "taxonomy",
+  "grammar": "nested_parentheses_subClassOf_type.cnf",
+  "expected": 151706,
+  "archive_sha256": "0d168f3c76983b6a20bc3b732087aba08b92923140a93e2a6fec2a69b88874c9",
+  "reference_member": "taxonomy/queries/cfpq/nested_parentheses_subClassOf_type/results.mtx",
+  "reference_mtx_sha256": "b108ae11c2f2737dcb008986fa1b6b9ee3030c771e1e28b7661381f1e01e46a0",
+  "reference_dimensions": [
+    5728398,
+    5728398,
+    0
+  ],
+  "cpu": "3e0d79bcb4f89bf06753cf430ba2b7f49dc8fc7d31de518db3547cd4b410cc58",
+  "gpu": "3e0d79bcb4f89bf06753cf430ba2b7f49dc8fc7d31de518db3547cd4b410cc58",
+  "checked_coordinates": 151706,
+  "reference_coordinate_status": "empty_matrix_conflicts_with_catalog_csv"
+}

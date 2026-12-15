@@ -122,7 +122,7 @@ def table_rows():
     return [(label, g, ref, *(fmt(t) if t is not None else "-" for t in times))
             for label, g, ref, *times in rows]
 
-def draw(rows):
+def draw(rows, note=None):
     REPORT["fonts"]()
     OUT.parent.mkdir(exist_ok=True, parents=True)
     pdf = Canvas(str(OUT), pagesize=A4, pageCompression=1, invariant=1)
@@ -146,9 +146,12 @@ def draw(rows):
     line(77, "На CPU запущен FastMatrix (CFL_adv -t -efbl), на GPU — CFRA в режиме incremental с cuBool.")
     line(91, "В таблице приведены медианы полного времени запуска в секундах. Для jackson указан один запуск на GPU.")
     line(105, "Прочерк означает, что данных нет.")
-    line(125, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГБ), WSL2, CUDA 12.4",
+    extra = 14 if note else 0
+    if note:
+        line(119, note)
+    line(125 + extra, "Intel Core i7-11370H, 16 ГБ ОЗУ, NVIDIA GeForce RTX 3060 Laptop (6 ГБ), WSL2, CUDA 12.4",
          10, "Bold", "#235670")
-    top = h - 138
+    top = h - 138 - extra
     row_height = (top - 25 - 30) / len(rows)
     edges = [left, 172, 335, 429, 497, w - left]
     for i, values in enumerate([HEADER] + rows):
