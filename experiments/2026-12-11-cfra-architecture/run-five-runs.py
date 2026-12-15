@@ -20,10 +20,21 @@ def main():
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--cpu-as-mib", type=int, default=6400)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--gpu-build", type=Path)
+    parser.add_argument("--graph", action="append", help="Run selected report graphs only")
+    parser.add_argument("--allow-other-cpu", action="store_true", help="Record a different FastMatrix build")
     args = parser.parse_args()
+    args.cfg, args.lib, args.out = (p.resolve() for p in (args.cfg, args.lib, args.out))
+    if args.gpu_build:
+        args.gpu_build = args.gpu_build.resolve()
     selection = HERE / "five-runs-cases.csv"
     with selection.open(newline="") as src:
         cases = list(csv.DictReader(src))
+    if args.graph:
+        unknown = set(args.graph) - {row["graph"] for row in cases}
+        if unknown:
+            parser.error(f"Unknown graphs: {', '.join(sorted(unknown))}")
+        cases = [row for row in cases if row["graph"] in args.graph]
     args.graphs = [row["graph"] for row in cases]
     PAIR["STOCK"].update(json.loads((HERE / "compact-indexed-smallcpu-builds.json").read_text()))
     manifest, env, cpu, gpu = PAIR["binaries"](args)
@@ -31,6 +42,7 @@ def main():
                   cases_sha256=RUN["sha"](selection))
     ledger = args.out / "results.jsonl"
     saved = []
+    resume_id = None
     if args.resume:
         previous = json.loads((args.out / "manifest.json").read_text())
         for key in ("cpu", "gpu", "libraries", "cpu_source", "modes", "timeout",
@@ -41,7 +53,13 @@ def main():
         expected = [(row["graph"], n) for row in cases for n in range(1, 6)]
         if [(r["graph"], r["pair"]) for r in saved] != expected[:len(saved)]:
             raise ValueError("Existing log is not a prefix of the requested run")
-        resume_path = args.out / f"resume-{len(saved)}.json"
+        resume_id = f"resume-{len(saved)}"
+        resume_path = args.out / f"{resume_id}.json"
+        attempt = 1
+        while resume_path.exists():
+            attempt += 1
+            resume_id = f"resume-{len(saved)}-{attempt}"
+            resume_path = args.out / f"{resume_id}.json"
         with resume_path.open("x") as record:
             json.dump(dict(config, prior_pairs=len(saved)), record, indent=2)
             record.write("\n")
@@ -77,7 +95,7 @@ def main():
                         print("start", graph, n, side, flush=True)
                         log_dir = args.out / graph / f"{n}-{side}"
                         if log_dir.exists():
-                            log_dir = log_dir.with_name(f"{log_dir.name}-resume-{len(saved)}")
+                            log_dir = log_dir.with_name(f"{log_dir.name}-{resume_id}")
                         result = PAIR["measure"](side, commands[side], log_dir, args, inputs)
                         result["log_dir"] = log_dir.name
                         results[side] = result

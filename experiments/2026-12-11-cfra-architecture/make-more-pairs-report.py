@@ -161,7 +161,7 @@ def draw(rows, note=None, header_lines=None):
             else:
                 line(offset, value)
         top = h - offset - 18
-    row_height = (top - 25 - 30) / len(rows)
+    row_height = min(22, (top - 25 - 30) / len(rows))
     edges = [left, 172, 335, 429, 497, w - left]
     for i, values in enumerate([HEADER] + rows):
         height = row_height if i else 25

@@ -85,25 +85,34 @@ def binaries(args):
     env = os.environ.copy()
     for k in ("LD_PRELOAD", "CFRA_PAIRS"):
         env.pop(k, None)
-    cpu, gpu = args.cfg / "build/cfg_bench", GPU / "cfra"
-    envs = dict(cpu=dict(env, LD_LIBRARY_PATH=str(args.lib)), gpu=dict(env, LD_LIBRARY_PATH=str(GPU/"cuBool/cubool")))
+    gpu_dir = getattr(args, "gpu_build", None) or GPU
+    cpu, gpu = args.cfg / "build/cfg_bench", gpu_dir / "cfra"
+    envs = dict(cpu=dict(env, LD_LIBRARY_PATH=str(args.lib)), gpu=dict(env, LD_LIBRARY_PATH=str(gpu_dir / "cuBool/cubool")))
     cpu_source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=args.cfg, text=True).strip()
     manifest = dict(cpu_source=cpu_source, cpu=sha(cpu), gpu=sha(gpu), libraries={})
     for key, path in (("cpu", cpu), ("gpu", gpu)):
         linked = subprocess.check_output(["ldd", path], env=envs[key], text=True)
         if "not found" in linked:
             raise RuntimeError(linked)
-        for dep in re.findall(r"=> (/\S+) ", linked):
+        for dep in re.findall(r"=> (/.+?) +\(0x[0-9a-f]+\)", linked):
             if dep.startswith(envs[key]["LD_LIBRARY_PATH"] + "/"):
                 manifest["libraries"][dep] = sha(Path(dep))
-    stock = dict(STOCK)
-    archived_root = "/project/cfpq-gpu-research/"
-    stock["libraries"] = {
-        str(ROOT / path[len(archived_root):]) if path.startswith(archived_root) else path: digest
-        for path, digest in STOCK["libraries"].items()
-    }
-    if any(v != stock[k] for k, v in manifest.items()):
-        raise ValueError("Binary, library or FastMatrix revision differs from stock comparison")
+    for side in ("cpu", "gpu"):
+        dependency_root = envs[side]["LD_LIBRARY_PATH"] + "/"
+        actual = {Path(p).name: v for p, v in manifest["libraries"].items() if p.startswith(dependency_root)}
+        expected = {Path(p).name: v for p, v in STOCK["libraries"].items()
+                    if (Path(p).name == "libcubool.so") == (side == "gpu")}
+        if not actual or (side == "gpu" and actual != expected):
+            raise ValueError(f"{side}: linked library missing or differs from stock comparison")
+        if side == "cpu" and getattr(args, "allow_other_cpu", False):
+            for name in ("libgraphblas.", "liblagraph.", "liblagraphx."):
+                if not any(path.startswith(name) for path in actual):
+                    raise ValueError(f"{name} must be loaded from --lib")
+            continue
+        if actual != expected or manifest[side] != STOCK[side]:
+            raise ValueError(f"{side}: binary or libraries differ from stock comparison")
+        if side == "cpu" and cpu_source != STOCK["cpu_source"]:
+            raise ValueError("FastMatrix revision differs from stock comparison")
     manifest.update(graphs=args.graphs, timeout=args.timeout, cpu_as_mib=args.cpu_as_mib,
                     threads=env.get("OMP_NUM_THREADS"), modes=STOCK["modes"],
                     source=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
