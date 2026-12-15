@@ -12,7 +12,7 @@
 
 Все исходники CFRA, cuBool и GoogleTest уже включены в репозиторий. Достаточно обычного git clone. [Происхождение и версии](docs/SOURCE_ORIGINS.md).
 
-CPU-сборка и штатные проверки: `wsl -d Ubuntu -- bash /mnt/d/semen_task_avtomat/scripts/wsl-cpu-smoke.sh`. GPU-сборка: scripts/build-wsl-gpu.sh. Скрипты экспериментов пока используют локальный путь `/mnt/d/semen_task_avtomat`; при размещении в другом каталоге его требуется адаптировать. Окружение, версии и фактические команды сохранены в протоколах experiments/.
+Инструкции по сборке и запуску актуальной версии находятся в [рабочей ветке проекта](https://github.com/alken1t15/cfpq-gpu-research/tree/research/cfra-unified-gpu#readme).
 
 ## Материалы
 
