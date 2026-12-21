@@ -1,0 +1,11 @@
+algo_name,cnf,graph,result,max_memory_kb,time_ms
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40664,104
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40792,108
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40796,100
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40796,94
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40796,95
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40796,97
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40796,91
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40800,96
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40800,92
+"CFL_adv","/tmp/tmpugkmrqbt/cfg/go_hierarchy/nested_parentheses_subClassOf_type.cnf","/tmp/tmpugkmrqbt/cfg/go_hierarchy/go_hierarchy.g",588976,40796,97
