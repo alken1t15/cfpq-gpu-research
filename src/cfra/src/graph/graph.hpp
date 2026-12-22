@@ -16,7 +16,7 @@ public:
         VertexId dst;
     };
 
-    static LabeledGraph load(const std::string& path);
+    static LabeledGraph load(const std::string& path, bool cfg_bench_input = false);
 
     VertexId num_vertices() const { return num_vertices_; }
 

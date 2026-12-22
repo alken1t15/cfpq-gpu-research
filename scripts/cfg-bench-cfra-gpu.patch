@@ -1,0 +1,207 @@
+diff --git a/src/adapters/adapter_CFRA_gpu.c b/src/adapters/adapter_CFRA_gpu.c
+new file mode 100644
+index 0000000..9b9d68a
+--- /dev/null
++++ b/src/adapters/adapter_CFRA_gpu.c
+@@ -0,0 +1,122 @@
++#include "adapter_CFRA_gpu.h"
++
++#include <ctype.h>
++#include <errno.h>
++#include <inttypes.h>
++#include <math.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <signal.h>
++#include <sys/prctl.h>
++#include <sys/wait.h>
++#include <unistd.h>
++
++static bool end_of_value(const char *end) {
++    while (isspace((unsigned char)*end))
++        ++end;
++    return *end == '\0';
++}
++
++static int run_solver(const char *binary, const config_row *config, double *seconds, size_t *pairs) {
++    int output[2];
++    if (pipe(output) == -1) {
++        perror("CFRA pipe");
++        return -1;
++    }
++    const pid_t parent = getpid();
++    const pid_t child = fork();
++    if (child == -1) {
++        perror("CFRA fork");
++        close(output[0]);
++        close(output[1]);
++        return -1;
++    }
++    if (child == 0) {
++        close(output[0]);
++        if (prctl(PR_SET_PDEATHSIG, SIGKILL) == -1 || getppid() != parent ||
++            dup2(output[1], STDOUT_FILENO) == -1)
++            _exit(126);
++        close(output[1]);
++        execl(binary, binary, "--algo", "incremental", "--solver-time", "--cfg-bench-input",
++              "--graph", config->graph, "--grammar", config->grammar, (char *)NULL);
++        perror(binary);
++        _exit(127);
++    }
++
++    close(output[1]);
++    FILE *stream = fdopen(output[0], "r");
++    char *line = NULL;
++    size_t capacity = 0;
++    bool got_seconds = false, got_pairs = false, valid = stream != NULL;
++    if (stream) {
++        while (getline(&line, &capacity, stream) != -1) {
++            char *end;
++            errno = 0;
++            if (strncmp(line, "SolverTime: ", 12) == 0) {
++                const char *value = line + 12;
++                *seconds = strtod(value, &end);
++                valid &= !got_seconds && end != value && errno == 0 && end_of_value(end) &&
++                         isfinite(*seconds) && *seconds >= 0;
++                got_seconds = true;
++            } else if (strncmp(line, "#SEdges: ", 9) == 0) {
++                const char *value = line + 9;
++                const uintmax_t count = strtoumax(value, &end, 10);
++                valid &= !got_pairs && isdigit((unsigned char)*value) && errno == 0 &&
++                         end_of_value(end) && count <= SIZE_MAX;
++                *pairs = (size_t)count;
++                got_pairs = true;
++            }
++        }
++        valid &= !ferror(stream);
++        fclose(stream);
++    } else {
++        close(output[0]);
++    }
++    free(line);
++
++    int status;
++    pid_t waited;
++    do {
++        waited = waitpid(child, &status, 0);
++    } while (waited == -1 && errno == EINTR);
++    if (waited == -1 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
++        fprintf(stderr, "CFRA failed for %s\n", config->graph);
++        return -1;
++    }
++    if (!valid || !got_seconds || !got_pairs) {
++        fprintf(stderr, "Invalid SolverTime or #SEdges from CFRA for %s\n", config->graph);
++        return -1;
++    }
++    return 0;
++}
++
++int adapter_CFRA_gpu_test(const config_row *configs, size_t count) {
++    const char *binary = getenv("CFRA_BIN");
++    if (!binary || !*binary || count == 0) {
++        fprintf(stderr, "CFRA_gpu requires CFRA_BIN and at least one config row\n");
++        return EXIT_FAILURE;
++    }
++    bool failed = false;
++    for (size_t i = 0; i < count; ++i) {
++        const config_row *config = &configs[i];
++        printf("CONFIG: grammar: %s, graph: %s\n", config->grammar, config->graph);
++        fflush(stdout);
++        double seconds = 0;
++        size_t pairs = 0;
++        int code = run_solver(binary, config, &seconds, &pairs);
++        const char *status = "[OK]";
++        if (code != 0) {
++            status = "[Failed]";
++        } else if (config->valid_result == CONFIG_RESULT_UNKNOWN) {
++            status = "[Unknown]";
++        } else if (pairs != config->valid_result) {
++            status = "[Wrong]";
++        }
++        printf("\tResult: %zu (Return code: %d) %s (%.9f sec)\n", pairs, code, status, seconds);
++        if (code != 0 || (config->valid_result != CONFIG_RESULT_UNKNOWN && pairs != config->valid_result))
++            failed = true;
++    }
++    return failed ? EXIT_FAILURE : EXIT_SUCCESS;
++}
+diff --git a/src/adapters/adapter_CFRA_gpu.h b/src/adapters/adapter_CFRA_gpu.h
+new file mode 100644
+index 0000000..b15ea7b
+--- /dev/null
++++ b/src/adapters/adapter_CFRA_gpu.h
+@@ -0,0 +1,6 @@
++#pragma once
++
++#include "parser.h"
++
++// Run the all-pairs CFRA GPU solver and check CFG_bench reference counts.
++int adapter_CFRA_gpu_test(const config_row *configs, size_t count);
+diff --git a/src/test.c b/src/test.c
+index 9a1945a..14cca10 100644
+--- a/src/test.c
++++ b/src/test.c
+@@ -1,4 +1,5 @@
+ #include "adapter_CFL_adv.h"
++#include "adapter_CFRA_gpu.h"
+ #include "computed_cache.h"
+ #include "memory.h"
+ #include "parser.h"
+@@ -125,6 +126,7 @@ static void print_usage(const char *program_name) {
+             "  -a <algorithm>    Algorithm to use (default: " DEFAULT_ALGORITHM "; options: ",
+             program_name);
+     registry_print_names(stderr);
++    fprintf(stderr, ", CFRA_gpu (-t, executable from CFRA_BIN)");
+     fprintf(stderr,
+             ")\n"
+             "\n"
+@@ -212,6 +214,8 @@ int main(int argc, char **argv) {
+     int8_t optimizations = 0;
+     int opt;
+     bool is_test = false;
++    bool is_cfra_gpu = false;
++    bool rounds_given = false;
+     bool has_test_failure = false;
+     bool is_hot_enabled = false;
+     bool is_bench_parse_enabled = false;
+@@ -276,6 +280,7 @@ int main(int argc, char **argv) {
+             is_test = true;
+             break;
+         case 'r':
++            rounds_given = true;
+             rounds_count = strtoul(optarg, NULL, 10);
+             if (rounds_count == 0) {
+                 fprintf(stderr, "Rounds count must be greater than 0\n");
+@@ -291,6 +296,9 @@ int main(int argc, char **argv) {
+         case 'a':
+             printf("Choosen algorithm: %s\n", optarg);
+ 
++            is_cfra_gpu = strcmp(optarg, "CFRA_gpu") == 0;
++            if (is_cfra_gpu)
++                break;
+             algo = registry_find(optarg);
+             if (algo == NULL) {
+                 fprintf(stderr, "Unknown algorithm: %s\n", optarg);
+@@ -307,6 +315,21 @@ int main(int argc, char **argv) {
+         }
+     }
+ 
++    if (is_cfra_gpu) {
++        if (!is_config || !is_test || optimizations || is_hot_enabled || rounds_given ||
++            is_bench_parse_enabled || use_start_nodes || random_percent || compute_results || use_cfpq) {
++            fprintf(stderr, "Usage: CFRA_BIN=/path/to/cfra cfg_bench -t -a CFRA_gpu -c <config file>\n");
++            return EXIT_FAILURE;
++        }
++        size_t count = 0;
++        char *config_text;
++        config_row *configs = get_configs_from_file(input_config, &count, &config_text);
++        int status = adapter_CFRA_gpu_test(configs, count);
++        free(configs);
++        free(config_text);
++        return status;
++    }
++
+     if (compute_results && !is_test) {
+         fprintf(stderr, "--compute-results works only with -t\n");
+         exit(EXIT_FAILURE);

@@ -21,4 +21,5 @@ public:
     uint64_t total_nvals  = 0;  // stored pairs, including projected relations in start-only mode
     int      iterations   = 0;  // iterations until convergence
     double   elapsed_secs = 0;  // wall-clock time in seconds
+    double   solver_secs  = 0;  // synchronized incremental GPU solver time
 };

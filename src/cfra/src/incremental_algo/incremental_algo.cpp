@@ -396,9 +396,12 @@ EndpointProjection name_endpoint_projection(const CnfGrammar& grammar, const Lab
 
 CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                                 const LabeledGraph& graph,
-                                bool start_relation_only)
+                                bool start_relation_only,
+                                void (*synchronize)())
 {
-    auto t0 = std::chrono::high_resolution_clock::now();
+    using SolverClock = std::chrono::steady_clock;
+    if (synchronize) synchronize();
+    const auto t0 = SolverClock::now();
     cuBool_Index n = static_cast<cuBool_Index>(graph.num_vertices());
 
     MatrixStore M(n);
@@ -418,6 +421,10 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                                                 : std::unordered_set<std::string_view>{};
     // Keep the measured distinct-output path when Java relation prefixes are reused.
     const bool reuse_delta_storage = rewritten.empty();
+    // The solver plan determines which raw terminal matrices to build.
+    // Charge planning to the solver, while keeping input upload outside its timer.
+    SolverClock::duration planning_time{};
+    if (synchronize) planning_time = SolverClock::now() - t0;
 
     std::unordered_set<std::string_view> matrix_labels;
     if (start_relation_only) {
@@ -440,6 +447,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         CB_CHECK(cuBool_Matrix_Build(m, rows.data(), cols.data(),
                  static_cast<cuBool_Index>(edges.size()), CUBOOL_HINT_NO));
         M.invalidate(label);
+    }
+
+    SolverClock::time_point solver_start;
+    if (synchronize) {
+        synchronize();
+        solver_start = SolverClock::now();
     }
 
     std::unordered_map<std::string, std::vector<std::string>> nt_terms;
@@ -837,13 +850,19 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         }
     }
 
-    auto t1 = std::chrono::high_resolution_clock::now();
+    double solver_elapsed = 0;
+    if (synchronize) {
+        synchronize();
+        solver_elapsed = std::chrono::duration<double>(planning_time + (SolverClock::now() - solver_start)).count();
+    }
+    auto t1 = SolverClock::now();
     double elapsed = std::chrono::duration<double>(t1 - t0).count();
 
     CflrResult result;
     result.start_nvals  = M.nvals_of(grammar.start_symbol());
     result.total_nvals  = M.total_nvals();
     result.iterations   = iter;
+    result.solver_secs  = solver_elapsed;
     result.elapsed_secs = elapsed;
 
     return result;
