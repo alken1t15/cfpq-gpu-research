@@ -25,9 +25,11 @@
 #ifndef CUBOOL_SPEWISEMULTINVERTED_CUH
 #define CUBOOL_SPEWISEMULTINVERTED_CUH
 
+#include <nsparse/detail/csr_output.h>
 #include <nsparse/detail/util.h>
 #include <nsparse/matrix.h>
 #include <thrust/scan.h>
+#include <new>
 
 namespace cubool {
     namespace kernels {
@@ -86,11 +88,13 @@ namespace cubool {
                     nsparse::util::scan_row_offsets(offsets);
                     nvals = offsets.back();
                 }
-                ContainerType<IndexType> columns(nvals);
+                // Fill constructs every surviving column once at its exclusive rank.
+                // Keep offsets initialized for the scan sentinel and the removal counter.
+                nsparse::detail::csr_output<ContainerType<IndexType>> columns(nvals);
                 if (nvals != 0)
-                    launch<true, false, lanesPerRow>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
+                    launch<true, false, lanesPerRow>(a, b, offsets, columns.storage(), blocks);
 
-                result = MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
+                result = MatrixType(columns.finish(), std::move(offsets), rows, a.m_cols, nvals);
             }
 
             // CUDA extended device lambdas require an accessible enclosing function.
@@ -119,7 +123,7 @@ namespace cubool {
                     if (begin == end || bBegin == bEnd) {
                         if (Fill) {
                             for (size_t j = size_t(begin) + lane; j < end; j += lanesPerRow)
-                                columns[outOffsets[row] + j - begin] = aCols[j];
+                                ::new (columns + outOffsets[row] + (j - begin)) IndexType(aCols[j]);
                         } else if (lane == 0) {
                             outOffsets[row] = end - begin;
                         }
@@ -135,7 +139,7 @@ namespace cubool {
                             const bool keep = j < end && !contains(bCols, bBegin, bEnd, aCols[j]);
                             const unsigned keepMask = (__ballot_sync(mask, keep) & mask) >> tileShift;
                             if (keep)
-                                columns[out + __popc(keepMask & ((1u << lane) - 1))] = aCols[j];
+                                ::new (columns + out + __popc(keepMask & ((1u << lane) - 1))) IndexType(aCols[j]);
                             out += __popc(keepMask);
                         }
                     } else {
