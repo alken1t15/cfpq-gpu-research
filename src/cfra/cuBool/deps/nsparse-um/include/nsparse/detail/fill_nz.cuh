@@ -12,6 +12,29 @@
 namespace nsparse {
 
 template <typename T, unsigned block_size>
+__global__ void fill_bitmap_rows(
+    thrust::device_ptr<const T> row_index, thrust::device_ptr<const T> bitmap,
+    T words, thrust::device_ptr<const T> rows, T* col_index) {
+  using Scan = cub::BlockScan<T, block_size>;
+  __shared__ typename Scan::TempStorage storage;
+  T offset = row_index[rows[blockIdx.x]];
+  for (T tile = 0; tile < words; tile += block_size) {
+    const T w = tile + threadIdx.x;
+    unsigned bits = w < words ? bitmap[size_t(blockIdx.x) * words + w] : 0u;
+    T prefix, total;
+    Scan(storage).ExclusiveSum(T(__popc(bits)), prefix, total);
+    __syncthreads();
+    // Word prefixes and low-bit-first traversal give strict CSR order.
+    for (; bits; bits &= bits - 1) {
+      const T col = w * 32 + __ffs(bits) - 1;
+      ::new (col_index + offset + prefix) T(col);
+      ++prefix;
+    }
+    offset += total;
+  }
+}
+
+template <typename T, unsigned block_size>
 __global__ void filter_hash_table(thrust::device_ptr<const T> row_index,
                                   thrust::device_ptr<const T> hash_table,
                                   thrust::device_ptr<const T> hash_table_offsets,

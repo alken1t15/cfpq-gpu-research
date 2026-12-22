@@ -77,7 +77,7 @@ struct fill_nz_functor_t {
     auto col_idx = columns.storage();
 
     // The candidate count bounds the number of unique columns in each row.
-    // Reuse the count phase's bins. Global rows are copied from its sorted buffer.
+    // Reuse the count phase's bins. Global rows are decoded from bitmaps or sorted keys.
     exec_pwarp_row(a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                    count.permutation, count.bin_offsets, count.bin_sizes, col_idx, count.row_index,
                    meta::filter<meta::pwarp_row, Borders...>);
@@ -90,9 +90,15 @@ struct fill_nz_functor_t {
     const auto hashed_rows = state.hashed_row_indices.size();
     if (hashed_rows) {
       constexpr index_type block_sz = 256;
-      filter_hash_table<index_type, block_sz><<<hashed_rows, block_sz>>>(
-          count.row_index.data(), state.hash_table.data(), state.hashed_row_offsets.data(),
-          state.hashed_row_indices.data(), col_idx);
+      if (state.bitmap_words) {
+        fill_bitmap_rows<index_type, block_sz><<<hashed_rows, block_sz>>>(
+            count.row_index.data(), state.hash_table.data(), state.bitmap_words,
+            state.hashed_row_indices.data(), col_idx);
+      } else {
+        filter_hash_table<index_type, block_sz><<<hashed_rows, block_sz>>>(
+            count.row_index.data(), state.hash_table.data(), state.hashed_row_offsets.data(),
+            state.hashed_row_indices.data(), col_idx);
+      }
     }
     return columns.finish();
   }

@@ -2,7 +2,11 @@
 
 CFRA вычисляет пары вершин, связанные путями из контекстно-свободного языка. CUDA-реализация на cuBool сравнивается с FastMatrix на одинаковых задачах FLPQ.
 
-[PDF на 40 графах](reports/cfpq-flpq-table-solver.pdf) · [Методика и журналы](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [CUDA-сборка для прежней серии](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
+[Новая cuBool на 40 графах](experiments/2026-12-11-cfra-architecture/bitmap.md) · [Методика](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [Предыдущий отчёт CPU и GPU](reports/cfpq-flpq-table-solver.pdf) · [Архивная CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
+
+С битовыми картами длинных строк сумма средних времён решателя GPU уменьшилась с 244,07 до 95,63 с. На 32 графах вне Java points-to она уменьшилась с 44,64 до 42,36 с. Оба варианта измерены с исходными грамматиками FLPQ.
+
+Для текущей версии выполните `bash scripts/build-gpu.sh` из корня проекта. Исполняемый файл находится в `src/cfra/build-gpu-solver-timing/cfra`. В этом же дереве сборки лежит соответствующая библиотека cuBool.
 
 ## Замеры решателя через CFG_bench
 

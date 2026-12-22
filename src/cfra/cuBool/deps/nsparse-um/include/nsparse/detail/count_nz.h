@@ -47,6 +47,7 @@ struct count_nz_functor_t {
     container_t<index_type> hash_table;
     container_t<index_type> hashed_row_offsets;
     container_t<index_type> hashed_row_indices;
+    index_type bitmap_words = 0;  // Nonzero when hash_table holds packed rows.
   };
 
   struct row_index_res_t {
@@ -115,6 +116,18 @@ struct count_nz_functor_t {
         permutation + bin_offset[Border::bin_index],
         permutation + bin_offset[Border::bin_index] + size);
 
+    // Global rows have at least 4096 candidate slots each. At this width
+    // even the worst bitmap fits in the space of the two key arrays alone.
+    if (n_cols <= bitmap_max_columns) {
+      constexpr unsigned threads = 256;
+      const index_type words = (n_cols + 31) / 32;
+      container_t<index_type> bitmap(size_t(size) * words);
+      count_bitmap_rows<index_type, threads><<<size, threads, words * sizeof(unsigned)>>>(
+          words, a_row_idx.data(), a_col_idx.data(), b_row_idx.data(), b_col_idx.data(),
+          aka_fail_stat.data(), bitmap.data(), row_idx.data());
+      return {std::move(bitmap), {}, std::move(aka_fail_stat), words};
+    }
+
     container_t<index_type> hash_table_offsets(size + 1);
 
     thrust::transform(aka_fail_stat.begin(), aka_fail_stat.end(), hash_table_offsets.begin(),
@@ -136,9 +149,7 @@ struct count_nz_functor_t {
 
     util::resize_and_fill_max(hash_table, candidate_count);
 
-    const size_t shared_bytes = n_cols <= large_row_bit_limit
-        ? ((n_cols + 31) / 32) * sizeof(unsigned int) : 0;
-    count_nz_block_row_large<index_type><<<size, Border::config_t::block_size, shared_bytes>>>(
+    count_nz_block_row_large<index_type><<<size, Border::config_t::block_size>>>(
         n_cols, a_row_idx.data(), a_col_idx.data(),
         b_row_idx.data(), b_col_idx.data(), aka_fail_stat.data(), hash_table_offsets.data(),
         hash_table.data());

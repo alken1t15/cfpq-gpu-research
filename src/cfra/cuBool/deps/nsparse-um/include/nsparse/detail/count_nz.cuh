@@ -28,8 +28,46 @@ __global__ void count_unique_global_row(
     counts[rows[blockIdx.x]] = total;
 }
 
-// A direct-address row needs one shared bit per column, up to 8 KiB per block.
-constexpr unsigned int large_row_bit_limit = 65536;
+// Keep the full set of columns through both phases of Boolean SpGEMM.
+// Reserve at most 32 KiB of shared memory per block for the set itself.
+constexpr unsigned bitmap_max_columns = 32 * 1024 * 8;
+
+template <typename T, unsigned block_size>
+__global__ void count_bitmap_rows(
+    T words, thrust::device_ptr<const T> rpt_a, thrust::device_ptr<const T> col_a,
+    thrust::device_ptr<const T> rpt_b, thrust::device_ptr<const T> col_b,
+    thrust::device_ptr<const T> rows, thrust::device_ptr<T> bitmap,
+    thrust::device_ptr<T> counts) {
+  static_assert(sizeof(T) == sizeof(unsigned), "Expected 32-bit indices");
+  extern __shared__ unsigned seen[];
+  for (T w = threadIdx.x; w < words; w += block_size)
+    seen[w] = 0;
+  __syncthreads();
+
+  const T row = rows[blockIdx.x];
+  const T end_a = rpt_a[row + 1];
+  for (size_t j = size_t(rpt_a[row]) + threadIdx.x / warpSize; j < end_a; j += block_size / warpSize) {
+    const T inner = col_a[j];
+    const T end_b = rpt_b[inner + 1];
+    for (size_t k = size_t(rpt_b[inner]) + threadIdx.x % warpSize; k < end_b; k += warpSize) {
+      const T col = col_b[k];
+      atomicOr(seen + (col >> 5), 1u << (col & 31));
+    }
+  }
+  __syncthreads();
+
+  T count = 0;
+  for (T w = threadIdx.x; w < words; w += block_size) {
+    const unsigned bits = seen[w];
+    bitmap[size_t(blockIdx.x) * words + w] = bits;
+    count += __popc(bits);
+  }
+  using Reduce = cub::BlockReduce<T, block_size>;
+  __shared__ typename Reduce::TempStorage storage;
+  const T total = Reduce(storage).Sum(count);
+  if (threadIdx.x == 0)
+    counts[row] = total;
+}
 
 template <typename T>
 __global__ void count_nz_block_row_large(
@@ -47,37 +85,6 @@ __global__ void count_nz_block_row_large(
   T table_sz = global_table_offsets[rid + 1] - offset;
 
   assert(table_sz <= n_cols);
-
-  // Every thread in this block owns the same row. Only direct tables have
-  // a slot for every column; shorter segments keep the append path below.
-  extern __shared__ unsigned int seen[];
-  if (table_sz == n_cols && n_cols <= large_row_bit_limit) {
-    const unsigned int words = (n_cols + 31) / 32;
-    for (unsigned int word = threadIdx.x; word < words; word += blockDim.x)
-      seen[word] = 0;
-    __syncthreads();
-
-    const T row = rows_in_bins[rid];
-    for (size_t j = size_t(rpt_a[row]) + wid; j < rpt_a[row + 1]; j += warpCount) {
-      const T inner = col_a[j];
-      const T end = rpt_b[inner + 1];
-      for (size_t k = size_t(rpt_b[inner]) + i; k < end; k += warpSize) {
-        const T col = col_b[k];
-        atomicOr(seen + (col >> 5), 1u << (col & 31));
-      }
-    }
-    __syncthreads();
-
-    // One writer per word, including its set bits in the last partial word.
-    // Unused slots keep the sentinel installed by resize_and_fill_max.
-    for (unsigned int word = threadIdx.x; word < words; word += blockDim.x) {
-      for (unsigned int bits = seen[word]; bits; bits &= bits - 1) {
-        const T col = word * 32 + __ffs(bits) - 1;
-        global_table[offset + col] = col;
-      }
-    }
-    return;
-  }
 
   if (threadIdx.x == 0) {
     next_slot = 0;

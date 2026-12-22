@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 workspace=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-build_dir=${CFRA_BUILD_DIR:-"$workspace/src/cfra/build-gpu-cuda124"}
+build_dir=${CFRA_BUILD_DIR:-"$workspace/src/cfra/build-gpu-solver-timing"}
 cmake -S "$workspace/src/cfra" -B "$build_dir" \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 \

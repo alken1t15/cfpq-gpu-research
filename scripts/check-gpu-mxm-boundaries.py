@@ -42,6 +42,14 @@ def cases():
         b = {(v, w) for v in (0, 1) for w in range(n) if w % 4 != 1}
         b |= {(2, w) for w in range(4097)} | {(3, n - 1), (1, n - 1)}
         yield f'long-row-bits-{n}', (4, 4, n), a, b
+    # Full and partial last words, many empty tiles, repeated hits, and
+    # the segmented sort fallback just above the shared memory limit.
+    for n in (262143, 262144, 262145):
+        a = {(0, 0), (0, 1), (1, 0), (2, 2), (4, 3)}
+        b = {(v, w) for v in (0, 1) for w in range(4097)}
+        b |= {(0, n - 1), (1, n - 1), (1, 8192), (2, 31)}
+        b |= {(3, w) for w in range(n)}
+        yield f'long-row-tiles-{n}', (5, 4, n), a, b
     for left_nnz in (2048, 2049):
         m = 128 * left_nnz
         left = {(128 * i + 127, i % 2) for i in range(left_nnz)}
