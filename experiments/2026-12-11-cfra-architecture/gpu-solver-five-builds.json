@@ -1,0 +1,18 @@
+{
+  "cfg_sha256": "b6b90e977994fd770878d0270be0156330ff080311ef4905f1abb0d7b80886e5",
+  "cfra_sha256": "8fea47e59b5628b12db070c007297a2cea280adc3bdf2e48702a890ca865fb57",
+  "libraries": {
+    "libgraphblas.so.10": "58fd1f4dd892926a3447a884e91fd389118fd21c919b46af274564dd5be70019",
+    "liblagraph.so.1": "913cbcc93724b694a93a085eb2b22f61087fd22dc597126f9c4366c80689e8f1",
+    "liblagraphx.so.1": "cd48933d5124e83bb5fae18bc79bdfa5a63c9546a8f4d695a14352cebe1a9fb5",
+    "libcubool.so": "9668cffd48963c2a693ef247cc6da7f13d3bbdcbe5a366468682082f7a09f43b"
+  },
+  "adapter_patch_sha256": "5590fcb85fb0b713009993f851f07ab9f6a678d439437beab9404d9e587910db",
+  "cpu_results_sha256": "55b4a44461ca994336ce217212c6f9d79441b4c9f443adf204be4440e80d411e",
+  "cfg_revision": "ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a",
+  "timeout_seconds": 300,
+  "repeats": 5,
+  "per_graph_warmup": 0,
+  "mode": "CFRA_gpu -t / CFRA incremental",
+  "timer": "SolverTime"
+}

@@ -23,7 +23,7 @@ NVTX = Path("/opt/nvidia/nsight-systems/2026.1.3/target-linux-x64/nvtx/include")
 IMPORTER = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
 REFERENCE = ROOT / "data/flpq-all/name-push-support-relations/manifest.json"
 PROFILE = ROOT / "experiments/2026-12-01-java-profile/profile-heavy-graphs.py"
-SOURCES = ("main.cpp", "incremental_algo/incremental_algo.cpp", "matrix_store/matrix_store.cpp")
+SOURCES = ("main.cpp", "graph/graph.cpp", "incremental_algo/incremental_algo.cpp", "matrix_store/matrix_store.cpp")
 LAZY_SOURCES = ("lazy_algo/lazy_algo.cpp", "lazy_algo/chunked_store.cpp")
 EXPORT = r'''
     if (const char* path = std::getenv("CFRA_PAIRS")) {
@@ -53,7 +53,7 @@ def insert_once(code, anchor, change):
 
 
 def instrument(name, code, profile):
-    if name == "matrix_store/matrix_store.cpp":
+    if name in ("graph/graph.cpp", "matrix_store/matrix_store.cpp"):
         return code
     if name == "main.cpp":
         anchor = '        std::cout << "AnalysisTime: "'
