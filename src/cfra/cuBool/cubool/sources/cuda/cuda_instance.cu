@@ -37,7 +37,8 @@ namespace cubool {
     // Retain only released DeviceAllocator blocks. Requests and returns use
     // the same allocation size, even if a vector has since changed its length.
     struct CudaInstance::BlockCache {
-        static constexpr size_t limit = 1u << 20;
+        // Bound the total retained bytes, including multi-MiB CSR row arrays.
+        static constexpr size_t limit = 16u << 20;
         static constexpr size_t slots = 16;
         struct Block { void* ptr; size_t bytes; };
         Block spare[slots];

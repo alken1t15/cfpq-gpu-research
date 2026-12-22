@@ -29,8 +29,8 @@ def cases():
             yield f"skew-{rows}-{cols}", rows, cols, a, b
 
 
-def main():
-    path = Path(sys.argv[1]).resolve()
+def check(path, inputs):
+    path = Path(path).resolve()
     lib = C.CDLL(str(path))
     word, handle = C.c_uint32, C.c_void_p
     ip = C.POINTER(word)
@@ -61,7 +61,7 @@ def main():
     report = {}
     call("Initialize", 0)
     try:
-        for label, rows, cols, a, b in cases():
+        for label, rows, cols, a, b in inputs:
             report[label] = []
             for mode in ("separate", "left", "right", "self"):
                 allocated = []
@@ -94,4 +94,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    check(sys.argv[1], cases())
