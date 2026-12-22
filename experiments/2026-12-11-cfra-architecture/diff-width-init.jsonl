@@ -1,0 +1,24 @@
+{"graph": "jython", "writes": 405, "initializations": 405, "initialization_ns": 3570983, "stream_waits": 405, "stream_wait_ns": 42495851}
+{"graph": "junit5", "writes": 678, "initializations": 678, "initialization_ns": 755653, "stream_waits": 678, "stream_wait_ns": 12257028}
+{"graph": "apache", "writes": 166, "initializations": 166, "initialization_ns": 6258900, "stream_waits": 166, "stream_wait_ns": 75830153}
+{"graph": "tradebeans", "writes": 457, "initializations": 457, "initialization_ns": 911011, "stream_waits": 457, "stream_wait_ns": 17190247}
+{"graph": "jackson", "writes": 1081, "initializations": 1081, "initialization_ns": 7004478, "stream_waits": 1081, "stream_wait_ns": 115492551}
+{"graph": "pandas", "writes": 2, "initializations": 2, "initialization_ns": 3392, "stream_waits": 2, "stream_wait_ns": 36557}
+{"graph": "unigraph_1", "writes": 4, "initializations": 4, "initialization_ns": 8960, "stream_waits": 4, "stream_wait_ns": 156388}
+{"graph": "arch", "writes": 161, "initializations": 161, "initialization_ns": 369473, "stream_waits": 161, "stream_wait_ns": 5520996}
+{"graph": "xz", "writes": 67, "initializations": 67, "initialization_ns": 85760, "stream_waits": 67, "stream_wait_ns": 2326655}
+{"graph": "nab", "writes": 110, "initializations": 110, "initialization_ns": 140000, "stream_waits": 110, "stream_wait_ns": 2958186}
+{"graph": "x264", "writes": 722, "initializations": 722, "initialization_ns": 711587, "stream_waits": 722, "stream_wait_ns": 21122668}
+{"graph": "x264_field_sensitive_alias", "writes": 113, "initializations": 113, "initialization_ns": 158240, "stream_waits": 113, "stream_wait_ns": 3419136}
+{"graph": "gson", "writes": 376, "initializations": 376, "initialization_ns": 495587, "stream_waits": 376, "stream_wait_ns": 6776988}
+{"graph": "atom"}
+{"graph": "generations"}
+{"graph": "go", "writes": 24, "initializations": 24, "initialization_ns": 34176, "stream_waits": 24, "stream_wait_ns": 946947}
+{"graph": "enzyme", "writes": 1, "initializations": 1, "initialization_ns": 19648, "stream_waits": 1, "stream_wait_ns": 397228}
+{"graph": "taxonomy"}
+{"graph": "airflow", "writes": 2, "initializations": 2, "initialization_ns": 89728, "stream_waits": 2, "stream_wait_ns": 1379086}
+{"graph": "django", "writes": 2, "initializations": 2, "initialization_ns": 6528, "stream_waits": 2, "stream_wait_ns": 226463}
+{"graph": "scikit-learn", "writes": 2, "initializations": 2, "initialization_ns": 4128, "stream_waits": 2, "stream_wait_ns": 217949}
+{"graph": "sphinx", "writes": 2, "initializations": 2, "initialization_ns": 4256, "stream_waits": 2, "stream_wait_ns": 11683}
+{"graph": "superset", "writes": 2, "initializations": 2, "initialization_ns": 116480, "stream_waits": 2, "stream_wait_ns": 1810545}
+{"graph": "zulip", "writes": 2, "initializations": 2, "initialization_ns": 52289, "stream_waits": 2, "stream_wait_ns": 898384}

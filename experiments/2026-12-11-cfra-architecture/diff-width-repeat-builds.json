@@ -1,0 +1,30 @@
+{
+  "sha256": {
+    "cfg": "b6b90e977994fd770878d0270be0156330ff080311ef4905f1abb0d7b80886e5",
+    "cfra": "8fea47e59b5628b12db070c007297a2cea280adc3bdf2e48702a890ca865fb57",
+    "base": "7d1efcc515770cf453e4a9e3bc04a81c702b497ec7dd7d0d8ceaec62dcfbda8f",
+    "new": "afcc35090cc45e8f75a8bb42b08cfedfb2c990d23252ad2edf9d86e10fc5b528"
+  },
+  "timeout": 300,
+  "graphs": [
+    "unigraph_1",
+    "arch",
+    "xz",
+    "nab",
+    "x264",
+    "x264_field_sensitive_alias",
+    "tradebeans",
+    "gson",
+    "atom",
+    "generations",
+    "go",
+    "pandas",
+    "enzyme",
+    "taxonomy"
+  ],
+  "repeats": 5,
+  "reverse": true,
+  "omp": 4,
+  "warmup": 0,
+  "grammar": "original"
+}

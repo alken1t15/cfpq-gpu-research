@@ -37,7 +37,6 @@ namespace cubool {
             template<typename T>
             using ContainerType = thrust::device_vector<T, typename AllocType::template rebind<T>::other>;
             using MatrixType = nsparse::matrix<bool, IndexType, AllocType>;
-            static constexpr unsigned lanesPerRow = 4;
             static constexpr unsigned blockSize = 128;
 
             static __device__ bool contains(const IndexType* cols, IndexType first,
@@ -54,6 +53,16 @@ namespace cubool {
             }
 
             void operator()(MatrixType& result, const MatrixType& a, const MatrixType& b) {
+                // One full tile of candidates per row on average justifies a whole warp.
+                if (a.m_vals / 4 >= a.m_rows)
+                    apply<32>(result, a, b);
+                else
+                    apply<4>(result, a, b);
+            }
+
+            template<unsigned lanesPerRow>
+            static void apply(MatrixType& result, const MatrixType& a, const MatrixType& b) {
+                static_assert(lanesPerRow == 4 || lanesPerRow == 32, "Invalid difference group width");
                 const bool inplace = &result == &a;
                 const auto offsetCount = size_t(a.m_rows) + 1;
                 ContainerType<IndexType> offsets(offsetCount + inplace, 0);
@@ -64,7 +73,7 @@ namespace cubool {
                 IndexType nvals;
                 if (inplace) {
                     // Keep the removal count after the zero sentinel for the scan.
-                    launch<false, true>(a, b, offsets, nullptr, blocks);
+                    launch<false, true, lanesPerRow>(a, b, offsets, nullptr, blocks);
                     const IndexType removed = offsets.back();
                     if (removed == 0)
                         return;
@@ -73,19 +82,19 @@ namespace cubool {
                     if (nvals != 0)
                         nsparse::util::scan_row_offsets(offsets);
                 } else {
-                    launch<false>(a, b, offsets, nullptr, blocks);
+                    launch<false, false, lanesPerRow>(a, b, offsets, nullptr, blocks);
                     nsparse::util::scan_row_offsets(offsets);
                     nvals = offsets.back();
                 }
                 ContainerType<IndexType> columns(nvals);
                 if (nvals != 0)
-                    launch<true>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
+                    launch<true, false, lanesPerRow>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
 
                 result = MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
             }
 
             // CUDA extended device lambdas require an accessible enclosing function.
-            template<bool Fill, bool CountRemoved = false>
+            template<bool Fill, bool CountRemoved, unsigned lanesPerRow>
             static void launch(const MatrixType& a, const MatrixType& b,
                                ContainerType<IndexType>& offsets, IndexType* columns,
                                IndexType blocks) {
@@ -118,7 +127,7 @@ namespace cubool {
                     }
 
                     const unsigned tileShift = (threadIdx.x % 32) - lane;
-                    const unsigned mask = ((1u << lanesPerRow) - 1) << tileShift;
+                    const unsigned mask = (0xffffffffu >> (32 - lanesPerRow)) << tileShift;
                     if (Fill) {
                         auto out = outOffsets[row];
                         for (size_t base = begin; base < end; base += lanesPerRow) {

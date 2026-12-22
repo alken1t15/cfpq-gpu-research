@@ -10,8 +10,9 @@ import runpy
 bench = runpy.run_path(str(Path(__file__).with_name("bench-primitives.py")))
 bind, handle, index, indices = (bench[name] for name in ("bind", "HANDLE", "INDEX", "INDICES"))
 SUCCESS = 0
-# The current C API wrapper maps InvalidArgument to the generic error status.
+# Older builds mapped InvalidArgument to the generic error status.
 ERROR = 1
+INVALID_ARGUMENT = 5
 
 
 def main():
@@ -19,7 +20,9 @@ def main():
     parser.add_argument("library", type=Path)
     parser.add_argument("--cpu", action="store_true")
     parser.add_argument("--reproduce", action="store_true", help="Expect the old library to accept the invalid call")
+    parser.add_argument("--typed-errors", action="store_true", help="Expect CUBOOL_STATUS_INVALID_ARGUMENT")
     args = parser.parse_args()
+    invalid = INVALID_ARGUMENT if args.typed_errors else ERROR
     lib = C.CDLL(str(args.library.resolve(strict=True)))
     initialize = bind(lib, "cuBool_Initialize", [index])
     finalize = bind(lib, "cuBool_Finalize", [])
@@ -46,7 +49,7 @@ def main():
         out = matrix(2, 5)
         status = difference(out, a, b, 0)
         print(f"A 2x3, B 2x5, output 2x5: status {status}")
-        assert status == (SUCCESS if args.reproduce else ERROR)
+        assert status == (SUCCESS if args.reproduce else invalid)
         if args.reproduce:
             return
 
@@ -55,7 +58,7 @@ def main():
         wrong_rows = matrix(4, 3)
         insert(out, 1, 0)
         for result, left, right in ((out, a, b), (out, a, wrong_rows), (b, a, compatible)):
-            assert difference(result, left, right, 0) == ERROR
+            assert difference(result, left, right, 0) == invalid
 
         rows, cols, size = (index * 2)(), (index * 2)(), index(2)
         extract(out, rows, cols, C.byref(size))
