@@ -4,18 +4,18 @@ set -euo pipefail
 w=$(realpath "$1")
 b=$(realpath "$2")
 mode=$3
-test "$mode" = probe || test "$mode" = new
+test "$mode" = probe || test "$mode" = new || test "$mode" = stats
 dir=$w/$mode
 mkdir -p "$dir"
 source_dir=$PWD/src/cfra/cuBool/cubool/sources/cuda
-if [ "$mode" = probe ]; then
+if [ "$mode" = probe ] || [ "$mode" = stats ]; then
   mkdir -p "$dir/cuda/kernels"
   python3 - "$source_dir" "$dir" <<'PY'
 from pathlib import Path
 import sys
 src, dest = map(Path, sys.argv[1:])
 header = (src / "kernels/spmerge.cuh").read_text()
-anchor = "                constexpr unsigned rowsPerBlock = blockSize / lanesPerRow;"
+anchor = "                const auto* bCols = thrust::raw_pointer_cast(b.m_col_index.data());"
 assert header.count(anchor) == 1
 body = """
                 auto it = thrust::make_counting_iterator<IndexType>(0);
@@ -28,7 +28,22 @@ body = """
                 fprintf(stderr, "UNION %u %u %u %u %u\\n", rows, a.m_vals, b.m_vals,
                         unsigned(touched), unsigned(both));
 """
-(dest / "cuda/kernels/spmerge.cuh").write_text("#include <thrust/count.h>\n" + header.replace(anchor, body + anchor))
+if dest.name == "stats":
+    body = """
+                auto it = thrust::make_counting_iterator<IndexType>(0);
+                auto unchanged = thrust::transform_reduce(thrust::device, it, it + rows,
+                    [=] __device__(IndexType i) {
+                        return bOffsets[i] == bOffsets[i+1] ? aOffsets[i+1] - aOffsets[i] : 0u;
+                    }, 0u, thrust::plus<unsigned>());
+                auto wide = thrust::transform_reduce(thrust::device, it, it + rows,
+                    [=] __device__(IndexType i) {
+                        auto len = (aOffsets[i+1] - aOffsets[i]) + (bOffsets[i+1] - bOffsets[i]);
+                        return len >= 32 ? len : 0u;
+                    }, 0u, thrust::plus<unsigned>());
+                fprintf(stderr, "WIDTH %u %u %u %u %u\\n", rows, a.m_vals, b.m_vals, unchanged, wide);
+"""
+    header = "#include <thrust/transform_reduce.h>\n" + header
+(dest / "cuda/kernels/spmerge.cuh").write_text("#include <thrust/count.h>\n" + header.replace(anchor, anchor + body))
 PY
 fi
 cd src/cfra/build-gpu-cuda124/cuBool/cubool

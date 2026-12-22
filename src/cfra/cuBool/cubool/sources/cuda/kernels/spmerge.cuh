@@ -41,9 +41,9 @@ namespace cubool {
         struct SpDisjointMergeFunctor {
             using MatrixType = nsparse::matrix<bool, IndexType, AllocType>;
             using ContainerType = thrust::device_vector<IndexType, AllocType>;
-            static constexpr unsigned lanesPerRow = 4;
             static constexpr unsigned blockSize = 128;
 
+            template<unsigned lanesPerRow>
             static __device__ void scatter(const IndexType* cols, IndexType begin, IndexType end,
                                            const IndexType* other, IndexType otherBegin, IndexType otherEnd,
                                            IndexType* output, unsigned lane) {
@@ -64,8 +64,17 @@ namespace cubool {
             }
 
             MatrixType operator()(const MatrixType& a, const MatrixType& b) {
-                const auto rows = a.m_rows;
+                // Disjoint inputs give the exact output length without reading the GPU.
+                // Use a full warp when the mean row has at least one key per lane.
                 const auto nvals = a.m_vals + b.m_vals;
+                return nvals / 32 >= a.m_rows ? mergeRows<32>(a, b, nvals)
+                                              : mergeRows<4>(a, b, nvals);
+            }
+
+            template<unsigned lanesPerRow>
+            static MatrixType mergeRows(const MatrixType& a, const MatrixType& b, IndexType nvals) {
+                static_assert(blockSize % lanesPerRow == 0, "Whole row groups per block");
+                const auto rows = a.m_rows;
                 // Disjoint, sorted CSR rows give each key a distinct output rank.
                 // The kernel constructs all nvals keys and rows + 1 offsets.
                 nsparse::detail::csr_output<ContainerType> rowOffsets(size_t(rows) + 1);
@@ -94,8 +103,8 @@ namespace cubool {
                         if (row + 1 == rows)
                             ::new (outOffsets + row + 1) IndexType(nvals);
                     }
-                    scatter(aCols, aBegin, aEnd, bCols, bBegin, bEnd, outCols, lane);
-                    scatter(bCols, bBegin, bEnd, aCols, aBegin, aEnd, outCols, lane);
+                    scatter<lanesPerRow>(aCols, aBegin, aEnd, bCols, bBegin, bEnd, outCols, lane);
+                    scatter<lanesPerRow>(bCols, bBegin, bEnd, aCols, aBegin, aEnd, outCols, lane);
                 });
                 return MatrixType(columns.finish(), rowOffsets.finish(), rows, a.m_cols, nvals);
             }

@@ -27,6 +27,13 @@ def cases():
 def disjoint_cases():
     for label, rows, cols, a, b in cases():
         yield label, rows, cols, a, b - a
+    # Either side of the warp-per-row threshold, including partial last blocks.
+    for rows in (1, 3, 4, 5, 31, 32, 33):
+        for diff in (-1, 0, 1):
+            nnz = 32 * rows + diff
+            a = {(i % rows, i // rows) for i in range(0, nnz, 2)}
+            b = {(i % rows, i // rows) for i in range(1, nnz, 2)}
+            yield f"warp-boundary-{rows}-{nnz}", rows, 33, a, b
     for rows in (31, 32, 33, 63, 64, 65, 1025):
         # Empty rows, one-sided rows and repeated changes of rank at the last row.
         n = 32769
