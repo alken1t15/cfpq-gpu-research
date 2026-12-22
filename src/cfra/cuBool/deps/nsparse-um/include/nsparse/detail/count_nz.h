@@ -368,10 +368,15 @@ struct count_nz_functor_t {
         exec_global_row(n_cols, a_col_idx, a_row_idx, b_col_idx, b_row_idx,
                         permutation, host_bin_offset, host_bin_size, products_per_row,
                         meta::filter<meta::global_row, Borders...>);
-    // Short rows and the scan use the default stream. Only the other bins can
-    // submit work to independent streams that must finish before the scan.
+    // stream_for_bin creates blocking streams. A legacy default-stream scan
+    // waits for their count kernels without stopping the host. A per-thread
+    // default stream has no such ordering, so it still needs the barrier.
     if (larger_rows != 0) {
+#ifdef CUDA_API_PER_THREAD_DEFAULT_STREAM
       const auto status = cudaDeviceSynchronize();
+#else
+      const auto status = cudaPeekAtLastError();
+#endif
       if (status != cudaSuccess)
         throw std::runtime_error(cudaGetErrorString(status));
     }
