@@ -58,6 +58,8 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--lib", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--original-grammar", action="store_true",
+                        help="Check original FLPQ grammars for cases rewritten in the CPU series")
     args = parser.parse_args()
     cfg, build, lib, out = (p.resolve() for p in (args.cfg, args.build, args.lib, args.out))
     stock_exe, stock_lib = [line.split()[0] for line in
@@ -88,6 +90,9 @@ def main():
     with (out / "results.jsonl").open("x", buffering=1) as log:
         for name, reference in references.items():
             saved = inputs[name]
+            rewritten = saved["cpu_grammar"] != saved["grammar"]
+            if args.original_grammar and not rewritten:
+                continue
             RUN["QUERIES"][registry[name]["category"]] = saved["grammar"]
             with TemporaryDirectory(dir=out) as tmp:
                 work = Path(tmp)
@@ -97,15 +102,16 @@ def main():
                 with config.open(newline="") as src:
                     graph, original_rules, _ = next(csv.reader(src))
                 rules = original_rules
-                if saved["cpu_grammar"] != saved["grammar"]:
+                if rewritten and not args.original_grammar:
                     rules = cfg / "data/grammars" / saved["cpu_grammar"]
-                if sha(Path(rules)) != saved["cpu_grammar_sha256"]:
+                digest = saved["grammar_sha256"] if args.original_grammar else saved["cpu_grammar_sha256"]
+                if sha(Path(rules)) != digest:
                     raise ValueError(f"{name}: grammar mismatch")
                 expected = prepared["expected"]
                 result = export(binary, graph, rules, env, cfg, work, reference, expected)
                 record = dict(graph=name, expected=expected, reference_sha256=reference,
                               graph_sha256=saved["cfg_bench_graph"],
-                              grammar_sha256=saved["cpu_grammar_sha256"], **result)
+                              grammar_sha256=digest, **result)
                 if result["status"] in {"execution_error", "timeout"} and rules != original_rules:
                     if result["status"] == "execution_error":
                         try:

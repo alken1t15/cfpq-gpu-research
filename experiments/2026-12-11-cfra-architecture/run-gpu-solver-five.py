@@ -34,7 +34,8 @@ def build_manifest(args, binary, env):
                 cfg_revision=subprocess.check_output(
                     ["git", "-C", args.cfg, "rev-parse", "HEAD"], text=True).strip(),
                 timeout_seconds=args.timeout, repeats=5, per_graph_warmup=0,
-                mode="CFRA_gpu -t / CFRA incremental", timer="SolverTime")
+                mode="CFRA_gpu -t / CFRA incremental", timer="SolverTime",
+                grammar_source="FLPQ original" if args.original_grammar else "CPU series")
 
 
 def main():
@@ -43,6 +44,8 @@ def main():
     parser.add_argument("--cfra", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--graph", action="append", help="Repeat to select specific report graphs")
+    parser.add_argument("--original-grammar", action="store_true",
+                        help="Use the original FLPQ grammar instead of the CPU series rewrite")
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args()
     args.cfg, args.cfra, args.out = (p.resolve() for p in (args.cfg, args.cfra, args.out))
@@ -77,10 +80,11 @@ def main():
                         raise ValueError(f"{name}: CPU/GPU input mismatch in {key}")
                 with case.open(newline="") as source:
                     graph, rules, expected = next(csv.reader(source))
-                if reference["cpu_grammar"] != grammar:
+                rules_digest = reference["grammar_sha256"] if args.original_grammar else reference["cpu_grammar_sha256"]
+                if not args.original_grammar and reference["cpu_grammar"] != grammar:
                     rules = args.cfg / "data/grammars" / reference["cpu_grammar"]
-                if sha(Path(rules)) != reference["cpu_grammar_sha256"]:
-                    raise ValueError(f"{name}: CPU/GPU grammar mismatch")
+                if sha(Path(rules)) != rules_digest:
+                    raise ValueError(f"{name}: unexpected grammar digest")
                 config = Path(tmp) / "gpu.csv"
                 config.write_text(f"{graph},{rules},{expected}\n")
                 command = [binary, "-t", "-a", "CFRA_gpu", "-c", config]
@@ -91,8 +95,8 @@ def main():
                     match = RESULT.search(stdout)
                     valid = bool(match and record["exit_code"] == 0 and int(match[1]) == inputs["expected"])
                     failed |= not valid
-                    result = dict(inputs, solver_grammar=reference["cpu_grammar"],
-                                  solver_grammar_sha256=reference["cpu_grammar_sha256"], repeat=n,
+                    result = dict(inputs, solver_grammar=Path(rules).name,
+                                  solver_grammar_sha256=rules_digest, repeat=n,
                                   **record, reference_match=valid, pairs=int(match[1]) if match else None,
                                   solver_seconds=float(match[2]) if valid else None)
                     print(json.dumps(result), file=log)
