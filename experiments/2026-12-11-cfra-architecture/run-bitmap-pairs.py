@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--name", default="series")
     parser.add_argument("--graphs", nargs="+")
     parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--baseline-sha256", help="Pin a later cuBool baseline for a new paired experiment")
     args = parser.parse_args()
     w, cfg = args.work.resolve(), args.cfg.resolve()
     out = w / args.name
@@ -47,7 +48,7 @@ def main():
 
     before = hashes()
     if (before["cfg"] != old["cfg_sha256"] or before["cfra"] != old["cfra_sha256"]
-            or before["base"] != old["libraries"]["libcubool.so"]):
+            or before["base"] != (args.baseline_sha256 or old["libraries"]["libcubool.so"])):
         raise ValueError("Unexpected baseline")
     (out / "manifest.json").write_text(json.dumps(dict(sha256=before, timeout=args.timeout,
         graphs=graphs, repeats=5, reverse=args.reverse, omp=4, warmup=0, grammar="original"), indent=2))

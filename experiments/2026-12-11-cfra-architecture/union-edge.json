@@ -1,0 +1,1091 @@
+[
+  {
+    "case": "chain",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 1 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.173362\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "chain",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 1 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.155202\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "chain",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 1 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.121097\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_chain",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.178576\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_chain",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.115959\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_chain",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.112647\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_product",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 1 terminal rules, 0 chain rules, 1 complex rules, 3 nonterminals\nAnalysisTime: 0.156679\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_product",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 1 terminal rules, 0 chain rules, 1 complex rules, 3 nonterminals\nAnalysisTime: 0.152441\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_product",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 1 terminal rules, 0 chain rules, 1 complex rules, 3 nonterminals\nAnalysisTime: 0.180126\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_isolated_vertex",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "expected_count": 3,
+    "actual": 3,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.133719\n#SEdges: 3\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_isolated_vertex",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "expected_count": 3,
+    "actual": 3,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.144023\n#SEdges: 3\n",
+    "stderr": ""
+  },
+  {
+    "case": "epsilon_isolated_vertex",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "expected_count": 3,
+    "actual": 3,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 1 labels, 1 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 2 nonterminals\nAnalysisTime: 0.112963\n#SEdges: 3\n",
+    "stderr": ""
+  },
+  {
+    "case": "duplicates_loop",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.136929\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "duplicates_loop",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.144862\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "duplicates_loop",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.171614\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "absent_terminal",
+    "algo": "base",
+    "expected_pairs": [],
+    "expected_count": 0,
+    "actual": 0,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.13684\n#SEdges: 0\n",
+    "stderr": ""
+  },
+  {
+    "case": "absent_terminal",
+    "algo": "incremental",
+    "expected_pairs": [],
+    "expected_count": 0,
+    "actual": 0,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.00169152\n#SEdges: 0\n",
+    "stderr": ""
+  },
+  {
+    "case": "absent_terminal",
+    "algo": "lazy",
+    "expected_pairs": [],
+    "expected_count": 0,
+    "actual": 0,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 2 vertices, 1 labels, 1 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 1 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.114378\n#SEdges: 0\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_explicit",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.139796\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_explicit",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.15033\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_explicit",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.135415\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_template",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.161446\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_template",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.126665\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_template",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 1 complex rules, 1 nonterminals\nAnalysisTime: 0.145439\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_two_values",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 4 labels, 4 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 2 complex rules, 1 nonterminals\nAnalysisTime: 0.141395\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_two_values",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 4 labels, 4 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 2 complex rules, 1 nonterminals\nAnalysisTime: 0.234958\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_two_values",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "expected_count": 2,
+    "actual": 2,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 4 labels, 4 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 2 complex rules, 1 nonterminals\nAnalysisTime: 0.166048\n#SEdges: 2\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_return_support",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 2 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.177898\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_return_support",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 2 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.146928\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_return_support",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 2 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.175117\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_return_mutable",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 1 chain rules, 1 complex rules, 4 nonterminals\nAnalysisTime: 0.164823\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_return_mutable",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 1 chain rules, 1 complex rules, 4 nonterminals\nAnalysisTime: 0.164739\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_return_mutable",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 1 chain rules, 1 complex rules, 4 nonterminals\nAnalysisTime: 0.148673\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_push_support",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 2 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.211455\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_push_support",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 2 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.177303\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_push_support",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 2 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.202042\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_push_mutable",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 1 chain rules, 1 complex rules, 4 nonterminals\nAnalysisTime: 0.166796\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_push_mutable",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 1 chain rules, 1 complex rules, 4 nonterminals\nAnalysisTime: 0.154915\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "indexed_push_mutable",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 1 chain rules, 1 complex rules, 4 nonterminals\nAnalysisTime: 0.141315\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_nested",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        4
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 8 vertices, 5 labels, 5 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 0 chain rules, 10 complex rules, 11 nonterminals\nAnalysisTime: 0.147538\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_nested",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        4
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 8 vertices, 5 labels, 5 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 0 chain rules, 10 complex rules, 11 nonterminals\nAnalysisTime: 0.180454\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_nested",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        4
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 8 vertices, 5 labels, 5 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 0 chain rules, 10 complex rules, 11 nonterminals\nAnalysisTime: 0.150315\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_mutable_consumer",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 1 epsilon rules, 1 terminal rules, 0 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.157873\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_mutable_consumer",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 1 epsilon rules, 1 terminal rules, 0 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.181951\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_mutable_consumer",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        2
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 1 epsilon rules, 1 terminal rules, 0 chain rules, 2 complex rules, 4 nonterminals\nAnalysisTime: 0.132833\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_observed_symbol",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "expected_count": 3,
+    "actual": 3,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 0 chain rules, 2 complex rules, 3 nonterminals\nAnalysisTime: 0.162118\n#SEdges: 3\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_observed_symbol",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "expected_count": 3,
+    "actual": 3,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 0 chain rules, 2 complex rules, 3 nonterminals\nAnalysisTime: 0.141066\n#SEdges: 3\n",
+    "stderr": ""
+  },
+  {
+    "case": "name_projection_observed_symbol",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "expected_count": 3,
+    "actual": 3,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 3 vertices, 2 labels, 2 edges\nExpanded grammar: 1 epsilon rules, 0 terminal rules, 0 chain rules, 2 complex rules, 3 nonterminals\nAnalysisTime: 0.144008\n#SEdges: 3\n",
+    "stderr": ""
+  },
+  {
+    "case": "observed_input_label",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 0 complex rules, 0 nonterminals\nAnalysisTime: 0.119997\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "observed_input_label",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 0 complex rules, 0 nonterminals\nAnalysisTime: 0.119041\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "observed_input_label",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 2 labels, 2 edges\nExpanded grammar: 0 epsilon rules, 0 terminal rules, 0 chain rules, 0 complex rules, 0 nonterminals\nAnalysisTime: 0.116529\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "overlapping_relation_seeds",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "expected_count": 5,
+    "actual": 5,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 2 labels, 6 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.120855\n#SEdges: 5\n",
+    "stderr": ""
+  },
+  {
+    "case": "overlapping_relation_seeds",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "expected_count": 5,
+    "actual": 5,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 2 labels, 6 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.150927\n#SEdges: 5\n",
+    "stderr": ""
+  },
+  {
+    "case": "overlapping_relation_seeds",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "expected_count": 5,
+    "actual": 5,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 6 vertices, 2 labels, 6 edges\nExpanded grammar: 0 epsilon rules, 1 terminal rules, 0 chain rules, 0 complex rules, 1 nonterminals\nAnalysisTime: 0.135399\n#SEdges: 5\n",
+    "stderr": ""
+  },
+  {
+    "case": "shared_java_prefix",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        3
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 4 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 0 chain rules, 3 complex rules, 5 nonterminals\nAnalysisTime: 0.198291\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "shared_java_prefix",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        3
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 4 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 0 chain rules, 3 complex rules, 5 nonterminals\nAnalysisTime: 0.145252\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "shared_java_prefix",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        3
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 4 vertices, 3 labels, 3 edges\nExpanded grammar: 0 epsilon rules, 2 terminal rules, 0 chain rules, 3 complex rules, 5 nonterminals\nAnalysisTime: 0.173051\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "shared_java_prefix_with_extra_seed",
+    "algo": "base",
+    "expected_pairs": [
+      [
+        0,
+        3
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 4 labels, 4 edges\nExpanded grammar: 0 epsilon rules, 3 terminal rules, 0 chain rules, 3 complex rules, 5 nonterminals\nAnalysisTime: 0.142452\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "shared_java_prefix_with_extra_seed",
+    "algo": "incremental",
+    "expected_pairs": [
+      [
+        0,
+        3
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 4 labels, 4 edges\nExpanded grammar: 0 epsilon rules, 3 terminal rules, 0 chain rules, 3 complex rules, 5 nonterminals\nAnalysisTime: 0.163898\n#SEdges: 1\n",
+    "stderr": ""
+  },
+  {
+    "case": "shared_java_prefix_with_extra_seed",
+    "algo": "lazy",
+    "expected_pairs": [
+      [
+        0,
+        3
+      ]
+    ],
+    "expected_count": 1,
+    "actual": 1,
+    "exit_code": 0,
+    "passed": true,
+    "stdout": "Graph: 5 vertices, 4 labels, 4 edges\nExpanded grammar: 0 epsilon rules, 3 terminal rules, 0 chain rules, 3 complex rules, 5 nonterminals\nAnalysisTime: 0.141541\n#SEdges: 1\n",
+    "stderr": ""
+  }
+]

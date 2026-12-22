@@ -28,6 +28,8 @@
 #include <core/config.hpp>
 #include <nsparse/matrix.h>
 #include <nsparse/detail/merge.h>
+#include <nsparse/detail/csr_output.h>
+#include <new>
 
 #include <cuda/kernels/bin_search.cuh>
 #include <thrust/set_operations.h>
@@ -57,21 +59,23 @@ namespace cubool {
                             last = mid;
                     }
                     // Sum the ranks in the two row segments, including their preceding rows.
-                    output[pos + first] = col;
+                    ::new (output + pos + first) IndexType(col);
                 }
             }
 
             MatrixType operator()(const MatrixType& a, const MatrixType& b) {
                 const auto rows = a.m_rows;
                 const auto nvals = a.m_vals + b.m_vals;
-                ContainerType rowOffsets(size_t(rows) + 1);
-                ContainerType columns(nvals);
+                // Disjoint, sorted CSR rows give each key a distinct output rank.
+                // The kernel constructs all nvals keys and rows + 1 offsets.
+                nsparse::detail::csr_output<ContainerType> rowOffsets(size_t(rows) + 1);
+                nsparse::detail::csr_output<ContainerType> columns(nvals);
                 const auto* aOffsets = thrust::raw_pointer_cast(a.m_row_index.data());
                 const auto* bOffsets = thrust::raw_pointer_cast(b.m_row_index.data());
                 const auto* aCols = thrust::raw_pointer_cast(a.m_col_index.data());
                 const auto* bCols = thrust::raw_pointer_cast(b.m_col_index.data());
-                auto* outOffsets = thrust::raw_pointer_cast(rowOffsets.data());
-                auto* outCols = thrust::raw_pointer_cast(columns.data());
+                auto* outOffsets = rowOffsets.storage();
+                auto* outCols = columns.storage();
 
                 constexpr unsigned rowsPerBlock = blockSize / lanesPerRow;
                 const auto blocks = rows / rowsPerBlock + (rows % rowsPerBlock != 0);
@@ -86,14 +90,14 @@ namespace cubool {
                     const auto bBegin = bOffsets[row];
                     const auto bEnd = bOffsets[row + 1];
                     if (lane == 0) {
-                        outOffsets[row] = aBegin + bBegin;
+                        ::new (outOffsets + row) IndexType(aBegin + bBegin);
                         if (row + 1 == rows)
-                            outOffsets[row + 1] = nvals;
+                            ::new (outOffsets + row + 1) IndexType(nvals);
                     }
                     scatter(aCols, aBegin, aEnd, bCols, bBegin, bEnd, outCols, lane);
                     scatter(bCols, bBegin, bEnd, aCols, aBegin, aEnd, outCols, lane);
                 });
-                return MatrixType(std::move(columns), std::move(rowOffsets), rows, a.m_cols, nvals);
+                return MatrixType(columns.finish(), rowOffsets.finish(), rows, a.m_cols, nvals);
             }
         };
 

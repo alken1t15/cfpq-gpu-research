@@ -24,7 +24,21 @@ def cases():
             yield f"random-{k}-{rows}", rows, cols, pairs(k // 3), pairs(k - k // 3)
 
 
+def disjoint_cases():
+    for label, rows, cols, a, b in cases():
+        yield label, rows, cols, a, b - a
+    for rows in (31, 32, 33, 63, 64, 65, 1025):
+        # Empty rows, one-sided rows and repeated changes of rank at the last row.
+        n = 32769
+        a = {(0, 0), (3, n - 1)} | {(rows-1, j) for j in range(0, n, 3)}
+        b = {(1, 0), (2, n - 1)} | {(rows-1, j) for j in range(n) if j % 3}
+        yield f"interleaved-{rows}", rows, n, a, b
+        yield f"reverse-{rows}", rows, n, b, a
+        yield f"empty-last-{rows}", rows, n, {(1, 0)}, {(1, 1), (2, 0)}
+
+
 def main():
+    disjoint = "--disjoint" in sys.argv[2:]
     path = Path(sys.argv[1]).resolve()
     lib = C.CDLL(str(path))
     word, handle = C.c_uint32, C.c_void_p
@@ -56,10 +70,13 @@ def main():
     report = {}
     call("Initialize", 0)
     try:
-        for label, rows, cols, a, b in cases():
+        for label, rows, cols, a, b in (disjoint_cases() if disjoint else cases()):
+            if disjoint and not a.isdisjoint(b):
+                raise ValueError(label)
             expected = sorted(a | b)
             report[label] = []
-            for mode in ("add", "left", "right", "accumulate"):
+            modes = ("add", "left", "right") if disjoint else ("add", "left", "right", "accumulate")
+            for mode in modes:
                 allocated = []
                 try:
                     left, right = matrix(rows, cols, a), matrix(rows, cols, b)
@@ -70,7 +87,7 @@ def main():
                         call("MxM", out, left, identity, 8)
                     else:
                         out = matrix(rows, cols, set()) if mode == "add" else (left if mode == "left" else right)
-                        call("Matrix_EWiseAdd", out, left, right, 0)
+                        call("Matrix_EWiseAdd", out, left, right, 2048 if disjoint else 0)
                     n = word()
                     call("Matrix_Nvals", out, C.byref(n))
                     if n.value != len(expected):

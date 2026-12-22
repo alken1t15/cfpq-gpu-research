@@ -23,13 +23,16 @@ JOIN StringIds s ON s.id=k.demangledName ORDER BY c.start
 """
 
 
-def analyze(path, previous):
+def analyze(path, previous=None):
+    checksum = hashlib.sha256()
     with path.open("rb") as f:
-        digest = hashlib.file_digest(f, "sha256").hexdigest()
-    if digest != previous["sqlite_sha256"]:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            checksum.update(chunk)
+    digest = checksum.hexdigest()
+    if previous is not None and digest != previous["sqlite_sha256"]:
         raise ValueError(f"{path}: trace changed")
     history = defaultdict(lambda: deque(maxlen=2))
-    merge = adjacent = 0
+    merge = adjacent = all_fills = 0
     totals = [dict(waits=0, wait_ns=0, fill_overlap_ns=0) for _ in range(2)]
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         for thread, _, _, api, a, b, stream, start, end, kernel in db.execute(SQL):
@@ -44,15 +47,28 @@ def analyze(path, previous):
                             stats["wait_ns"] += wait
                             stats["fill_overlap_ns"] += overlap
             waits = api and api.startswith("cudaStreamSynchronize_")
-            queue.append(("__uninitialized_fill::functor" in kernel, stream, b - a if waits else None,
+            fill = "__uninitialized_fill::functor" in kernel
+            all_fills += int(fill)
+            queue.append((fill, stream, b - a if waits else None,
                           max(0, min(b, end) - max(a, start)) if waits else 0))
-    return dict(sqlite_sha256=digest, merges=merge, adjacent_fill_pairs=adjacent, fills=totals)
+    result = dict(sqlite_sha256=digest, merges=merge, adjacent_fill_pairs=adjacent, fills=totals)
+    if previous is None:
+        result["all_fill_kernels"] = all_fills
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="Local profile and extended folders for product-rows")
-    root = parser.parse_args().root
+    parser.add_argument("--paired", action="store_true", help="Read check-bitmap.py profiles in root")
+    args = parser.parse_args()
+    root = args.root
+    if args.paired:
+        for record in map(json.loads, (root / "profiles.jsonl").read_text().splitlines()):
+            graph, version = record["graph"], record["version"]
+            trace = root / "profiles" / graph / version / "cuda.sqlite"
+            print(json.dumps(dict(graph=graph, version=version, **analyze(trace))))
+        return
     records = (HERE / "product-rows-api.jsonl").read_text(encoding="utf-8").splitlines()
     for row in map(json.loads, records):
         graph = row["graph"]
