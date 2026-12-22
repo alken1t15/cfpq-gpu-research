@@ -40,6 +40,14 @@ namespace cubool {
         // Bound the total retained bytes, including multi-MiB CSR row arrays.
         static constexpr size_t limit = 16u << 20;
         static constexpr size_t slots = 16;
+
+        // Only called for sizes up to limit. The allocator returns the original
+        // request size on release, so both paths can recover the same capacity.
+        static constexpr size_t capacity(size_t bytes) {
+            constexpr size_t step = 64u << 10;
+            static_assert(limit % step == 0, "Cache must hold whole size classes");
+            return (bytes + step - 1) / step * step;
+        }
         struct Block { void* ptr; size_t bytes; };
         Block spare[slots];
         size_t count = 0, bytes = 0;
@@ -207,6 +215,7 @@ namespace cubool {
         switch (mMemoryType) {
             case MemType::Default:
                 if (mBlocks && size <= BlockCache::limit) {
+                    size = BlockCache::capacity(size);
                     if (void* cached = mBlocks->take(size)) {
                         ptr = cached;
                         ++mDeviceAllocCount;
@@ -239,7 +248,7 @@ namespace cubool {
     void CudaInstance::deallocateOnGpu(void* ptr, size_t bytes) const {
         std::lock_guard<std::mutex> guard(mAllocationMutex);
         if (mBlocks && ptr && bytes && bytes <= BlockCache::limit) {
-            mBlocks->put(ptr, bytes);
+            mBlocks->put(ptr, BlockCache::capacity(bytes));
             --mDeviceAllocCount;
             return;
         }
