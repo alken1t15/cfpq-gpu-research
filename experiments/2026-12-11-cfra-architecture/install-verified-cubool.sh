@@ -3,6 +3,9 @@ w=$1; prefix=$2; parent=$3
 e=experiments/2026-12-11-cfra-architecture
 gpu=src/cfra/build-gpu-solver-timing
 lib=$gpu/cuBool/cubool/libcubool.so
+classes=()
+if test -f "$w/limit"; then classes+=(--limit "$(cat "$w/limit")"); fi
+if test -f "$w/large-step"; then classes+=(--large-step "$(cat "$w/large-step")"); fi
 exec 9>data/flpq-all/overnight-count-host-bins.lock; flock 9
 test "$(grep -c '"status": "exact"' $e/$prefix-exact.jsonl)" -eq 40
 test "$(grep -c True $w/edge.log)" -eq 60
@@ -22,7 +25,7 @@ cmp "$w/new-tests.json" "$w/installed-tests.json"
 python3 "$e/check-block-budget.py" "$lib" 16 >"$w/installed-boundary.json"
 cmp "$w/new-boundary.json" "$w/installed-boundary.json"
 if test -f "$w/step"; then
- python3 "$e/check-size-classes.py" "$lib" "$(cat "$w/step")" > "$w/installed-classes.json"
+ python3 "$e/check-size-classes.py" "$lib" "$(cat "$w/step")" "${classes[@]}" > "$w/installed-classes.json"
  cmp "$w/new-classes.json" "$w/installed-classes.json"
 fi
 cfra="$PWD/$gpu/cfra"

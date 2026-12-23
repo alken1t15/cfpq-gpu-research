@@ -38,7 +38,7 @@ namespace cubool {
     // the same allocation size, even if a vector has since changed its length.
     struct CudaInstance::BlockCache {
         // Bound the total retained bytes, including multi-MiB CSR row arrays.
-        static constexpr size_t limit = 16u << 20;
+        static constexpr size_t limit = 128u << 20;
         static constexpr size_t slots = 16;
 
         // Only called for sizes up to limit. The allocator returns the original

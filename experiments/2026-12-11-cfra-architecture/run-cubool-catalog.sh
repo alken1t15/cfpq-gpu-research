@@ -3,6 +3,9 @@ w=$(realpath "$1")
 e=experiments/2026-12-11-cfra-architecture
 gpu=src/cfra/build-gpu-solver-timing
 export TMPDIR="$w"
+classes=()
+if test -f "$w/limit"; then classes+=(--limit "$(cat "$w/limit")"); fi
+if test -f "$w/large-step"; then classes+=(--large-step "$(cat "$w/large-step")"); fi
 exec 9>data/flpq-all/overnight-count-host-bins.lock; flock 9
 sha256sum -c "$w/binaries.sha256"
 base=$(sha256sum "$w/base/libcubool.so"|cut -d' ' -f1)
@@ -14,7 +17,7 @@ for v in base new; do
  python3 "$e/check-diff-width.py" "$lib" >"$w/$v-tests.json"
  python3 "$e/check-block-budget.py" "$lib" 16 >"$w/$v-boundary.json"
  python3 "$e/check-small-merge.py" "$lib" --disjoint >"$w/$v-disjoint.json"
- if test -f "$w/step"; then python3 "$e/check-size-classes.py" "$lib" "$(cat "$w/step")" >"$w/$v-classes.json"; fi
+ if test -f "$w/step"; then python3 "$e/check-size-classes.py" "$lib" "$(cat "$w/step")" "${classes[@]}" >"$w/$v-classes.json"; fi
  python3 "$e/check-difference-dimensions.py" --typed-errors "$lib" >"$w/$v-dimensions.log"
  python3 scripts/check-gpu-mxm-boundaries.py "$lib" "$w/$v-mxm.json" >"$w/$v-mxm.log"
  python3 "$e/check-shared-right.py" "$lib" --mixed >"$w/$v-shared.log"
