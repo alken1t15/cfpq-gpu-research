@@ -5,8 +5,12 @@
 Чтобы запустить все 40 графов и затем создать PDF, выполните из корня проекта
 
 ```bash
-python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --out data/comparison && python3 scripts/run-flpq.py report --run-dir data/comparison
+python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --pdf --out data/comparison
 ```
+
+Укажите новую папку в `--out`. Для продолжения прерванной серии добавьте `--resume`. Перед замерами `--pdf` проверяет шрифты и ReportLab. В Linux при отсутствии ReportLab скрипт устанавливает его в отдельное окружение в пользовательском кэше. Нужны Python с модулем `venv` и поддержкой pip, шрифт DejaVu Sans или Liberation Sans и зависимости из [быстрого старта](#быстрый-старт).
+
+После завершения серии скрипт создаёт PDF даже при сбоях отдельных задач. В этом случае в таблице появится «сбой», а команда вернёт ненулевой код.
 
 На 10 графах Java points-to и анализа алиасов C процессор использует переписанную грамматику, а GPU запускается и с исходной, и с переписанной. На остальных 30 графах у обоих решателей одна исходная грамматика. Всего запланировано 200 замеров CPU и 250 замеров GPU.
 

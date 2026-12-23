@@ -43,6 +43,7 @@ def parse_args():
             cmd.add_argument("--cpu-grammar", choices=("match", "original", "rewritten", "both"),
                              help="Default: match GPU, or rewritten in CPU-only mode")
         if mode in ("all", "benchmark"):
+            cmd.add_argument("--pdf", action="store_true", help="Prepare PDF dependencies and render comparison.pdf")
             cmd.add_argument("--resume", action="store_true", help="Continue the same series with identical arguments")
             cmd.add_argument("--verify-pairs", action="store_true", help="Also export coordinates outside timing")
             cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
@@ -90,7 +91,8 @@ def configure(args, sides):
 def main():
     args = parse_args()
     if args.mode == "report":
-        from flpq_report import render
+        from flpq_report import prepare_pdf, render
+        prepare_pdf()
         render(args.run_dir)
         return
     cases = rt.select(args.graph) if hasattr(args, "graph") else []
@@ -115,13 +117,19 @@ def main():
         if args.mode != "test":
             bench.require(args.out.exists() == args.resume, "Use a new --out or --resume with an existing series")
         sides = list(bench.FLAGS) if args.backend == "both" else [args.backend]
+        if getattr(args, "pdf", False):
+            from flpq_report import prepare_pdf, render
+            prepare_pdf()
         configure(args, sides)
         if args.mode == "test":
             bench.binaries(args, sides)
             bench.preflight(args, sides)
             return
         rt.prepare(cases)
-        if not bench.run(args, cases, tasks, sides):
+        success = bench.run(args, cases, tasks, sides)
+        if args.pdf:
+            render(args.out)
+        if not success:
             raise SystemExit("Some tasks failed. See statuses in summary.csv and individual logs.")
 
 

@@ -17,11 +17,49 @@ CATEGORIES = {
 }
 
 
+def prepare_pdf():
+    import sys
+    from importlib.util import find_spec
+
+    if find_spec("reportlab") is None and sys.platform == "linux":
+        import subprocess
+        import venv
+        from flpq_runtime import CPU
+
+        version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        env = CPU.parent / f"pdf-{version}"
+        packages = env / "lib" / f"python{version}" / "site-packages"
+        sys.path.append(str(packages))
+        if find_spec("reportlab") is None:
+            print("Installing ReportLab in", env, flush=True)
+            venv.EnvBuilder(with_pip=True).create(env)
+            subprocess.run([env / "bin/python", "-m", "pip", "install", "--only-binary=:all:",
+                            "reportlab==4.4.10"], check=True)
+            from importlib import invalidate_caches
+            invalidate_caches()
+    try:
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+    except ImportError as error:
+        raise ValueError(f"Install ReportLab to generate PDF: {error}") from error
+
+    for base, regular, bold in (
+        ("/usr/share/fonts/truetype/dejavu", "DejaVuSans.ttf", "DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/liberation2", "LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf"),
+        ("C:/Windows/Fonts", "arial.ttf", "arialbd.ttf"),
+    ):
+        if all((Path(base) / name).is_file() for name in (regular, bold)):
+            pdfmetrics.registerFont(TTFont("Body", str(Path(base) / regular)))
+            pdfmetrics.registerFont(TTFont("Bold", str(Path(base) / bold)))
+            break
+    else:
+        raise ValueError("Install DejaVu Sans, Liberation Sans or Arial")
+
+
 def render(folder):
     from reportlab.lib.colors import HexColor
     from reportlab.lib.pagesizes import A4
     from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.pdfgen.canvas import Canvas
 
     complete = json.loads((folder / "completed.json").read_text())
@@ -35,17 +73,6 @@ def render(folder):
         rows = list(csv.DictReader(src))
     if len(rows) != len(meta["tasks"]):
         raise ValueError("Incomplete series")
-    for base, regular, bold in (
-        ("/usr/share/fonts/truetype/dejavu", "DejaVuSans.ttf", "DejaVuSans-Bold.ttf"),
-        ("/usr/share/fonts/truetype/liberation2", "LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf"),
-        ("C:/Windows/Fonts", "arial.ttf", "arialbd.ttf"),
-    ):
-        if (Path(base) / regular).exists():
-            pdfmetrics.registerFont(TTFont("Body", str(Path(base) / regular)))
-            pdfmetrics.registerFont(TTFont("Bold", str(Path(base) / bold)))
-            break
-    else:
-        raise ValueError("Install DejaVu Sans, Liberation Sans or Arial")
     rows.sort(key=lambda r: list(CATEGORIES).index(r["category"]))
     pdf = folder / "comparison.pdf"
     doc = Canvas(str(pdf), pagesize=A4)
