@@ -370,3 +370,4 @@
 - [x] Добавить в README команды для CPU со всеми оптимизациями, двух режимов GPU и создания PDF. Проверен план из 450 замеров.
 - [x] [Сравнить CPU с курсовой Комбаева](../experiments/2026-12-11-cfra-architecture/homka-subset/README.md). Шесть графов, 60 измерений и шесть совпадений координат.
 - [x] Сравнить go и go_h с отчётом Комбаева. [Серия RDF](../experiments/2026-12-11-cfra-architecture/homka-subset/README.md#дополнительная-пара-rdf).
+- [x] [Ещё три задачи Java points-to](../experiments/2026-12-11-cfra-architecture/homka-subset/README.md). Проверены 30 измерений и три выгрузки координат.
