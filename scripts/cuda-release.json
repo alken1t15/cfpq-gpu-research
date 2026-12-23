@@ -1,0 +1,10 @@
+{
+  "tag": "cfra-cuda124-solver-20261223",
+  "archive": "cfra-cuda124-solver-20261223-linux-x86_64.tar.gz",
+  "archive_sha256": "933bb49569d8f5660d833da6f110c3f1a7bac152a4ca268a07f891e010b9d4e8",
+  "sha256": {
+    "cfra": "291b566c15f880f1f59afb2bffafe7d3253c4567997d0b8d8869bf894d15cc66",
+    "cfra-pairs": "d410641c3f36a63e358eb220faf92eb98305a9846fd6f991f1a50889c9dd29b6",
+    "cuBool/cubool/libcubool.so": "aa4dbb610929822b47ea5469d351f5bd6020b791bd5bf4614049385ee10dde6e"
+  }
+}

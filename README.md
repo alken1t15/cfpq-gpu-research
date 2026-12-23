@@ -1,37 +1,51 @@
-# CFRA · CFL-достижимость на GPU
+# CFRA · Сравнение CPU и GPU на графах FLPQ
 
-CFRA вычисляет пары вершин, связанные путями из контекстно-свободного языка. CUDA-реализация на cuBool сравнивается с FastMatrix на одинаковых задачах FLPQ.
+CFRA с CUDA и cuBool вычисляет пары вершин, между которыми есть путь из заданного контекстно-свободного языка. Для сравнения с FastMatrix обе реализации запускаются через [CFG_bench](https://github.com/homka122/CFG_bench/tree/ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a) на одном графе и одной грамматике.
 
-[Отчёт CPU и GPU от 23 декабря](reports/cfpq-flpq-2026-12-23.pdf) · [Данные отчёта](experiments/2026-12-11-cfra-architecture/flpq-20261223.md) · [Последний эксперимент на 40 графах](experiments/2026-12-11-cfra-architecture/fill-rows.md) · [Методика](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [Архивная CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
+[Отчёт на 40 графах](reports/cfpq-flpq-2026-12-23.pdf) · [Условия отчёта](experiments/2026-12-11-cfra-architecture/flpq-20261223.md) · [CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-solver-20261223) · [Адаптер](scripts/cfg-bench-cfra-gpu.patch) · [Исходники CFRA и cuBool](src/cfra)
 
-cuBool пропускает повторный поиск в разности для полностью сохранённых и удалённых строк. В сравнении с [предыдущей версией](experiments/2026-12-11-cfra-architecture/two-slots.md) на исходных грамматиках FLPQ сумма средних времён решателя за десять пар уменьшилась с 62,14 до 61,70 с (−0,70%). [Совместный эффект предыдущих оптимизаций памяти](experiments/2026-12-11-cfra-architecture/overnight.md).
+## Быстрый старт
 
-Для текущей версии выполните `bash scripts/build-gpu.sh` из корня проекта. Исполняемый файл находится в `src/cfra/build-gpu-solver-timing/cfra`. В этом же дереве сборки лежит соответствующая библиотека cuBool.
-
-## Замеры решателя через CFG_bench
-
-CPU использует `CFL_adv -efbl`, GPU — адаптер `CFRA_gpu`. Для обоих можно передать один CSV с одинаковыми графами, грамматиками и эталонными числами пар. GPU-адаптер использует `SolverTime` из CFRA и проверяет результат через CFG_bench.
+Нужны Linux x86_64, Python 3.10+, Git, curl, Make, GCC с OpenMP, G++ и CMake 3.23+. Для готовой CUDA-сборки нужен совместимый с CUDA 12.4 драйвер NVIDIA. Проверено на RTX 3060 Laptop.
 
 ```bash
-CFRA_BIN=/путь/к/cfra ./build/cfg_bench -t -a CFRA_gpu -c tests/data/configs/all.csv
+git clone https://github.com/alken1t15/cfpq-gpu-research.git
+cd cfpq-gpu-research
+python3 scripts/run-flpq.py all --graph atom --verify-pairs --out data/check
 ```
 
-Команда выполняется из каталога CFG_bench после применения патча и сборки. [Установка адаптера и границы таймера](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md)
+Команда собирает CFG_bench с обоими адаптерами, скачивает CUDA-сборку и выбранный граф с проверкой SHA256, запускает тесты и делает по пять замеров. На `atom` ожидается шесть пар. Флаг `--verify-pairs` дополнительно проверяет координаты вне замеров.
 
-## Воспроизведение прежней серии
-
-Нужны Linux x86_64, Python 3, curl, видеокарта NVIDIA и драйвер с поддержкой CUDA 12.4. Для CPU-сборки также нужны Git, CMake 3.23 или новее, GCC с OpenMP и Make. Команды выполняются из корня проекта.
+## Выбор грамматики
 
 ```bash
-python3 scripts/run-flpq.py all --out data/run-01
+python3 scripts/run-flpq.py benchmark --graph luindex --gpu-grammar original  --out data/original
+python3 scripts/run-flpq.py benchmark --graph luindex --gpu-grammar rewritten --out data/rewritten
+python3 scripts/run-flpq.py all --gpu-grammar both --verify-pairs --out data/full
 ```
 
-`all` скачивает CUDA-сборку и архивы FLPQ 6.0.0 с проверкой SHA256, при необходимости собирает FastMatrix с зависимостями, запускает тесты и выполняет по пять замеров CPU и GPU. Полная серия скачивает крупные графы и может занять больше часа.
+| Режим | Какие задачи запускаются |
+|---|---|
+| `original` | Исходные грамматики FLPQ 6.0.0 |
+| `rewritten` | Переписанные грамматики CFG_bench для Java points-to и анализа алиасов C. Для остальных задач сохраняются исходные |
+| `both` по умолчанию | Оба варианта там, где они различаются. На 40 графах это 50 задач, по 5 запусков CPU и GPU на каждую |
 
-- Добавьте `--graph atom` к `all` для быстрой проверки на одном графе. Команда `test` запускает только GPU-проверки, `list` показывает список задач.
-- Используйте `benchmark` для замеров без предварительных тестов. Добавьте `--resume` с тем же каталогом и параметрами, чтобы продолжить серию.
-- Для отдельной сборки FastMatrix используйте `build-cpu`. Свой FastMatrix можно указать через `--cfg /путь/к/CFG_bench --lib /путь/к/библиотекам`. Флаг `--stock-cpu` требует совпадения бинарника и библиотек с исходной серией.
+По умолчанию CPU повторяет выбор GPU. Для CPU со всеми оптимизациями и двух вариантов GPU укажите `--cpu-grammar rewritten --gpu-grammar both`. Разные грамматики занимают отдельные строки. В опубликованном PDF от 23 декабря у 10 графов грамматики CPU и GPU различаются.
 
-Медианы полного времени запуска и статусы записываются в `summary.csv`, отдельные замеры — в `results.jsonl`. Для PDF этой серии запустите `python3 scripts/run-flpq.py report --run-dir data/run-01`. Без `--run-dir` команда пересобирает [архивный отчёт](reports/cfpq-flpq-table-five-runs.pdf). Для PDF нужны ReportLab и Arial или Liberation Sans.
+- `list` показывает задачи без загрузки. Укажите `--graph` несколько раз для выбора графов. Без него запускается весь набор.
+- `--backend gpu` или `--backend cpu` запускает один решатель. При отдельном запуске CPU по умолчанию используются переписанные грамматики там, где они есть.
+- `benchmark` пропускает предварительные тесты и требует собранный CFG_bench. Для продолжения прерванной серии добавьте `--resume` к исходной команде.
 
-Исходники GPU — [src/cfra](src/cfra). Сборка из исходников — `bash scripts/build-gpu.sh` при установленных CUDA Toolkit 12.4, CMake и компиляторах, указанных в скрипте.
+## Как читать результаты
+
+Главная метрика — **среднее арифметическое пяти времён решателя** в секундах. FastMatrix запускается с `CFL_adv -t -efbl`, измеряется `adapter.run()`. Адаптер `CFRA_gpu` берёт `SolverTime` из CFRA incremental с синхронизацией CUDA. Чтение файлов и подготовка входных матриц исключены. Порядок запусков чередуется.
+
+В `summary.csv` записаны средние, выборочные стандартные отклонения и статусы. Если хотя бы один повтор не прошёл, среднее для этого решателя остаётся пустым. В `results.jsonl` есть каждый повтор и отдельное полное время процесса, в `manifest.json` — параметры и контрольные суммы.
+
+```bash
+python3 scripts/run-flpq.py report --run-dir data/full
+```
+
+Команда создаёт `data/full/comparison.pdf`. Для PDF нужны ReportLab и шрифт DejaVu Sans или Liberation Sans.
+
+[Установка, таймеры и проверка ответов](docs/RUN_FLPQ.md) · [Методика Муравьёва и Комбаева](experiments/2026-12-11-cfra-architecture/cpu-reference-audit.md) · [Последний эксперимент cuBool](experiments/2026-12-11-cfra-architecture/fill-rows.md)

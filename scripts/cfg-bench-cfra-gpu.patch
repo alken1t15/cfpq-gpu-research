@@ -139,7 +139,7 @@ index 0000000..b15ea7b
 +// Run the all-pairs CFRA GPU solver and check CFG_bench reference counts.
 +int adapter_CFRA_gpu_test(const config_row *configs, size_t count);
 diff --git a/src/test.c b/src/test.c
-index 9a1945a..14cca10 100644
+index 9a1945a..33afeef 100644
 --- a/src/test.c
 +++ b/src/test.c
 @@ -1,4 +1,5 @@
@@ -176,7 +176,7 @@ index 9a1945a..14cca10 100644
 @@ -291,6 +296,9 @@ int main(int argc, char **argv) {
          case 'a':
              printf("Choosen algorithm: %s\n", optarg);
- 
+
 +            is_cfra_gpu = strcmp(optarg, "CFRA_gpu") == 0;
 +            if (is_cfra_gpu)
 +                break;
@@ -186,7 +186,7 @@ index 9a1945a..14cca10 100644
 @@ -307,6 +315,21 @@ int main(int argc, char **argv) {
          }
      }
- 
+
 +    if (is_cfra_gpu) {
 +        if (!is_config || !is_test || optimizations || is_hot_enabled || rounds_given ||
 +            is_bench_parse_enabled || use_start_nodes || random_percent || compute_results || use_cfpq) {
@@ -205,3 +205,21 @@ index 9a1945a..14cca10 100644
      if (compute_results && !is_test) {
          fprintf(stderr, "--compute-results works only with -t\n");
          exit(EXIT_FAILURE);
+@@ -400,7 +423,7 @@ int main(int argc, char **argv) {
+             }
+         }
+
+-        algo->prepare(&adapter, &parser_result, &algo_options);
++        TRY(algo->prepare(&adapter, &parser_result, &algo_options));
+         free_parser_result(&parser_result);
+
+         bool is_hot = is_hot_enabled;
+@@ -465,7 +488,7 @@ int main(int argc, char **argv) {
+                 if (retval != 0) {
+                     printf("\t(MSG: %s)", msg);
+                 }
+-                printf(" (%.4f sec)", end[j] - start[j]);
++                printf(" (%.9f sec)", end[j] - start[j]);
+
+                 TRY(adapter.free_outputs());
+                 break;

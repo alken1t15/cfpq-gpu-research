@@ -16,16 +16,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--case-list", type=Path, default=CASES)
+    parser.add_argument("--pinned", action="store_true",
+                        help="Use the graph, grammar and expected columns from a fixed case list")
     args = parser.parse_args()
     out = args.out.resolve()
     importer = runpy.run_path(str(ROOT / "scripts/check-gpu-flpq-data.py"))
-    with (DATA / "reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as catalog:
-        cases = {}
-        for row in csv.DictReader(catalog):
-            if row["query_class"] == "cfpq":
-                cases.setdefault(row["graph"], {})[row["grammar"]] = row["num_reachable_pairs"]
     with args.case_list.open(newline="", encoding="utf-8-sig") as selection:
         selected = list(csv.DictReader(selection))
+    cases = {}
+    if args.pinned:
+        for row in selected:
+            cases.setdefault(row["graph"], {})[row["grammar"]] = row["expected"]
+    else:
+        with (DATA / "reachable_pairs.csv").open(newline="", encoding="utf-8-sig") as catalog:
+            for row in csv.DictReader(catalog):
+                if row["query_class"] == "cfpq":
+                    cases.setdefault(row["graph"], {})[row["grammar"]] = row["num_reachable_pairs"]
     out.mkdir(parents=True)
     configs = []
     manifest = {}

@@ -9,7 +9,7 @@ add_subdirectory(cuBool)
 target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC cuBool/cubool/include/cubool
         src/grammar src/graph src/matrix_store src)
 
-target_link_directories(${CMAKE_PROJECT_NAME} PUBLIC build/cuBool/cubool)
+set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES BUILD_RPATH_USE_ORIGIN TRUE)
 target_link_libraries(${CMAKE_PROJECT_NAME} PUBLIC cubool)
 
 if (CUBOOL_WITH_CUDA)

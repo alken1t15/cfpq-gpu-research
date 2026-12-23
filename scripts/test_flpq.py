@@ -1,0 +1,99 @@
+"""Offline regression tests for the CFG_bench launcher (no GPU or graph archives)."""
+from pathlib import Path
+import os
+import sys
+import tempfile
+import unittest
+
+import flpq_bench as bench
+import flpq_runtime as rt
+
+
+class TestPlan(unittest.TestCase):
+    def test_catalog(self):
+        cases = rt.select([])
+        self.assertEqual(len(cases), 40)
+        for mode, count, rewrites in (("original", 40, 0), ("rewritten", 40, 10), ("both", 50, 10)):
+            tasks = bench.plan(cases, "both", mode, "match")
+            self.assertEqual(len(tasks), count)
+            self.assertEqual(len({(t["graph"], t["grammar_sha256"]) for t in tasks}), count)
+            self.assertEqual(sum(t["mode"] == "rewritten" for t in tasks), rewrites)
+            self.assertTrue(all(t["backends"] == ["cpu", "gpu"] for t in tasks))
+            self.assertTrue(all(t["pairs_sha256"] for t in tasks))
+        self.assertEqual(bench.FLAGS["cpu"], ["-t", "-a", "CFL_adv", "-efbl"])
+        self.assertEqual(bench.FLAGS["gpu"], ["-t", "-a", "CFRA_gpu"])
+
+    def test_unmatched_modes_stay_separate(self):
+        tasks = bench.plan(rt.select(["luindex"]), "both", "original", "rewritten")
+        self.assertEqual([t["backends"] for t in tasks], [["gpu"], ["cpu"]])
+        self.assertNotEqual(tasks[0]["grammar_sha256"], tasks[1]["grammar_sha256"])
+        self.assertEqual(tasks[0]["graph_sha256"], tasks[1]["graph_sha256"])
+
+    def test_alternation(self):
+        tasks = bench.plan(rt.select(["arch"]), "both", "both", "match")
+        forward = [(task["mode"], side) for task, _, _, side in bench.schedule(tasks, 0)]
+        reverse = [(task["mode"], side) for task, _, _, side in bench.schedule(tasks, 1)]
+        self.assertEqual(len(forward), 20)
+        self.assertEqual(forward[:4], reverse[:4][::-1])
+        self.assertEqual(forward[:4], forward[4:8][::-1])
+        self.assertEqual(forward[:4], forward[-4:])
+
+    def test_unknown_graph(self):
+        with self.assertRaises(ValueError):
+            rt.select(["missing-graph"])
+
+
+class TestOutput(unittest.TestCase):
+    line = "Result: 6 (Return code: 0) \x1b[32m[OK]\x1b[0m (0.012345678 sec)\n"
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+
+    def parse(self, text, error="", code=0, timeout=False):
+        (self.folder / "stdout").write_text(text)
+        (self.folder / "stderr").write_text(error)
+        return bench.result(dict(exit_code=code, timeout=timeout, wall_seconds=901), self.folder, 6)
+
+    def test_solver_time_only(self):
+        r = self.parse("AnalysisTime: 123\n" + self.line)
+        self.assertEqual(r["solver_seconds"], 0.012345678)
+        self.assertTrue(r["reference_match"])
+
+    def test_reject_bad_outputs(self):
+        for text in ("AnalysisTime: 0.02\n", self.line * 2, self.line.replace("6 (", "7 ("),
+                     self.line.replace("[OK]", "[Wrong]"), self.line.replace("0.012345678", "nan"),
+                     self.line.replace("code: 0", "code: 1")):
+            with self.subTest(text=text):
+                self.assertIsNone(self.parse(text)["solver_seconds"])
+        self.assertEqual(self.parse(self.line, code=1)["status"], "error")
+        self.assertEqual(self.parse(self.line, timeout=True)["status"], "timeout")
+        self.assertEqual(self.parse("", "cuBool error 4 at matrix.cpp", 1)["status"], "memory_error")
+        self.assertEqual(self.parse("", "CUDA out of memory", 1)["status"], "oom")
+
+    def test_only_complete_means(self):
+        task, = bench.plan(rt.select(["atom"]), "gpu", "both", "match")
+        runs = [dict(backend="gpu", mode="original", repeat=i, solver_seconds=t, wall_seconds=999, status="ok")
+                for i, t in enumerate([1, 1, 1, 1, 6], 1)]
+        summary = bench.summarize(task, runs, {})
+        self.assertEqual(float(summary["gpu_mean_s"]), 2)
+        self.assertAlmostEqual(float(summary["gpu_stdev_s"]), 5**0.5)
+        self.assertEqual(summary["cpu_status"], "not_requested")
+        self.assertFalse(bench.summarize(task, runs, {"gpu": "coordinate_mismatch"})["gpu_mean_s"])
+        with self.assertRaises(ValueError):
+            bench.summarize(task, runs[:-1], {})
+        runs[-1]["status"] = "timeout"
+        self.assertFalse(bench.summarize(task, runs, {})["gpu_mean_s"])
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux process groups")
+    def test_timeout(self):
+        output = self.folder / "logs"
+        rec = bench.launch([sys.executable, "-c", "import time; time.sleep(20)"], self.folder,
+                           os.environ.copy(), output, 0.1)
+        self.assertTrue(rec["timeout"])
+        self.assertNotEqual(rec["exit_code"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

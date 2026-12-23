@@ -131,7 +131,8 @@ def relink(tree, out, *, diagnostic=False, profile=False, build=BUILD, witness_p
     if profile:
         flags.extend(["-I", str(NVTX)])
     source_root = cfra / "src"
-    link = shlex.split((cmake_dir / "link.txt").read_text())
+    # CMake escapes $ORIGIN for the shell. Here the linker is invoked directly.
+    link = [arg.replace(r"\$ORIGIN", "$ORIGIN") for arg in shlex.split((cmake_dir / "link.txt").read_text())]
     for name in SOURCES + (LAZY_SOURCES if profile else ()):
         original = source_root / name
         source = original
