@@ -1,4 +1,4 @@
-"""Check and time the optimized CFL_adv solver using one process per repetition."""
+"""Historical end-to-end protocol. For solver timings use scripts/run-flpq.py instead."""
 import argparse
 import csv
 import hashlib

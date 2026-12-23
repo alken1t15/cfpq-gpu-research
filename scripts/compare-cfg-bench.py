@@ -1,4 +1,4 @@
-"""Compare completed end-to-end repetitions of CFG_bench and CFRA."""
+"""Historical end-to-end protocol. For solver timings use scripts/run-flpq.py instead."""
 import argparse
 from collections import Counter, defaultdict
 import csv

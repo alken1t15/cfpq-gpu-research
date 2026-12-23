@@ -9,7 +9,7 @@
 ## Происхождение
 
 - База CFRA и cuBool проверена по [штатному манифесту](compact-indexed-installed.sha256). Изменение CFRA в коммите `d4830bd7d1b0e791bf38eb1f57ff9747e915fa3b`. В серии загружена штатная библиотека cuBool. Алгоритм `incremental` и операции cuBool сохранены.
-- [Патч CFG_bench](../../scripts/cfg-bench-cfra-gpu.patch) рассчитан на [ревизию ce2a4ca](https://github.com/homka122/CFG_bench/tree/ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a).
+- [Патч CFG_bench из этой серии](https://github.com/alken1t15/cfpq-gpu-research/blob/2dbbaaa61f88a37ed8bd51f6003d011f6181df98/scripts/cfg-bench-cfra-gpu.patch) рассчитан на [ревизию ce2a4ca](https://github.com/homka122/CFG_bench/tree/ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a).
 - [Серия CPU](cpu-solver-five.md) задаёт графы, грамматики и контрольные суммы подготовленных входов FLPQ_Data 6.0.0.
 
 ## Окружение и методика

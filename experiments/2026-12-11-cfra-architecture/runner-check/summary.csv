@@ -1,0 +1,4 @@
+category,graph,mode,grammar,expected,cpu_status,cpu_ok,cpu_pairs,cpu_mean_s,cpu_stdev_s,gpu_status,gpu_ok,gpu_pairs,gpu_mean_s,gpu_stdev_s
+java_points_to,luindex,original,java_points_to.cnf,9677,ok,5,exact,0.358316407,0.022472274,ok,5,exact,0.487583222,0.045406447
+java_points_to,luindex,rewritten,java_points_to_rewritten.cnf,9677,ok,5,exact,0.125446890,0.019246561,ok,5,exact,6.569578159,0.351620550
+rdf,atom,original,nested_parentheses_subClassOf_type.cnf,6,ok,5,exact,0.001345824,0.000351332,ok,5,exact,0.009604714,0.002545548
