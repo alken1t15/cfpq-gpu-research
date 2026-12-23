@@ -5,8 +5,7 @@
 Чтобы запустить все 40 графов и затем создать PDF, выполните из корня проекта
 
 ```bash
-python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --out data/comparison
-python3 scripts/run-flpq.py report --run-dir data/comparison
+python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --out data/comparison && python3 scripts/run-flpq.py report --run-dir data/comparison
 ```
 
 На 10 графах Java points-to и анализа алиасов C процессор использует переписанную грамматику, а GPU запускается и с исходной, и с переписанной. На остальных 30 графах у обоих решателей одна исходная грамматика. Всего запланировано 200 замеров CPU и 250 замеров GPU.
