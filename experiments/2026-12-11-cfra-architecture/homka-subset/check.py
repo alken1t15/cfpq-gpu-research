@@ -18,15 +18,23 @@ for p,h in ref['libraries'].items():
     assert sha(lib/Path(p).name)==h
 out.mkdir(parents=True,exist_ok='--only-export' in sys.argv)
 if "--only-export" not in sys.argv:
-    for name,n,m,seconds in [('xz',30492,37173,.10),('nab',31215,37484,.16),('leela',47665,63996,.17),
-                             ('luindex',18532,34750,.18),('avrora',24690,50392,.28),('gson',14114,34934,3.23)]:
+    selected = [('xz',30492,37173,.10),('nab',31215,37484,.16),('leela',47665,63996,.17),
+                             ('luindex',18532,34750,.18),('avrora',24690,50392,.28),('gson',14114,34934,3.23)]
+    repeats = 10
+    if '--rdf' in sys.argv:
+        selected = [('go_hierarchy',45007,980218,.03),('go',582929,2874874,.23)]
+        repeats = 50
+    for name,n,m,seconds in selected:
         folder=out/name
         (folder/'results').mkdir(parents=True)
         case=cases[name]
         src=Path('build/bitmap-20261222/inputs')/name/'cfg'/name/(name+'.g')
         rules=cfg/'data/grammars'/case['grammar']
         assert sha(src)==case['cfg_bench_graph']
-        assert rules.read_text().splitlines()==(src.parent/rules.name).read_text().splitlines()
+        if "--rdf" in sys.argv:
+            assert sha(rules)=="17631e74dcdf0a15a66570966ba9c845108b312be22332467719f9086c1f7541"
+        else:
+            assert rules.read_text().splitlines()==(src.parent/rules.name).read_text().splitlines()
         graph=folder/src.name
         lines=src.read_text().splitlines()
         if rules.name=='aa.cnf':
@@ -40,17 +48,17 @@ if "--only-export" not in sys.argv:
         graph.write_text('\n'.join(lines)+'\n')
         (folder/rules.name).write_bytes(rules.read_bytes())
         (folder/'case.csv').write_text(f"{graph.name},{rules.name},{case['expected']}\n")
-        proc=subprocess.run([exe,'-a','CFL_adv','-efbl','-c','case.csv','--hot','-r','10'],
+        proc=subprocess.run([exe,'-a','CFL_adv','-efbl','-c','case.csv','--hot','-r',str(repeats)],
                             env=env,cwd=folder,timeout=300,capture_output=True,text=True)
         for stream in ('stdout','stderr'):
             (folder/stream).write_text(getattr(proc,stream))
         proc.check_returncode()
         csvfile,=(folder/'results').glob('*.csv')
         rows=list(csv.DictReader(csvfile.open()))
-        assert len(rows)==10 and all(int(r['result'])==case['expected'] for r in rows)
+        assert len(rows)==repeats and all(int(r['result'])==case['expected'] for r in rows)
         avg=float(re.search(r'Time elapsed \(avg\): ([\d.]+)',proc.stdout)[1])
         times=[int(r['time_ms']) for r in rows]
-        assert 0<=avg-sum(times)/10000<.001001
+        assert 0<=avg-sum(times)/(1000*repeats)<.001001
         result=dict(graph=name,vertices=n,edges=m,grammar=rules.name,graph_sha256=sha(graph),grammar_sha256=sha(rules),
                     pairs=case['expected'],paper_c_s=seconds,mean_s=avg,ms=times,sd_ms=stdev(times))
         print(json.dumps(result),flush=True)
