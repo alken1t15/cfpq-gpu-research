@@ -44,8 +44,11 @@ namespace cubool {
         // Only called for sizes up to limit. The allocator returns the original
         // request size on release, so both paths can recover the same capacity.
         static constexpr size_t capacity(size_t bytes) {
-            constexpr size_t step = 64u << 10;
-            static_assert(limit % step == 0, "Cache must hold whole size classes");
+            constexpr size_t small = 64u << 10, large = 1u << 20;
+            constexpr size_t threshold = 16u << 20;
+            static_assert(threshold % small == 0 && threshold % large == 0 && limit % large == 0,
+                          "Cache must hold whole size classes");
+            const auto step = bytes <= threshold ? small : large;
             return (bytes + step - 1) / step * step;
         }
         struct Block { void* ptr; size_t bytes; };
