@@ -45,7 +45,12 @@ def main():
     for v in ("base", "new"):
         check(pins[v] == digest(w / v / "libcubool.so"), v)
         tests[v] = {}
-        for case in ["tests", "boundary", "disjoint"] + (["classes"] if (w / "step").exists() else []):
+        suites = ["tests", "boundary", "disjoint"]
+        if (w / "step").exists():
+            suites.append("classes")
+        if (w / "fill-rows").exists():
+            suites.append("fill")
+        for case in suites:
             result = json.loads((w / f"{v}-{case}.json").read_text())
             check(result["library_sha256"] == pins[v] and result["checks"] > 0, case)
             tests[v][case] = result["cases"]

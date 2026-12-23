@@ -116,13 +116,21 @@ namespace cubool {
                     const auto end = aOffsets[row + 1];
                     const auto bBegin = bOffsets[row];
                     const auto bEnd = bOffsets[row + 1];
-                    if (begin == end || bBegin == bEnd) {
-                        if (Fill) {
+                    if (Fill) {
+                        // Difference only deletes keys. The scan already tells us
+                        // which rows vanished and which survived without changes.
+                        const auto first = outOffsets[row];
+                        const auto kept = outOffsets[row + 1] - first;
+                        if (kept == 0)
+                            return;
+                        if (kept == end - begin) {
                             for (size_t j = size_t(begin) + lane; j < end; j += lanesPerRow)
-                                columns[outOffsets[row] + j - begin] = aCols[j];
-                        } else if (lane == 0) {
-                            outOffsets[row] = end - begin;
+                                columns[first + (j - begin)] = aCols[j];
+                            return;
                         }
+                    } else if (begin == end || bBegin == bEnd) {
+                        if (lane == 0)
+                            outOffsets[row] = end - begin;
                         return;
                     }
 

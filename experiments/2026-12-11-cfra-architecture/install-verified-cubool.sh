@@ -22,6 +22,10 @@ trap restore ERR
 env -u LD_PRELOAD -u LD_LIBRARY_PATH ldd "$gpu/cfra" | grep -F "libcubool.so => $PWD/$lib "
 python3 "$e/check-diff-width.py" "$lib" >"$w/installed-tests.json"
 cmp "$w/new-tests.json" "$w/installed-tests.json"
+if test -f "$w/fill-rows"; then
+ python3 "$e/check-fill-rows.py" "$lib" >"$w/installed-fill.json"
+ cmp "$w/new-fill.json" "$w/installed-fill.json"
+fi
 python3 "$e/check-block-budget.py" "$lib" 16 >"$w/installed-boundary.json"
 cmp "$w/new-boundary.json" "$w/installed-boundary.json"
 if test -f "$w/step"; then

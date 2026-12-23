@@ -6,6 +6,7 @@ base=$(realpath "$2/new")
 case "$3" in
   instance) unit=cuda_instance ;;
   mxm) unit=cuda_matrix_multiply ;;
+  diff) unit=cuda_matrix_ewisemult_inverted ;;
   *) exit 2 ;;
 esac
 cd src/cfra/build-gpu-cuda124/cuBool/cubool

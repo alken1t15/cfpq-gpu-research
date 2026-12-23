@@ -20,6 +20,7 @@ for v in base new; do
  lib="$w/$v/libcubool.so"
  echo "tests $v"
  python3 "$e/check-diff-width.py" "$lib" >"$w/$v-tests.json"
+ if test -f "$w/fill-rows"; then python3 "$e/check-fill-rows.py" "$lib" >"$w/$v-fill.json"; fi
  python3 "$e/check-block-budget.py" "$lib" 16 >"$w/$v-boundary.json"
  python3 "$e/check-small-merge.py" "$lib" --disjoint >"$w/$v-disjoint.json"
  if test -f "$w/step"; then python3 "$e/check-size-classes.py" "$lib" "$(cat "$w/step")" "${classes[@]}" >"$w/$v-classes.json"; fi
