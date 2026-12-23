@@ -1,5 +1,20 @@
 # CFRA · Сравнение CPU и GPU на графах FLPQ
 
+## CPU со всеми оптимизациями и два режима GPU
+
+Чтобы запустить все 40 графов и затем создать PDF, выполните из корня проекта
+
+```bash
+python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --out data/comparison
+python3 scripts/run-flpq.py report --run-dir data/comparison
+```
+
+На 10 графах Java points-to и анализа алиасов C процессор использует переписанную грамматику, а GPU запускается и с исходной, и с переписанной. На остальных 30 графах у обоих решателей одна исходная грамматика. Всего запланировано 200 замеров CPU и 250 замеров GPU.
+
+В `data/comparison/comparison.pdf` каждая грамматика занимает отдельную строку. Прочерк в столбце CPU означает, что на этой грамматике CPU не запускался.
+
+## О проекте
+
 CFRA с CUDA и cuBool вычисляет пары вершин, между которыми есть путь из заданного контекстно-свободного языка. Для сравнения с FastMatrix обе реализации запускаются через [CFG_bench](https://github.com/homka122/CFG_bench/tree/ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a) на одном графе и одной грамматике.
 
 [Отчёт на 40 графах](reports/cfpq-flpq-2026-12-23.pdf) · [Условия отчёта](experiments/2026-12-11-cfra-architecture/flpq-20261223.md) · [CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-solver-20261223) · [Адаптер](scripts/cfg-bench-cfra-gpu.patch) · [Исходники CFRA и cuBool](src/cfra)
@@ -15,19 +30,6 @@ python3 scripts/run-flpq.py all --graph atom --verify-pairs --out data/check
 ```
 
 Команда собирает CFG_bench с обоими адаптерами, скачивает CUDA-сборку и выбранный граф с проверкой SHA256, запускает тесты и делает по пять замеров. На `atom` ожидается шесть пар. Флаг `--verify-pairs` дополнительно проверяет координаты вне замеров.
-
-## CPU со всеми оптимизациями и два режима GPU
-
-Чтобы запустить все 40 графов и затем создать PDF, выполните из корня проекта
-
-```bash
-python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --out data/comparison
-python3 scripts/run-flpq.py report --run-dir data/comparison
-```
-
-На 10 графах Java points-to и анализа алиасов C процессор использует переписанную грамматику, а GPU запускается и с исходной, и с переписанной. На остальных 30 графах у обоих решателей одна исходная грамматика. Всего запланировано 200 замеров CPU и 250 замеров GPU.
-
-В `data/comparison/comparison.pdf` каждая грамматика занимает отдельную строку. Прочерк в столбце CPU означает, что на этой грамматике CPU не запускался.
 
 ## Выбор грамматики
 
