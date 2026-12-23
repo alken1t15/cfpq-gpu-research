@@ -37,13 +37,22 @@ namespace cubool {
     // Retain only released DeviceAllocator blocks. Requests and returns use
     // the same allocation size, even if a vector has since changed its length.
     struct CudaInstance::BlockCache {
-        // Bound the total retained bytes, including multi-MiB CSR row arrays.
+        // The small-block FIFO and the single oversized slot are independent.
         static constexpr size_t limit = 128u << 20;
         static constexpr size_t slots = 16;
 
-        // Only called for sizes up to limit. The allocator returns the original
-        // request size on release, so both paths can recover the same capacity.
-        static constexpr size_t capacity(size_t bytes) {
+        static constexpr size_t extraLimit = 768u << 20;
+        bool extraEnabled = true;
+
+        // Both allocation and release receive the original request size.
+        size_t capacity(size_t bytes) const {
+            if (bytes > limit) {
+                constexpr size_t unit = 16u << 20;
+                static_assert(limit % unit == 0 && extraLimit % unit == 0, "Invalid oversized class");
+                if (!extraEnabled || bytes > extraLimit)
+                    return bytes;
+                return (bytes + unit - 1) / unit * unit;
+            }
             constexpr size_t small = 64u << 10, large = 1u << 20;
             constexpr size_t threshold = 16u << 20;
             static_assert(threshold % small == 0 && threshold % large == 0 && limit % large == 0,
@@ -53,10 +62,13 @@ namespace cubool {
         }
         struct Block { void* ptr; size_t bytes; };
         Block spare[slots];
+        Block extra{};
         size_t count = 0, bytes = 0;
         cudaEvent_t marker = nullptr;
 
         ~BlockCache() {
+            if (extra.ptr)
+                cudaFree(extra.ptr);
             while (count != 0)
                 cudaFree(spare[--count].ptr);
             if (marker)
@@ -79,32 +91,68 @@ namespace cubool {
             remove(0);
         }
 
-        void* take(size_t size) {
-            for (size_t i = 0; i < count; ++i) {
-                if (spare[i].bytes != size)
-                    continue;
-                // Creating an event can initialize CUDA. Defer that work to
-                // the first actual hit, after the first ordinary allocation.
-                if (!marker) {
-                    cudaEvent_t created = nullptr;
-                    const auto error = cudaEventCreateWithFlags(&created, cudaEventDisableTiming);
-                    if (error == cudaErrorMemoryAllocation) {
-                        cudaGetLastError();
-                        return nullptr;
-                    }
-                    if (error != cudaSuccess)
-                        RAISE_ERROR(DeviceError, cudaGetErrorString(error));
-                    marker = created;
+        void discardExtra() {
+            if (!extra.ptr)
+                return;
+            const auto error = cudaFree(extra.ptr);
+            if (error != cudaSuccess)
+                RAISE_ERROR(MemOpFailed, cudaGetErrorString(error));
+            extra = {};
+        }
+
+        bool orderReuse() {
+            // Creating an event can initialize CUDA. Defer that work to
+            // the first actual hit, after the first ordinary allocation.
+            if (!marker) {
+                cudaEvent_t created = nullptr;
+                const auto error = cudaEventCreateWithFlags(&created, cudaEventDisableTiming);
+                if (error == cudaErrorMemoryAllocation) {
+                    cudaGetLastError();
+                    return false;
                 }
-                // All internal side streams are blocking. This legacy-stream
-                // action orders earlier accesses before the next owner, even
-                // if the two operators use different blocking streams.
-                const auto status = cudaEventRecord(marker, cudaStreamLegacy);
-                if (status != cudaSuccess)
-                    RAISE_ERROR(DeviceError, cudaGetErrorString(status));
-                return remove(i);
+                if (error != cudaSuccess)
+                    RAISE_ERROR(DeviceError, cudaGetErrorString(error));
+                marker = created;
+            }
+            // All internal side streams are blocking. This legacy-stream
+            // action orders earlier accesses before the next owner, even
+            // if the two operators use different blocking streams.
+            const auto status = cudaEventRecord(marker, cudaStreamLegacy);
+            if (status != cudaSuccess)
+                RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+            return true;
+        }
+
+        void* take(size_t size) {
+            if (size > limit) {
+                if (extra.ptr && extra.bytes == size && orderReuse()) {
+                    void* ptr = extra.ptr;
+                    extra = {};
+                    return ptr;
+                }
+                // Do not carry an incompatible block into the next large allocation.
+                discardExtra();
+                return nullptr;
+            }
+            for (size_t i = 0; i < count; ++i) {
+                if (spare[i].bytes == size)
+                    return orderReuse() ? remove(i) : nullptr;
             }
             return nullptr;
+        }
+
+        bool putExtra(void* ptr, size_t size) {
+            if (!extraEnabled || size > extraLimit)
+                return false;
+            discardExtra();
+            size_t available, total;
+            const auto status = cudaMemGetInfo(&available, &total);
+            if (status != cudaSuccess)
+                RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+            if (available < (1u << 30) || size > total / 4)
+                return false;
+            extra = Block{ptr, size};
+            return true;
         }
 
         void put(void* ptr, size_t size) {
@@ -216,9 +264,10 @@ namespace cubool {
         cudaError error;
 
         switch (mMemoryType) {
-            case MemType::Default:
-                if (mBlocks && size <= BlockCache::limit) {
-                    size = BlockCache::capacity(size);
+            case MemType::Default: {
+                const size_t requested = size;
+                if (mBlocks) {
+                    size = mBlocks->capacity(requested);
                     if (void* cached = mBlocks->take(size)) {
                         ptr = cached;
                         ++mDeviceAllocCount;
@@ -226,13 +275,21 @@ namespace cubool {
                     }
                 }
                 error = cudaMalloc(&ptr, size);
-                if (error == cudaErrorMemoryAllocation && mBlocks && mBlocks->count) {
+                if (error == cudaErrorMemoryAllocation && mBlocks &&
+                    (mBlocks->count || mBlocks->extra.ptr || (requested > BlockCache::limit && size != requested))) {
                     cudaGetLastError();
+                    mBlocks->discardExtra();
+                    // A retry with an unrounded size must never populate a rounded slot.
+                    if (requested > BlockCache::limit) {
+                        mBlocks->extraEnabled = false;
+                        size = requested;
+                    }
                     while (mBlocks->count)
                         mBlocks->discardOldest();
                     error = cudaMalloc(&ptr, size);
                 }
                 break;
+            }
             case MemType::Managed:
                 error = cudaMallocManaged(&ptr, size, cudaMemAttachGlobal);
                 break;
@@ -250,10 +307,17 @@ namespace cubool {
 
     void CudaInstance::deallocateOnGpu(void* ptr, size_t bytes) const {
         std::lock_guard<std::mutex> guard(mAllocationMutex);
-        if (mBlocks && ptr && bytes && bytes <= BlockCache::limit) {
-            mBlocks->put(ptr, BlockCache::capacity(bytes));
-            --mDeviceAllocCount;
-            return;
+        if (mBlocks && ptr && bytes) {
+            const size_t size = mBlocks->capacity(bytes);
+            if (size <= BlockCache::limit) {
+                mBlocks->put(ptr, size);
+                --mDeviceAllocCount;
+                return;
+            }
+            if (mBlocks->putExtra(ptr, size)) {
+                --mDeviceAllocCount;
+                return;
+            }
         }
         cudaError error = cudaFree(ptr);
 

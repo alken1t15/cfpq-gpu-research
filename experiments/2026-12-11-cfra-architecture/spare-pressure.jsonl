@@ -1,0 +1,4 @@
+{"graph": "apache", "checks": 249, "immediate_free": 146}
+{"graph": "jackson", "checks": 478, "immediate_free": 132}
+{"graph": "jython", "checks": 202, "immediate_free": 14}
+{"graph": "tradebeans", "checks": 60, "immediate_free": 3}

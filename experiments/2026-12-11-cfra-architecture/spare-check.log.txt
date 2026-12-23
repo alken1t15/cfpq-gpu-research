@@ -1,0 +1,8 @@
+OK simulated memory pressure, eviction, boundaries and event failure
+build/spare-20261223/base/libcubool.so: OK
+build/spare-20261223/cfra: OK
+build/cfg-bench-cfra-gpu/build/cfg_bench: OK
+build/spare-20261223/new/libcubool.so: OK
+build/spare-20261223/new/instance.o: OK
+src/cfra/cuBool/cubool/sources/cuda/cuda_instance.cu: OK
+OK 24 device boundary probes

@@ -2,9 +2,9 @@
 
 CFRA вычисляет пары вершин, связанные путями из контекстно-свободного языка. CUDA-реализация на cuBool сравнивается с FastMatrix на одинаковых задачах FLPQ.
 
-[Последний эксперимент на 40 графах](experiments/2026-12-11-cfra-architecture/large-step.md) · [Методика](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [Предыдущий отчёт CPU и GPU](reports/cfpq-flpq-table-solver.pdf) · [Архивная CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
+[Последний эксперимент на 40 графах](experiments/2026-12-11-cfra-architecture/spare.md) · [Методика](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [Предыдущий отчёт CPU и GPU](reports/cfpq-flpq-table-solver.pdf) · [Архивная CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
 
-cuBool хранит до 128 МиБ свободных блоков. Шаг округления составляет 64 КиБ для запросов до 16 МиБ и 1 МиБ для более крупных блоков кэша. В сравнении с [единым шагом](experiments/2026-12-11-cfra-architecture/cache-cap.md) на исходных грамматиках FLPQ сумма средних времён решателя за десять пар уменьшилась с 68,11 до 66,28 с. На x264 приходится 1,68 с из общего выигрыша 1,83 с.
+cuBool повторно использует до 128 МиБ свободных блоков и один крупный блок до 768 МиБ при достаточном запасе памяти. В парном сравнении с [предыдущей версией](experiments/2026-12-11-cfra-architecture/large-step.md) на исходных грамматиках FLPQ сумма средних времён решателя за десять пар уменьшилась с 66,60 до 64,18 с. Вне Java points-to она уменьшилась с 29,65 до 29,29 с.
 
 Для текущей версии выполните `bash scripts/build-gpu.sh` из корня проекта. Исполняемый файл находится в `src/cfra/build-gpu-solver-timing/cfra`. В этом же дереве сборки лежит соответствующая библиотека cuBool.
 
