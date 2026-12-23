@@ -10,7 +10,12 @@ exec 9>data/flpq-all/overnight-count-host-bins.lock; flock 9
 sha256sum -c "$w/binaries.sha256"
 base=$(sha256sum "$w/base/libcubool.so"|cut -d' ' -f1)
 cmp "$gpu/cfra" "$w/cfra"
-cmp "$gpu/cuBool/cubool/libcubool.so" "$w/base/libcubool.so"
+case "${2:-}" in
+ "" ) installed=base ;;
+ --installed-new) installed=new ;;
+ *) echo "Expected work directory and optional --installed-new" >&2; exit 2 ;;
+esac
+cmp "$gpu/cuBool/cubool/libcubool.so" "$w/$installed/libcubool.so"
 for v in base new; do
  lib="$w/$v/libcubool.so"
  echo "tests $v"
