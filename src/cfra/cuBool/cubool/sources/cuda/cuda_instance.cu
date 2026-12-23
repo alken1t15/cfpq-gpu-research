@@ -37,11 +37,15 @@ namespace cubool {
     // Retain only released DeviceAllocator blocks. Requests and returns use
     // the same allocation size, even if a vector has since changed its length.
     struct CudaInstance::BlockCache {
-        // The small-block FIFO and the single oversized slot are independent.
+        // Keep oversized requests from evicting frequently reused row offsets.
         static constexpr size_t limit = 128u << 20;
         static constexpr size_t slots = 16;
 
         static constexpr size_t extraLimit = 768u << 20;
+        static constexpr size_t extraBudget = 1024u << 20;
+        static constexpr size_t extraSlots = 2;
+        static constexpr size_t reserve = 1u << 30;
+        static_assert(extraLimit <= extraBudget, "A single block must fit");
         bool extraEnabled = true;
 
         // Both allocation and release receive the original request size.
@@ -62,13 +66,14 @@ namespace cubool {
         }
         struct Block { void* ptr; size_t bytes; };
         Block spare[slots];
-        Block extra{};
+        Block extra[extraSlots];
+        size_t extraCount = 0, extraBytes = 0;
         size_t count = 0, bytes = 0;
         cudaEvent_t marker = nullptr;
 
         ~BlockCache() {
-            if (extra.ptr)
-                cudaFree(extra.ptr);
+            while (extraCount != 0)
+                cudaFree(extra[--extraCount].ptr);
             while (count != 0)
                 cudaFree(spare[--count].ptr);
             if (marker)
@@ -91,13 +96,25 @@ namespace cubool {
             remove(0);
         }
 
-        void discardExtra() {
-            if (!extra.ptr)
-                return;
-            const auto error = cudaFree(extra.ptr);
+        void* removeExtra(size_t i) {
+            Block block = extra[i];
+            extraBytes -= block.bytes;
+            --extraCount;
+            for (; i < extraCount; ++i)
+                extra[i] = extra[i + 1];
+            return block.ptr;
+        }
+
+        void discardOldestExtra() {
+            const auto error = cudaFree(extra[0].ptr);
             if (error != cudaSuccess)
                 RAISE_ERROR(MemOpFailed, cudaGetErrorString(error));
-            extra = {};
+            removeExtra(0);
+        }
+
+        void discardExtra() {
+            while (extraCount)
+                discardOldestExtra();
         }
 
         bool orderReuse() {
@@ -125,13 +142,26 @@ namespace cubool {
 
         void* take(size_t size) {
             if (size > limit) {
-                if (extra.ptr && extra.bytes == size && orderReuse()) {
-                    void* ptr = extra.ptr;
-                    extra = {};
-                    return ptr;
+                for (size_t i = 0; i < extraCount; ++i) {
+                    if (extra[i].bytes == size) {
+                        if (orderReuse())
+                            return removeExtra(i);
+                        discardExtra();
+                        return nullptr;
+                    }
                 }
-                // Do not carry an incompatible block into the next large allocation.
-                discardExtra();
+                // An intervening request of another size need not evict both
+                // buffers. Leave headroom for allocations outside this cache.
+                if (extraCount) {
+                    size_t available, total;
+                    const auto status = cudaMemGetInfo(&available, &total);
+                    if (status != cudaSuccess)
+                        RAISE_ERROR(DeviceError, cudaGetErrorString(status));
+                    while (extraCount && (available < reserve || size > available - reserve)) {
+                        available += extra[0].bytes;
+                        discardOldestExtra();
+                    }
+                }
                 return nullptr;
             }
             for (size_t i = 0; i < count; ++i) {
@@ -144,14 +174,16 @@ namespace cubool {
         bool putExtra(void* ptr, size_t size) {
             if (!extraEnabled || size > extraLimit)
                 return false;
-            discardExtra();
+            while (extraCount == extraSlots || extraBytes + size > extraBudget)
+                discardOldestExtra();
             size_t available, total;
             const auto status = cudaMemGetInfo(&available, &total);
             if (status != cudaSuccess)
                 RAISE_ERROR(DeviceError, cudaGetErrorString(status));
-            if (available < (1u << 30) || size > total / 4)
+            if (available < reserve || extraBytes + size > total / 4)
                 return false;
-            extra = Block{ptr, size};
+            extra[extraCount++] = Block{ptr, size};
+            extraBytes += size;
             return true;
         }
 
@@ -276,7 +308,7 @@ namespace cubool {
                 }
                 error = cudaMalloc(&ptr, size);
                 if (error == cudaErrorMemoryAllocation && mBlocks &&
-                    (mBlocks->count || mBlocks->extra.ptr || (requested > BlockCache::limit && size != requested))) {
+                    (mBlocks->count || mBlocks->extraCount || (requested > BlockCache::limit && size != requested))) {
                     cudaGetLastError();
                     mBlocks->discardExtra();
                     // A retry with an unrounded size must never populate a rounded slot.

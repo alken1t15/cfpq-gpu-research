@@ -2,9 +2,9 @@
 
 CFRA вычисляет пары вершин, связанные путями из контекстно-свободного языка. CUDA-реализация на cuBool сравнивается с FastMatrix на одинаковых задачах FLPQ.
 
-[Последний эксперимент на 40 графах](experiments/2026-12-11-cfra-architecture/overnight.md) · [Методика](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [Предыдущий отчёт CPU и GPU](reports/cfpq-flpq-table-solver.pdf) · [Архивная CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
+[Последний эксперимент на 40 графах](experiments/2026-12-11-cfra-architecture/two-slots.md) · [Методика](experiments/2026-12-11-cfra-architecture/gpu-solver-timing.md) · [Предыдущий отчёт CPU и GPU](reports/cfpq-flpq-table-solver.pdf) · [Архивная CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-f7b618ad)
 
-На 40 графах FLPQ после оптимизации управления памятью в cuBool сумма средних времён решателя снизилась с 76,63 до 64,18 с (−16,24%). На 32 графах вне Java points-to — с 35,57 до 29,32 с (−17,56%). В прямом сравнении за десять пар ускорились 34 графа. Сводка и сырые данные доступны в [протоколе](experiments/2026-12-11-cfra-architecture/overnight.md).
+cuBool повторно использует до двух крупных блоков при достаточном запасе памяти. В парном сравнении с [одним местом](experiments/2026-12-11-cfra-architecture/spare.md) на исходных грамматиках FLPQ сумма средних времён решателя за десять пар уменьшилась с 63,81 до 62,08 с (−2,72%). Основной выигрыш дали jython и jackson. [Результат предыдущих оптимизаций на 40 графах](experiments/2026-12-11-cfra-architecture/overnight.md).
 
 Для текущей версии выполните `bash scripts/build-gpu.sh` из корня проекта. Исполняемый файл находится в `src/cfra/build-gpu-solver-timing/cfra`. В этом же дереве сборки лежит соответствующая библиотека cuBool.
 

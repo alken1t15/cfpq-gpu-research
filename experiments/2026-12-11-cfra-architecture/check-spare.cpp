@@ -101,10 +101,20 @@ int main() {
         assert(a == c && markers == 1);
         gpu.deallocateOnGpu(c, 144 * MiB);
         gpu.allocateOnGpu(c, 144 * MiB + 4);
+#ifdef TWO_SLOTS
+        assert(live.size() == 3 && live.at(c) == 160 * MiB && markers == 1);
+        gpu.deallocateOnGpu(c, 144 * MiB + 4);
+        gpu.allocateOnGpu(c, n);
+        assert(c == a && markers == 2);
+        gpu.deallocateOnGpu(c, n);
+        gpu.allocateOnGpu(c, 4);
+        assert(c == b && markers == 3);
+#else
         assert(live.size() == 2 && live.at(c) == 160 * MiB && markers == 1);
         gpu.deallocateOnGpu(c, 144 * MiB + 4);
         gpu.allocateOnGpu(c, 4);
         assert(c == b && markers == 2);
+#endif
         gpu.deallocateOnGpu(c, 4);
         available = 0;  // external pressure, evict both caches and retry
         gpu.allocateOnGpu(c, 32 * MiB);
@@ -112,6 +122,36 @@ int main() {
         gpu.deallocateOnGpu(c, 32 * MiB);
     }
     assert(live.empty() && !events);
+#ifdef TWO_SLOTS
+    {
+        CudaInstance gpu(false);
+        void *a, *b, *c;
+        available = 4096 * MiB;
+        gpu.allocateOnGpu(a, 256 * MiB);
+        gpu.deallocateOnGpu(a, 256 * MiB);
+        gpu.allocateOnGpu(b, 768 * MiB);
+        gpu.deallocateOnGpu(b, 768 * MiB);
+        assert(live.size() == 2);
+        gpu.allocateOnGpu(c, 272 * MiB);
+        assert(live.size() == 3);
+        gpu.deallocateOnGpu(c, 272 * MiB);
+        // Both prior blocks must leave to satisfy the byte budget.
+        assert(live.size() == 1 && live.at(c) == 272 * MiB);
+        gpu.allocateOnGpu(a, 256 * MiB);
+        gpu.deallocateOnGpu(a, 256 * MiB);
+        gpu.allocateOnGpu(b, 160 * MiB);
+        gpu.deallocateOnGpu(b, 160 * MiB);
+        assert(live.size() == 2 && live.count(a) && live.count(b));
+        // The next miss requires one eviction to preserve the reserve.
+        available = 1024 * MiB;
+        gpu.allocateOnGpu(c, 144 * MiB);
+        assert(live.size() == 2 && live.count(b) && available >= 1024 * MiB);
+        gpu.deallocateOnGpu(c, 144 * MiB);
+        assert(live.size() == 2);
+    }
+    assert(live.empty() && !events);
+#endif
+    markers = 0;
     {
         CudaInstance gpu(false);
         void* p;
@@ -119,7 +159,7 @@ int main() {
         failEvent = true;
         for (int i = 0; i < 2; ++i) {
             gpu.allocateOnGpu(p, n);
-            assert(live.size() == 1 && markers == 2);
+            assert(live.size() == 1 && markers == 0);
             gpu.deallocateOnGpu(p, n);
         }
     }
@@ -144,6 +184,19 @@ int main() {
             gpu.deallocateOnGpu(p, n);
         }
     }
+#ifdef TWO_SLOTS
+    for (size_t n : {144 * MiB, 160 * MiB, 145 * MiB, 143 * MiB, 512 * MiB, 513 * MiB}) {
+        void* p;
+        gpu.allocateOnGpu(p, n);
+        auto* last = static_cast<unsigned char*>(p) + n - 1;
+        ++value;
+        assert(cudaMemset(last, value, 1) == cudaSuccess);
+        unsigned char copy = 0;
+        assert(cudaMemcpy(&copy, last, 1, cudaMemcpyDeviceToHost) == cudaSuccess);
+        assert(copy == value);
+        gpu.deallocateOnGpu(p, n);
+    }
+#endif
     assert(cudaDeviceSynchronize() == cudaSuccess);
     std::printf("OK %u device boundary probes\n", unsigned(value));
 }
