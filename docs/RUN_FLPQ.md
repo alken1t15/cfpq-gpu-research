@@ -96,8 +96,14 @@ python3 scripts/run-flpq.py all --graph atom --gpu-build "$CFRA_BUILD_DIR" --ver
 
 ```bash
 python3 scripts/test-row-union.py --gpu-build "$CFRA_BUILD_DIR"
-python3 scripts/test-gpu-flags.py --gpu-build "$CFRA_BUILD_DIR"
+python3 scripts/test-gpu-flags.py --gpu-build "$CFRA_BUILD_DIR" --borrow
 python3 scripts/run-flpq.py all --backend gpu --graph wc --gpu-build "$CFRA_BUILD_DIR" --gpu-options all,format,lazy,block --verify-pairs --out data/device-check
+```
+
+Для [проверки начальной дельты без дублирования входов](../experiments/2026-12-26-borrow-inputs/README.md) используйте сборку этой ветки. Флаг `borrow` действует на GPU в первой итерации и применяется только к неизменяемым меткам. Он выключен по умолчанию.
+
+```bash
+python3 scripts/run-flpq.py all --backend gpu --graph luindex --gpu-build "$CFRA_BUILD_DIR" --gpu-options all,borrow --gpu-grammar both --verify-pairs --out data/borrow-check
 ```
 
 На GPU `format` выбирает временный формат ELL для узких строк результата, `block` собирает блочные матрицы в видеопамяти, `lazy` откладывает сложение и проверяет две маски в одной операции разности. Подробности и ограничения приведены в [протоколе](../experiments/2026-12-26-device-products/README.md). Используйте исполняемые файлы и библиотеку cuBool из одного каталога сборки.

@@ -1,0 +1,45 @@
+{
+  "tasks": [
+    {
+      "graph": "jython",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "255dc5165e86cb90aecaf10332bb78b3d3b55bccaa7d8a38824206ff97080560",
+      "expected": 561720,
+      "vertices": 191895,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "8d80d7e288901c6a9260f16142aa35e63064c0f55d7beec92c9910f35b18e6e8",
+      "archive_sha256": "5b77256849138a21296d12b156b302218e33ad1268869292539423ad0ab2072a"
+    }
+  ],
+  "options": {
+    "standard": "all",
+    "block": "all,block"
+  },
+  "sha256": {
+    "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+    "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+    "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+    "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+    "libcubool.so": "28f5e71927eeccff4e602f75cc1f950d5567cd82be6ab7589ca048bab0bbd022",
+    "cfra": "072feed30122857bbb1994e69db88c9000b356d4579b162e5fd94b657db24208",
+    "cfra-pairs": "18451a6b7c4f9f93c7ace1638564aaa1aa675895e8c6abf906011298d269bba7"
+  },
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "threads": 4,
+  "repeats": 5,
+  "warmup": 0,
+  "timeout": 300,
+  "vram": "verification only",
+  "runner": "4a97ef3f59b6b2e764dcb4b07f3358e77210e53c57e7b267d89ce7a2d7521815"
+}

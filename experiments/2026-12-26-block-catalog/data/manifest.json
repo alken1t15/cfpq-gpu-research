@@ -1,0 +1,780 @@
+{
+  "tasks": [
+    {
+      "graph": "generations",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "ddcc31e3074129ca748d9efd3b0de7f861131e9c4cb2257770d379cd10c3f0ad",
+      "expected": 12,
+      "vertices": 129,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "536e595d900b6c101da59cbdc006ddeb65a26861e400fbd71fa5437fd8512ffb",
+      "archive_sha256": "c2242cd11869bd9296501d892a31135ab9bc40e5fcc073cb44f15e4f59c40ab9"
+    },
+    {
+      "graph": "atom",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "63bb2ad3e11391c3e6c3426f053986d29e83bb0dc60b57ceb8463771e7cb7320",
+      "expected": 6,
+      "vertices": 291,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "7c7d3a7cf5b102b725468e6956c2aa0a851761cac8a788e35fda7f447595e34b",
+      "archive_sha256": "d6ea6982ddc180009826c86c0b3f42094cbf8a95a4ac712472b03401e390c991"
+    },
+    {
+      "graph": "xz_field_sensitive_alias",
+      "category": "field_sensitive_alias",
+      "mode": "original",
+      "grammar": "vf.cnf",
+      "grammar_sha256": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0",
+      "graph_sha256": "76c32130239bbc37da820fc9463cc6b856f32be5a2592a78895256be099e4df7",
+      "expected": 205164,
+      "vertices": 2808,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "7a67ce21081b2b40f964ae51b8bcf0fb660579083908fe4f16cf5714298399e9",
+      "archive_sha256": "03a053e805d6bd892238ed617e2a3a38c023a9bb1881f36497e108e4b2184b20"
+    },
+    {
+      "graph": "unigraph_1",
+      "category": "biological_uniprot",
+      "mode": "original",
+      "grammar": "unigraph_1.cnf",
+      "grammar_sha256": "612a6318cba0f4b932d68d0ff4eaccb4891c554b237debcf7d1b268e349283b6",
+      "graph_sha256": "79aca9b390a55e6e37934864e43a2cfd36385708c7a2d865487e9232719fec4a",
+      "expected": 376578,
+      "vertices": 3082,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "47333413258f621921528f7c3ad70fc9a20dd0cae18e9326414b4de574d2cb7e",
+      "archive_sha256": "41db17fb973d0ea179401ff0ed81adc845150342dc5e2c4febe42b743483ef94"
+    },
+    {
+      "graph": "nab_field_sensitive_alias",
+      "category": "field_sensitive_alias",
+      "mode": "original",
+      "grammar": "vf.cnf",
+      "grammar_sha256": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0",
+      "graph_sha256": "58a75832cb1cb539219d0d2c2e97e3cef7056a50ad788f4730cb96142d18b3c9",
+      "expected": 262566,
+      "vertices": 3444,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "648c63a123c33f76f573ce7e101711233fe1db246964ea67e58ffcde337804ff",
+      "archive_sha256": "8cadbdc5b0e4c50cadee2bbedb236fba9c367c967f50f6b06548e471d915094f"
+    },
+    {
+      "graph": "leela_field_sensitive_alias",
+      "category": "field_sensitive_alias",
+      "mode": "original",
+      "grammar": "vf.cnf",
+      "grammar_sha256": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0",
+      "graph_sha256": "7c8d296c957a59ded18cd0123d406fc223fbd59f047796ab074e5c520a632c2e",
+      "expected": 3968276,
+      "vertices": 8090,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "77bfaaed722c9613df6fc30bc1b682bc04c3a9ec924911b72d8dae7439f5759c",
+      "archive_sha256": "b2e38020195e277f0e661770dae01be2249b20ce6cebf4956a9468b1c8b125cc"
+    },
+    {
+      "graph": "scikit-learn",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "e6d33d7ddfb5ff4c7c7e4e63e5d1efb1b4cf099406fa953d8b87b9950df91db5",
+      "expected": 217728,
+      "vertices": 11706,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "f15275d166dad36d1cded83d38ed4c1fa843c40e625a1dfa0b05384390ccb4be",
+      "archive_sha256": "f9873f549d8c2488ee0a4afc72581b2aec6f1bcd7a8ee8121d0fd1d898910fca"
+    },
+    {
+      "graph": "sphinx",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "95b1321096825675d5b16e3bde328da85a8c7fe830180c3e1f9c92432eb7469b",
+      "expected": 304084,
+      "vertices": 13431,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "0f300dff80fb13f30cad006d40c34c63e9ed3da50cb5dbfb01a747832c6a7a8e",
+      "archive_sha256": "b8498a89625fe3fa9720796f1b1046031404ef79c9b87683104f7de374a46169"
+    },
+    {
+      "graph": "pandas",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "37147edde6b9ced763fccf8ce3ea19e9c0b116ad0ade31020b1b918d94713a4c",
+      "expected": 154646,
+      "vertices": 13696,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "6641e699cf1a4c23ba1dc636b850ec2c17727ced14d14eaa97808f4bba4fff55",
+      "archive_sha256": "f1d64d46c63474edb0eadf3ceb6df32695cb32f1f462e743d9028fd0992095be"
+    },
+    {
+      "graph": "gson",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "16954a12280901923d5d95ad796fc7d6577812dfd40a84f4f049f1a18e8e6e47",
+      "expected": 56325,
+      "vertices": 14114,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91",
+      "archive_sha256": "9bf3c2d092c0dd2ea354abcaa9a5fcfe7d4a11440716f44a720829f595f660be"
+    },
+    {
+      "graph": "povray_field_sensitive_alias",
+      "category": "field_sensitive_alias",
+      "mode": "original",
+      "grammar": "vf.cnf",
+      "grammar_sha256": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0",
+      "graph_sha256": "89cc4531a2db8284ab27939fea2d12f563e7f85fab2587c5acc4df702202eb79",
+      "expected": 27219043,
+      "vertices": 15137,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "43c28c04cacc826d3c1ff52a0bf81998a154030050f17d56bb91020d99aad7a1",
+      "archive_sha256": "d11ddbb97ac461631609583f6d620227b4aadb8e2943b13a32a3cd7c8ff6f70c"
+    },
+    {
+      "graph": "x264_field_sensitive_alias",
+      "category": "field_sensitive_alias",
+      "mode": "original",
+      "grammar": "vf.cnf",
+      "grammar_sha256": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0",
+      "graph_sha256": "33769b83a789ecf7bebcd8ef5b88116ef0fdf3670a11e7c7a267536c6ab2775f",
+      "expected": 5246565,
+      "vertices": 18051,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "b008b6f1e3a58dfcfc1a1322e162b5d864aa89abf3541e61f43bf3732cca81f6",
+      "archive_sha256": "03a3e70ad69e8945ab9a29d2017dbb3b774c0621a1c088956228780abb4ce300"
+    },
+    {
+      "graph": "luindex",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "3379d959980a3f1e4b432e7b7649a5eac17548a0dfa2a9975dec4ea67e9b3b7d",
+      "expected": 9677,
+      "vertices": 18532,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d",
+      "archive_sha256": "66b6c159745460b385c8500dafe57a6145adddf6cb8c0d23397a37dddad812aa"
+    },
+    {
+      "graph": "django",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "09520726e1a5711ed68e4d9cfad89777b6b0bd5c64e09449de8b7e7c838ecaac",
+      "expected": 615946,
+      "vertices": 23749,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "e7f34379d954ed2957c6edc0e43669585aa976e89f8e80275f5f727f08ec193b",
+      "archive_sha256": "924d3ce5126b5222127d860ac101e055ce64aa39cd216ab182f0ad874a8a55c8"
+    },
+    {
+      "graph": "avrora",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "9a66c6d3c0b7ccf80be1d09291ba0f4d44161470de5bef6e7634752f93a86143",
+      "expected": 21532,
+      "vertices": 24690,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0",
+      "archive_sha256": "66b6a24618f1c637bb734c634cfe141c7f2c982dd64e194f9062c28f3244d7f4"
+    },
+    {
+      "graph": "xz",
+      "category": "context_sensitive_data_flow",
+      "mode": "original",
+      "grammar": "aa.cnf",
+      "grammar_sha256": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483",
+      "graph_sha256": "fec66a55c6a34abc13a090f60b0b78e237deb0f9045649ae508de46c53adc689",
+      "expected": 358834,
+      "vertices": 30492,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "5f7593bdbcc958b6fbe7c109df6ec961686f9fe00689f9f15d55743542c68207",
+      "archive_sha256": "9e6eb89a773d43511148a19723d70e253abf223a5e893a261be70e9c63309e28"
+    },
+    {
+      "graph": "nab",
+      "category": "context_sensitive_data_flow",
+      "mode": "original",
+      "grammar": "aa.cnf",
+      "grammar_sha256": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483",
+      "graph_sha256": "9c30012de534769eaf98f28d2986f038646a6288729b839872c65b4c03decfb1",
+      "expected": 739646,
+      "vertices": 31215,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "0d9dc4df9dc76e37d2094e1914345846267f60775d6acdcb693fc6ac8f2e0530",
+      "archive_sha256": "ad884a8f42c64a26377b61ffc792aa2ee77d5bdbebb8e312542ac775e66f5eb8"
+    },
+    {
+      "graph": "unigraph_2",
+      "category": "biological_uniprot",
+      "mode": "original",
+      "grammar": "unigraph_2.cnf",
+      "grammar_sha256": "612a6318cba0f4b932d68d0ff4eaccb4891c554b237debcf7d1b268e349283b6",
+      "graph_sha256": "cd60281f1926d18793b7b279f8016e66837225990d609e7957d38ee4b7b23dfe",
+      "expected": 39888347,
+      "vertices": 36468,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "44f8cb341205383cb07ac8460178c2fed0bd72fa96598c74c85d4f30cf6c032a",
+      "archive_sha256": "7d3a6beb667511a455683bd8bea4b26058e743b332bf2f2980e3f1c87879e81f"
+    },
+    {
+      "graph": "unigraph_3",
+      "category": "biological_uniprot",
+      "mode": "original",
+      "grammar": "unigraph_3.cnf",
+      "grammar_sha256": "612a6318cba0f4b932d68d0ff4eaccb4891c554b237debcf7d1b268e349283b6",
+      "graph_sha256": "caf0ddbd72d12d29ba568afe8dbcf0cd4917f452572e80789248f1e9c009df56",
+      "expected": 52471840,
+      "vertices": 41333,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "9cc2eca1a5980f9b16bea8689cd9fa9957075e940a14ca6821c31f8319b359a0",
+      "archive_sha256": "9f2b13946cae3106b2b0660ce0318f75227b0ee606e0822e700e29eb19458250"
+    },
+    {
+      "graph": "go_hierarchy",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "33100623553d2397cb8a1e7e47e91a813995eebdadcd96b2c20df613ae87c516",
+      "expected": 588976,
+      "vertices": 45007,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "6ef43d1cdce4ab1f84b8f9f0402d9b4bec647ae1fc673a14ae9399556bdfb1b2",
+      "archive_sha256": "0b0ce63a3e526b9807866048a05bae168dcf43f98deda9da70dba943963038e1"
+    },
+    {
+      "graph": "leela",
+      "category": "context_sensitive_data_flow",
+      "mode": "original",
+      "grammar": "aa.cnf",
+      "grammar_sha256": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483",
+      "graph_sha256": "f9475633bd22599a444583783b30f7f845087aefe73730df4ad495126700443f",
+      "expected": 662466,
+      "vertices": 47665,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "271e94317616b3cc30085c5675eb4f287311714c9f54c3fd23e1ebf3427f7d06",
+      "archive_sha256": "2550b683d6b40a170c895b349f38c05295e11ccef95c051f1cb2090cc6ffbf5f"
+    },
+    {
+      "graph": "enzyme",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_broaderTransitive.cnf",
+      "grammar_sha256": "90f58640213049adbc2e3a443b2bb7da7c392ffe7ab1a11df235853f16f4e178",
+      "graph_sha256": "cdf49050c03d2b27e4f2c3a2ee57240308ca4f07e0b961566363978eb3c937e9",
+      "expected": 14267542,
+      "vertices": 48815,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "1f9c23854356621da9800c5057f31979b29814ad12aa70537fc4606d21d52ac5",
+      "archive_sha256": "3120a81fbd11b88ae5239238640b26b33e9f43f8237028117e255c2244d50c0f"
+    },
+    {
+      "graph": "jiaozi",
+      "category": "name_resolution",
+      "mode": "original",
+      "grammar": "name_resolution.cnf",
+      "grammar_sha256": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb",
+      "graph_sha256": "59c30a29f974552c9f9a6609fb3b893d595b274b724fb29118f86e10a6598c30",
+      "expected": 14435,
+      "vertices": 54952,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "24b1669b5ce418204da175f494815517cc2abd27c3414f69485941198b68922f",
+      "archive_sha256": "cada211c12a3e287aca5a7474598a8e16a9a8e03612df30b05715892e39f9d0b"
+    },
+    {
+      "graph": "junit5",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "9c8963381de8655dab5eedaff169a133f0eee4598c376e774a07c64be93f26c6",
+      "expected": 129598,
+      "vertices": 59818,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "65b28dacc1b36cfd0aea33b0052edf5eab84b3738884df7c194669343e33cc40",
+      "archive_sha256": "033d0c1d395d86eb47ceb88368a590b25a61fd5bbd01be6eb9eee98877e5d01b"
+    },
+    {
+      "graph": "zulip",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "83246fac5987e4261017cda88b85e9d4e8e53199647f6a2739de661a78401a72",
+      "expected": 209908,
+      "vertices": 59854,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "7bfe7dcef9d461ea82d0251f7a032011e58ee66d0a6f2004a10f83d977c184da",
+      "archive_sha256": "7bad10ca09a1821a9af555bad9c1970b622d94cf7afbf335506207e127dd27a0"
+    },
+    {
+      "graph": "superset",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "e1f8ad2835ab0c4ad4476cdabf3ac1ad03fb6e937210334254c66caf22ccf55c",
+      "expected": 97460,
+      "vertices": 76348,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "5f2f0419d72160941580972b99a6bf83e0c46a529643211740fbb373415e2ed9",
+      "archive_sha256": "4d1f2f1185122b5e48c25d0b08cd6e75a060516e4e66f959b0b8d1af4f5d7edf"
+    },
+    {
+      "graph": "airflow",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "f983d38f5e491120e771391910627d42e0969c2de9e5bae2965366d50cb4b9b6",
+      "expected": 91350,
+      "vertices": 90673,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "4219a57817b91b7501768b0f144abfe07bb63c6c4c1dee554d7ccf97613610f4",
+      "archive_sha256": "a19570647a8d17ae1a8d0cb7b33c589f78a73d87bde085bdd316174667324257"
+    },
+    {
+      "graph": "x264",
+      "category": "context_sensitive_data_flow",
+      "mode": "original",
+      "grammar": "aa.cnf",
+      "grammar_sha256": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483",
+      "graph_sha256": "eb518f9bb172d1074cb6492cacf6da62031d9aeb569991a01d4b68947c1e13ee",
+      "expected": 20259480,
+      "vertices": 138702,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "cf84422ba94a83824b7e42e01f9b93325eaa36c5f0aeaf36a81ddb4b6c383e85",
+      "archive_sha256": "b0ad9bad0bc595205537444e694e4015cf3ac983ad150adeb319f7dbd0b67117"
+    },
+    {
+      "graph": "jackson",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "bd4f62bf1a71cc95b9ba84cffd1121b493342ac64668b2734373de6d65ccfc37",
+      "expected": 3108775,
+      "vertices": 149404,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "ea42cf3dccfe22781aa5eb39bd75eca91f6e67962525adfba1e96793b6a64ee6",
+      "archive_sha256": "ac2b13d8707268ff21c83c69dcdabdf7bf2a80c833e5a2e8019b220236ce467f"
+    },
+    {
+      "graph": "jsonpath",
+      "category": "name_resolution",
+      "mode": "original",
+      "grammar": "name_resolution.cnf",
+      "grammar_sha256": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb",
+      "graph_sha256": "87e1d75d8dab67fb08707ae6fe6c0f2f68f8784cf36b0b7c80bacdff72c6b7d3",
+      "expected": 59764,
+      "vertices": 185421,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19",
+      "archive_sha256": "afcd96a0be55d966cb2eeacf29fda0aa9657774223bcb8aac7be479770be6394"
+    },
+    {
+      "graph": "jython",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "255dc5165e86cb90aecaf10332bb78b3d3b55bccaa7d8a38824206ff97080560",
+      "expected": 561720,
+      "vertices": 191895,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "8d80d7e288901c6a9260f16142aa35e63064c0f55d7beec92c9910f35b18e6e8",
+      "archive_sha256": "5b77256849138a21296d12b156b302218e33ad1268869292539423ad0ab2072a"
+    },
+    {
+      "graph": "parest",
+      "category": "context_sensitive_data_flow",
+      "mode": "original",
+      "grammar": "aa.cnf",
+      "grammar_sha256": "e7c349a0723874c60e7dc22aad8f83c89eeef1c3c812c775b6abe984d6909483",
+      "graph_sha256": "13ba3769ad35f60b3d78b38860a071c8d9613fb74a8bdc077ca09b74850b7f9e",
+      "expected": 1342540,
+      "vertices": 233900,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "96029f0e6cc7f7ba6408ec5aeb7a7e793a40b2dba15c7490450f8d789ba78386",
+      "archive_sha256": "0e90568a6e661c4711094b86300282df3e2172533ef3615378d02e5bd09aa594"
+    },
+    {
+      "graph": "tradebeans",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "5187edd6a8a386b51444e399107db41ca60b7e082514902ee49aef829429ec24",
+      "expected": 696316,
+      "vertices": 439693,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "423153ac4bdff290efa7319bddb68bbcc60d861f3cffe0529322b9d2a61c2d0e",
+      "archive_sha256": "c81d3ba74d8c09fb4f304ef3abc7732840f4fb8e589d9de0e3d0988c7ab3ac43"
+    },
+    {
+      "graph": "tradesoap",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "3c1f9d91af600f9242512d5ee9a05cdce69cbc1f8055ae9ca82f9facd945f702",
+      "expected": 698567,
+      "vertices": 440680,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "d602244bd4b1f0f08d349ed24631d682ddbb81aacfc46de1925c916b13e7bcf8",
+      "archive_sha256": "b2a1f5fd81c4c5c3a7ca4ef977ff782f648e997464a9ccfc40fc96cb9e8aca01"
+    },
+    {
+      "graph": "geospecies",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_broaderTransitive.cnf",
+      "grammar_sha256": "90f58640213049adbc2e3a443b2bb7da7c392ffe7ab1a11df235853f16f4e178",
+      "graph_sha256": "a82bd070c4bb00126faaa8b125059ee990f40fca9408e0b4e3d88c84aaac0f4d",
+      "expected": 226669749,
+      "vertices": 450609,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "b52dcd6df2f8de1259b2fc4a21ada421b7c9b6dad9c50f91ec92957c885c2a7c",
+      "archive_sha256": "239cb0636526cfafc9b41c809448e813a2825c02d1908bc44ec2aedf1b520724"
+    },
+    {
+      "graph": "go",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "352412351aa64eda2076b65599aa16c971541fb7f5fc1bcd314a657111e00f53",
+      "expected": 640316,
+      "vertices": 582929,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "3088a315ee929e6ceef31e3f813003a60245e8fcf56defa1f58742ada8534a8f",
+      "archive_sha256": "27e4e5921c1cd641c03f456803af1da4d162781963ad2deac5f2298c6d54697f"
+    },
+    {
+      "graph": "apache",
+      "category": "c_alias_analysis",
+      "mode": "original",
+      "grammar": "c_alias.cnf",
+      "grammar_sha256": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8",
+      "graph_sha256": "dfcfd306f645f204399e06b94822495a750e62a47ba42e5b7a3cd5c4231117a7",
+      "expected": 92806768,
+      "vertices": 1721418,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "a9f069bcced34c2611698fce98379b8db6633979cdbcbcfdd136fbe0ca0513f8",
+      "archive_sha256": "d0171fd28bb34884e557c7f44e724de8cdbb9882d14fd4e3c49d512e8ebaf4d0"
+    },
+    {
+      "graph": "taxonomy_hierarchy",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "8187f87192bf6b4cbdab1a220a685f7e2fb966e685aa64ea8cafc6e0f38608f3",
+      "expected": 5351657,
+      "vertices": 2112625,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "7fc19e3bc5915b03b64e4e27bfdf57dc7debef8f48b6b82138af6bcd19e88eb1",
+      "archive_sha256": "ce2d82787eee5e04fffe392f4bf396fb4470a01d59fb20ad42f24f31b99c6bf9"
+    },
+    {
+      "graph": "arch",
+      "category": "c_alias_analysis",
+      "mode": "original",
+      "grammar": "c_alias.cnf",
+      "grammar_sha256": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8",
+      "graph_sha256": "8f6668c637f2520383c02a632bffacadb6d9989c9733056e349a2f42bbf27740",
+      "expected": 5339563,
+      "vertices": 3448422,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "11f1b3571c8f25e14e2afe2079ea30e32a41e3f6a34c90db5471f4e40703b295",
+      "archive_sha256": "6044f0a0fbef2168cddab9e576c0caa69857efa87f679268002daab3c455f4de"
+    },
+    {
+      "graph": "taxonomy",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "23a0bada5695972b521937cece0d34f88456b7af28b990f3b97efe92f6833d74",
+      "expected": 151706,
+      "vertices": 5728398,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "3e0d79bcb4f89bf06753cf430ba2b7f49dc8fc7d31de518db3547cd4b410cc58",
+      "archive_sha256": "0d168f3c76983b6a20bc3b732087aba08b92923140a93e2a6fec2a69b88874c9"
+    },
+    {
+      "graph": "gson",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "16954a12280901923d5d95ad796fc7d6577812dfd40a84f4f049f1a18e8e6e47",
+      "expected": 56325,
+      "vertices": 14114,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91",
+      "archive_sha256": "9bf3c2d092c0dd2ea354abcaa9a5fcfe7d4a11440716f44a720829f595f660be"
+    },
+    {
+      "graph": "luindex",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "3379d959980a3f1e4b432e7b7649a5eac17548a0dfa2a9975dec4ea67e9b3b7d",
+      "expected": 9677,
+      "vertices": 18532,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d",
+      "archive_sha256": "66b6c159745460b385c8500dafe57a6145adddf6cb8c0d23397a37dddad812aa"
+    },
+    {
+      "graph": "avrora",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "9a66c6d3c0b7ccf80be1d09291ba0f4d44161470de5bef6e7634752f93a86143",
+      "expected": 21532,
+      "vertices": 24690,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0",
+      "archive_sha256": "66b6a24618f1c637bb734c634cfe141c7f2c982dd64e194f9062c28f3244d7f4"
+    },
+    {
+      "graph": "junit5",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "9c8963381de8655dab5eedaff169a133f0eee4598c376e774a07c64be93f26c6",
+      "expected": 129598,
+      "vertices": 59818,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "65b28dacc1b36cfd0aea33b0052edf5eab84b3738884df7c194669343e33cc40",
+      "archive_sha256": "033d0c1d395d86eb47ceb88368a590b25a61fd5bbd01be6eb9eee98877e5d01b"
+    },
+    {
+      "graph": "jackson",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "bd4f62bf1a71cc95b9ba84cffd1121b493342ac64668b2734373de6d65ccfc37",
+      "expected": 3108775,
+      "vertices": 149404,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "ea42cf3dccfe22781aa5eb39bd75eca91f6e67962525adfba1e96793b6a64ee6",
+      "archive_sha256": "ac2b13d8707268ff21c83c69dcdabdf7bf2a80c833e5a2e8019b220236ce467f"
+    },
+    {
+      "graph": "jython",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "255dc5165e86cb90aecaf10332bb78b3d3b55bccaa7d8a38824206ff97080560",
+      "expected": 561720,
+      "vertices": 191895,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "8d80d7e288901c6a9260f16142aa35e63064c0f55d7beec92c9910f35b18e6e8",
+      "archive_sha256": "5b77256849138a21296d12b156b302218e33ad1268869292539423ad0ab2072a"
+    },
+    {
+      "graph": "tradebeans",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "5187edd6a8a386b51444e399107db41ca60b7e082514902ee49aef829429ec24",
+      "expected": 696316,
+      "vertices": 439693,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "423153ac4bdff290efa7319bddb68bbcc60d861f3cffe0529322b9d2a61c2d0e",
+      "archive_sha256": "c81d3ba74d8c09fb4f304ef3abc7732840f4fb8e589d9de0e3d0988c7ab3ac43"
+    },
+    {
+      "graph": "tradesoap",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "3c1f9d91af600f9242512d5ee9a05cdce69cbc1f8055ae9ca82f9facd945f702",
+      "expected": 698567,
+      "vertices": 440680,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "d602244bd4b1f0f08d349ed24631d682ddbb81aacfc46de1925c916b13e7bcf8",
+      "archive_sha256": "b2a1f5fd81c4c5c3a7ca4ef977ff782f648e997464a9ccfc40fc96cb9e8aca01"
+    },
+    {
+      "graph": "apache",
+      "category": "c_alias_analysis",
+      "mode": "rewritten",
+      "grammar": "c_alias_muravev2024.cnf",
+      "grammar_sha256": "cdd206f8bb1890693a897543e335720758f23f5b27f257bf5a8f5f131907c342",
+      "graph_sha256": "dfcfd306f645f204399e06b94822495a750e62a47ba42e5b7a3cd5c4231117a7",
+      "expected": 92806768,
+      "vertices": 1721418,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "a9f069bcced34c2611698fce98379b8db6633979cdbcbcfdd136fbe0ca0513f8",
+      "archive_sha256": "d0171fd28bb34884e557c7f44e724de8cdbb9882d14fd4e3c49d512e8ebaf4d0"
+    },
+    {
+      "graph": "arch",
+      "category": "c_alias_analysis",
+      "mode": "rewritten",
+      "grammar": "c_alias_muravev2024.cnf",
+      "grammar_sha256": "cdd206f8bb1890693a897543e335720758f23f5b27f257bf5a8f5f131907c342",
+      "graph_sha256": "8f6668c637f2520383c02a632bffacadb6d9989c9733056e349a2f42bbf27740",
+      "expected": 5339563,
+      "vertices": 3448422,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "11f1b3571c8f25e14e2afe2079ea30e32a41e3f6a34c90db5471f4e40703b295",
+      "archive_sha256": "6044f0a0fbef2168cddab9e576c0caa69857efa87f679268002daab3c455f4de"
+    }
+  ],
+  "options": {
+    "standard": "all",
+    "block": "all,block"
+  },
+  "sha256": {
+    "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+    "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+    "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+    "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+    "libcubool.so": "28f5e71927eeccff4e602f75cc1f950d5567cd82be6ab7589ca048bab0bbd022",
+    "cfra": "072feed30122857bbb1994e69db88c9000b356d4579b162e5fd94b657db24208",
+    "cfra-pairs": "18451a6b7c4f9f93c7ace1638564aaa1aa675895e8c6abf906011298d269bba7"
+  },
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "threads": 4,
+  "repeats": 5,
+  "warmup": 0,
+  "timeout": 300,
+  "vram": "verification only",
+  "runner": "4a97ef3f59b6b2e764dcb4b07f3358e77210e53c57e7b267d89ce7a2d7521815"
+}

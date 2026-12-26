@@ -38,7 +38,9 @@ python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --ver
 
 В исследовательской сборке CFG_bench принимает на GPU `-e`, `-f`, `-l` и `-b`. В скрипте им соответствует `--gpu-options empty,format,lazy,block`. Для добавления трёх новых опций к штатным 12 используйте `--gpu-options all,format,lazy,block`. Нужна [сборка из исходников](docs/RUN_FLPQ.md#своя-сборка) этой ветки.
 
-[Текущая версия CUDA и результаты](experiments/2026-12-26-device-products/README.md) · [Первый вариант переноса флагов FastMatrix](experiments/2026-12-26-fastmatrix-flags/README.md)
+В [сравнении на 40 графах](experiments/2026-12-26-block-catalog/README.md) включение `block` сократило сумму средних на исходных грамматиках на 0,65%. На семи завершённых задачах с переписанной грамматикой время выросло на 5,54%. По умолчанию опция выключена.
+
+[Чтение входов без копий](experiments/2026-12-26-borrow-inputs/README.md) · [Операции CUDA и cuBool](experiments/2026-12-26-device-products/README.md) · [Первый вариант переноса флагов FastMatrix](experiments/2026-12-26-fastmatrix-flags/README.md)
 
 [Грамматики, флаги, измерение памяти и полный перебор](experiments/2026-12-26-cfg/README.md). Для воспроизведения старой серии с файлами CFG_bench добавьте `--grammar-source cfg`. По умолчанию обе версии берутся из архива графа FLPQ.
 

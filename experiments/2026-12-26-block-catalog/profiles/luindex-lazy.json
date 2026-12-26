@@ -1,0 +1,55 @@
+{
+  "cudaMalloc": 137,
+  "cudaFree": 137,
+  "cudaStreamSynchronize": 2350,
+  "cudaDeviceSynchronize": 189,
+  "cudaMemcpy": 122,
+  "cudaMemcpyAsync": 1433,
+  "cudaLaunchKernel": 6560,
+  "H2D": {
+    "count": 142,
+    "bytes": 5468964
+  },
+  "D2H": {
+    "count": 1399,
+    "bytes": 2813576
+  },
+  "D2D": {
+    "count": 14,
+    "bytes": 665528
+  },
+  "device_alloc_peak_bytes": 9322932,
+  "device_alloc_final_bytes": 0,
+  "gather": 0,
+  "pack": 0,
+  "store": 0,
+  "OptionStats": [
+    0,
+    200,
+    0,
+    0
+  ],
+  "DeltaTransfers": [
+    39
+  ],
+  "RowFallbacks": [
+    0
+  ],
+  "classify": {
+    "calls": 513,
+    "ns": 2634143
+  },
+  "pack_kernel": {
+    "calls": 0,
+    "ns": 0
+  },
+  "merge_count": {
+    "calls": 37,
+    "ns": 164128
+  },
+  "all_kernels": {
+    "calls": 6560,
+    "ns": 40436631
+  },
+  "pairs": 9677
+}

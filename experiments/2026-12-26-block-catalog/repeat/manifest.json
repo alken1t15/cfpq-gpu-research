@@ -1,0 +1,75 @@
+{
+  "tasks": [
+    {
+      "graph": "atom",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "63bb2ad3e11391c3e6c3426f053986d29e83bb0dc60b57ceb8463771e7cb7320",
+      "expected": 6,
+      "vertices": 291,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "7c7d3a7cf5b102b725468e6956c2aa0a851761cac8a788e35fda7f447595e34b",
+      "archive_sha256": "d6ea6982ddc180009826c86c0b3f42094cbf8a95a4ac712472b03401e390c991"
+    },
+    {
+      "graph": "superset",
+      "category": "data_provenance",
+      "mode": "original",
+      "grammar": "prov_derivation.cnf",
+      "grammar_sha256": "b7ad8fee8844fd12bf34deb03f362a166803f166752f2ad91607c2035cca7cba",
+      "graph_sha256": "e1f8ad2835ab0c4ad4476cdabf3ac1ad03fb6e937210334254c66caf22ccf55c",
+      "expected": 97460,
+      "vertices": 76348,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "5f2f0419d72160941580972b99a6bf83e0c46a529643211740fbb373415e2ed9",
+      "archive_sha256": "4d1f2f1185122b5e48c25d0b08cd6e75a060516e4e66f959b0b8d1af4f5d7edf"
+    },
+    {
+      "graph": "jsonpath",
+      "category": "name_resolution",
+      "mode": "original",
+      "grammar": "name_resolution.cnf",
+      "grammar_sha256": "8b8b23cb9c9bf86cc7a5a1a713bf5b88930ec8fc46f42ce427e86a6b58e33ebb",
+      "graph_sha256": "87e1d75d8dab67fb08707ae6fe6c0f2f68f8784cf36b0b7c80bacdff72c6b7d3",
+      "expected": 59764,
+      "vertices": 185421,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "424141a1576a9e681b72c4f5aacefce350befa831a7580eace2b96c71daf5e19",
+      "archive_sha256": "afcd96a0be55d966cb2eeacf29fda0aa9657774223bcb8aac7be479770be6394"
+    }
+  ],
+  "options": {
+    "standard": "all",
+    "block": "all,block"
+  },
+  "sha256": {
+    "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+    "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+    "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+    "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+    "libcubool.so": "28f5e71927eeccff4e602f75cc1f950d5567cd82be6ab7589ca048bab0bbd022",
+    "cfra": "072feed30122857bbb1994e69db88c9000b356d4579b162e5fd94b657db24208",
+    "cfra-pairs": "18451a6b7c4f9f93c7ace1638564aaa1aa675895e8c6abf906011298d269bba7"
+  },
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "threads": 4,
+  "repeats": 5,
+  "warmup": 0,
+  "timeout": 300,
+  "vram": "verification only",
+  "runner": "4a97ef3f59b6b2e764dcb4b07f3358e77210e53c57e7b267d89ce7a2d7521815"
+}

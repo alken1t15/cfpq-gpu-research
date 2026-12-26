@@ -1,0 +1,40 @@
+none 344 OptionStats: 0 0 0 0
+empty 344 OptionStats: 0 0 0 0
+format 344 OptionStats: 6 0 0 0
+empty,format 344 OptionStats: 6 0 0 0
+lazy 344 OptionStats: 0 4 0 0
+empty,lazy 344 OptionStats: 0 4 0 0
+format,lazy 344 OptionStats: 6 4 0 0
+empty,format,lazy 344 OptionStats: 6 4 0 0
+block 344 OptionStats: 0 0 3 34
+empty,block 344 OptionStats: 0 0 3 34
+format,block 344 OptionStats: 6 0 3 34
+empty,format,block 344 OptionStats: 6 0 3 34
+lazy,block 344 OptionStats: 0 4 10 48
+empty,lazy,block 344 OptionStats: 0 4 10 48
+format,lazy,block 344 OptionStats: 4 4 10 48
+empty,format,lazy,block 344 OptionStats: 4 4 10 48
+borrow 344 OptionStats: 0 0 0 0
+empty,borrow 344 OptionStats: 0 0 0 0
+format,borrow 344 OptionStats: 6 0 0 0
+empty,format,borrow 344 OptionStats: 6 0 0 0
+lazy,borrow 344 OptionStats: 0 4 0 0
+empty,lazy,borrow 344 OptionStats: 0 4 0 0
+format,lazy,borrow 344 OptionStats: 6 4 0 0
+empty,format,lazy,borrow 344 OptionStats: 6 4 0 0
+block,borrow 344 OptionStats: 0 0 3 34
+empty,block,borrow 344 OptionStats: 0 0 3 34
+format,block,borrow 344 OptionStats: 6 0 3 34
+empty,format,block,borrow 344 OptionStats: 6 0 3 34
+lazy,block,borrow 344 OptionStats: 0 4 10 48
+empty,lazy,block,borrow 344 OptionStats: 0 4 10 48
+format,lazy,block,borrow 344 OptionStats: 4 4 10 48
+empty,format,lazy,block,borrow 344 OptionStats: 4 4 10 48
+repeated operand 1 all exact
+repeated operand 1 borrow exact
+repeated operand 1 all,borrow exact
+repeated operand 1 all,block,lazy,format,borrow exact
+repeated operand 2 all exact
+repeated operand 2 borrow exact
+repeated operand 2 all,borrow exact
+repeated operand 2 all,block,lazy,format,borrow exact
