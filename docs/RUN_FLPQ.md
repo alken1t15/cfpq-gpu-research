@@ -60,7 +60,7 @@ export OMP_NUM_THREADS=4
 export LD_LIBRARY_PATH=/path/to/fastmatrix/local/lib
 export CFRA_BIN=/path/to/cuda-build/cfra
 ./build/cfg_bench -t -a CFL_adv -efbl -c configs/for_test.csv
-./build/cfg_bench -t -a CFRA_gpu -c configs/for_test.csv
+./build/cfg_bench -t -a CFRA_gpu --gpu-options all,middle -c configs/for_test.csv
 ```
 
 Каждый повтор требует код возврата 0, ровно один результат со статусом `[OK]` и эталонное число пар. `--verify-pairs` добавляет отдельные запуски `pairs_extractor` и диагностической CFRA через GPU-адаптер после пяти повторов. Отсортированные координаты с нулевой нумерацией кодируются двумя 32-битными беззнаковыми числами в порядке little-endian. SHA256 сравнивается с [контрольными выгрузками](../experiments/2026-12-11-cfra-architecture/fill-rows-exact.jsonl). Это проверка по сохранённым координатам. Для `taxonomy` исходная матрица эталона в архиве пуста, число пар взято из FLPQ CSV.
@@ -102,7 +102,9 @@ python3 scripts/run-flpq.py all --gpu-build "$CFRA_BUILD_DIR" --gpu-options all,
 
 Для контрольного запуска укажите `--gpu-options all` и другую выходную папку. Флаг `middle` меняет порядок вычислений для подходящих семейств рекурсивных правил внутри CFRA. Файл грамматики выбирается независимо через `--gpu-grammar`. [Результаты и условия применения](../experiments/2026-12-26-shared-middle/README.md).
 
-Без `--gpu-build` скрипт проверяет наличие локальной сборки `build/middle053`. Для неё три SHA256 должны совпасть с [манифестом](../experiments/2026-12-26-shared-middle/java/manifest.json), а режим по умолчанию равен `all,middle`. При несовпадении хешей скрипт останавливается. Если папки нет, используется скачиваемый релиз, в котором флага middle нет. Явные параметры имеют приоритет. При указании собственного `--gpu-build` без флагов действует базовый режим самой сборки.
+Без `--gpu-build` скрипт запускает `all,middle`. При наличии локальной сборки `build/middle053` он сверяет три SHA256 с [манифестом эксперимента](../experiments/2026-12-26-shared-middle/java/manifest.json) и останавливается при несовпадении. В остальных случаях скачивает [релиз CUDA 12.4](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-middle-20261226) в `data/flpq-all/runtime` и проверяет [SHA256 архива и трёх файлов](../scripts/cuda-release.json). Релиз собран из чистого дерева исходников и имеет собственные контрольные суммы. При повторном запуске проверенные файлы используются из кэша.
+
+Явный `--gpu-options` заменяет список целиком. Для собственного `--gpu-build` без флагов действует базовый режим самой сборки. После смены сборки выберите новую папку `--out`. Для `--resume` нужны прежние бинарники и параметры запуска.
 
 ### Проверки операций cuBool
 

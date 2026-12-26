@@ -8,7 +8,7 @@
 python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --verify-pairs --pdf --out data/comparison
 ```
 
-При наличии проверенной сборки `build/middle053` скрипт выбирает `all,middle`. Без неё скачивается прежний релиз. Для [нового режима на другом компьютере](docs/RUN_FLPQ.md#общее-произведение-на-gpu) соберите ветку из исходников и укажите `--gpu-build build/cuda-local --gpu-options all,middle`.
+Скрипт автоматически скачивает [CFRA и cuBool для CUDA 12.4](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-middle-20261226), проверяет SHA256 и запускает GPU с `--gpu-options all,middle`. Если уже есть проверенная локальная сборка `build/middle053`, используется она с теми же флагами. Для запуска готовой сборки компиляция CUDA не требуется.
 
 В [парном сравнении GPU](experiments/2026-12-26-shared-middle/README.md) новый режим дал точные ответы на 50 задачах из 50. На 47 задачах с ответами обоих режимов сумма средних снизилась с 204,54 до 68,51 с. Выигрыш дали переписанные грамматики Java points-to. На 40 исходных задачах разница составила +0,02%.
 
@@ -40,7 +40,9 @@ python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --ver
 
 ## Эксперименты с оптимизациями GPU
 
-В исследовательской сборке CFG_bench принимает на GPU `-e`, `-f`, `-l` и `-b`. В скрипте им соответствует `--gpu-options empty,format,lazy,block`. Для добавления трёх новых опций к штатным 12 используйте `--gpu-options all,format,lazy,block`. Нужна [сборка из исходников](docs/RUN_FLPQ.md#своя-сборка) этой ветки.
+В готовой сборке `all` включает 12 базовых оптимизаций. По умолчанию скрипт добавляет [`middle`](docs/RUN_FLPQ.md#общее-произведение-на-gpu) для повторного использования общего произведения. Чтобы измерить его вклад, запустите отдельно `--gpu-options all` и `--gpu-options all,middle` с разными каталогами `--out`.
+
+Флаги CFG_bench `-e`, `-f`, `-l` и `-b` на GPU соответствуют `--gpu-options empty,format,lazy,block`. Явный список заменяет настройки по умолчанию. Чтобы добавить три экспериментальные опции к текущему режиму, укажите `--gpu-options all,middle,format,lazy,block`.
 
 В [сравнении на 40 графах](experiments/2026-12-26-block-catalog/README.md) включение `block` сократило сумму средних на исходных грамматиках на 0,65%. На семи завершённых задачах с переписанной грамматикой время выросло на 5,54%. По умолчанию опция выключена.
 
@@ -52,7 +54,7 @@ python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --ver
 
 CFRA с CUDA и cuBool вычисляет пары вершин, между которыми есть путь из заданного контекстно-свободного языка. Для сравнения с FastMatrix обе реализации запускаются через [CFG_bench](https://github.com/homka122/CFG_bench/tree/ce2a4ca34fe3ed37ec0ba7037ebf251e5e84667a) на одном графе и одной грамматике.
 
-[Отчёт на 40 графах](reports/cfpq-flpq-2026-12-23.pdf) · [Условия отчёта](experiments/2026-12-11-cfra-architecture/flpq-20261223.md) · [CUDA-сборка](https://github.com/alken1t15/cfpq-gpu-research/releases/tag/cfra-cuda124-solver-20261223) · [Адаптер](scripts/cfg-bench-cfra-gpu.patch) · [Исходники CFRA и cuBool](src/cfra)
+[Результаты на 40 графах](experiments/2026-12-26-shared-middle/README.md) · [Архивный отчёт от 23 декабря](reports/cfpq-flpq-2026-12-23.pdf) · [Адаптер](scripts/cfg-bench-cfra-gpu.patch) · [Исходники CFRA и cuBool](src/cfra)
 
 ## Быстрый старт
 

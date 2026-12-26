@@ -26,9 +26,9 @@ contents["README.txt"] = b"""CFRA + cuBool, CUDA 12.4, sm_86, Linux x86_64
 Keep the directory layout. Check with sha256sum -c SHA256SUMS.
 Use cfra for measurements and cfra-pairs only to export CFRA_PAIRS.
 From the research repository (after installing CFG_bench):
-python3 scripts/run-flpq.py benchmark --graph atom --gpu-build /path/to/this/directory --out data/run-01
+python3 scripts/run-flpq.py benchmark --graph atom --gpu-build /path/to/this/directory --gpu-options all,middle --out data/run-01
 Standalone:
-./cfra --algo incremental --solver-time --cfg-bench-input --graph graph.g --grammar grammar.cnf
+./cfra --algo incremental --gpu-options all,middle --solver-time --cfg-bench-input --graph graph.g --grammar grammar.cnf
 """
 with archive.open("xb") as dst, gzip.GzipFile(filename="", fileobj=dst, mode="wb", mtime=0) as zipped:
     with tarfile.open(fileobj=zipped, mode="w") as tar:

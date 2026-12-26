@@ -28,6 +28,7 @@ sha = IMPORTER["sha256"]
 LIBRARY = Path("cuBool/cubool/libcubool.so")
 CFG = CPU / ("CFG_bench-cfra-" + sha(PATCH)[:12])
 LIB = CPU / "local/lib"
+DEFAULT_GPU_OPTIONS = "all,middle"
 
 
 def fetch(url, target, expected):
@@ -45,7 +46,7 @@ def fetch(url, target, expected):
 
 
 def select_runtime(args):
-    """Prefer the measured local bundle. An explicit path always wins."""
+    """Use the same plan for measured and released builds. Respect explicit paths."""
     if args.gpu_build is not None:
         return
     local = ROOT / "build/middle053"
@@ -63,11 +64,11 @@ def select_runtime(args):
                 if not (local / name).is_file() or sha(local / name) != hashes[name.name]:
                     raise ValueError(f"Local GPU build mismatch: {name}. Specify --gpu-build explicitly.")
             args.gpu_build = local
-            if args.gpu_options is None:
-                args.gpu_options = pins["options"]["middle"]
-            print(f"GPU: {local.name}, --gpu-options {args.gpu_options}", flush=True)
-            return
-    args.gpu_build = runtime()
+    if args.gpu_build is None:
+        args.gpu_build = runtime()
+    if args.gpu_options is None:
+        args.gpu_options = DEFAULT_GPU_OPTIONS
+    print(f"GPU: {args.gpu_build.name}, --gpu-options {args.gpu_options}", flush=True)
 
 
 def runtime():

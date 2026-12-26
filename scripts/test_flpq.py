@@ -13,6 +13,20 @@ import flpq_runtime as rt
 
 
 class TestPlan(unittest.TestCase):
+    def test_release_plan_and_overrides(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(rt, "ROOT", Path(temp)), \
+                patch.object(rt, "runtime", return_value=Path("release")) as download:
+            for selected in (None, "none", "all", "all,block"):
+                args = SimpleNamespace(gpu_build=None, gpu_options=selected, resume=False)
+                rt.select_runtime(args)
+                self.assertEqual((args.gpu_build, args.gpu_options),
+                                 (Path("release"), selected or "all,middle"))
+            download.reset_mock()
+            args = SimpleNamespace(gpu_build=Path("custom"), gpu_options=None)
+            rt.select_runtime(args)
+            self.assertIsNone(args.gpu_options)
+            download.assert_not_called()
+
     def test_pinned_local_gpu(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(rt, "ROOT", Path(temp)), \
                 patch.object(rt, "runtime", return_value=Path("release")):
@@ -42,7 +56,7 @@ class TestPlan(unittest.TestCase):
             args.resume = True
             (args.out / "manifest.json").write_text(json.dumps({"sha256": {"gpu": {"cfra": "other"}}}))
             rt.select_runtime(args)
-            self.assertEqual((args.gpu_build, args.gpu_options), (Path("release"), None))
+            self.assertEqual((args.gpu_build, args.gpu_options), (Path("release"), "all,middle"))
 
     def test_shared_flags(self):
         names = ["empty", "format", "lazy", "block"]
