@@ -9,6 +9,8 @@
 struct IncrementalOptions {
     bool empty, batch, prefix, share, factor, compact, delta, reuse, project, support, witness, disjoint;
 
+    // Keep the original sweep and default plan stable for reproducibility.
+    bool format = false, lazy = false, block = false;
     static constexpr std::array names = {"empty", "batch", "prefix", "share", "factor", "compact",
                                          "delta", "reuse", "project", "support", "witness", "disjoint"};
 
@@ -22,19 +24,27 @@ struct IncrementalOptions {
     }
 
     static IncrementalOptions parse(std::string_view list) {
-        if (list == "all") return from_mask((1u << names.size()) - 1);
+        constexpr unsigned defaults = (1u << names.size()) - 1;
+        constexpr unsigned format_bit = defaults + 1, lazy_bit = format_bit << 1, block_bit = lazy_bit << 1;
         if (list == "none") return {};
         unsigned mask = 0;
         for (;;) {
             auto end = list.find(',');
             auto name = list.substr(0, end);
-            unsigned bit = 0;
+            unsigned bit = name == "all" ? defaults : name == "format" ? format_bit :
+                           name == "lazy" ? lazy_bit : name == "block" ? block_bit : 0;
             for (size_t i = 0; i < names.size(); ++i)
                 if (name == names[i]) bit = 1u << i;
             if (!bit || (mask & bit))
                 throw std::invalid_argument("Unknown or duplicate GPU option: " + std::string(name));
             mask |= bit;
-            if (end == list.npos) return from_mask(mask);
+            if (end == list.npos) {
+                auto selected = from_mask(mask);
+                selected.format = mask & format_bit;
+                selected.lazy = mask & lazy_bit;
+                selected.block = mask & block_bit;
+                return selected;
+            }
             list.remove_prefix(end + 1);
         }
     }

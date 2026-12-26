@@ -1,5 +1,6 @@
 """Offline regression tests for the CFG_bench launcher (no GPU or graph archives)."""
 from pathlib import Path
+from types import SimpleNamespace
 import os
 import sys
 import tempfile
@@ -10,6 +11,19 @@ import flpq_runtime as rt
 
 
 class TestPlan(unittest.TestCase):
+    def test_shared_flags(self):
+        names = ["empty", "format", "lazy", "block"]
+        for mask in range(1, 16):
+            selected = [i for i in range(4) if mask & (1 << i)]
+            args = SimpleNamespace(gpu_options=",".join(names[i] for i in selected), vram=False)
+            self.assertEqual(bench.adapter_flags(args, "gpu")[-1], "-" + "".join("eflb"[i] for i in selected))
+            self.assertEqual(bench.adapter_flags(args, "cpu")[-1], "-efbl")
+        args = SimpleNamespace(gpu_options="all,format,lazy,block", vram=True)
+        self.assertEqual(bench.adapter_flags(args, "gpu")[-3:], ["--gpu-options", args.gpu_options, "--vram"])
+        args.gpu_options = "lazy,lazy"
+        with self.assertRaises(ValueError):
+            bench.adapter_flags(args, "gpu")
+
     def test_catalog(self):
         cases = rt.select([])
         self.assertEqual(len(cases), 40)

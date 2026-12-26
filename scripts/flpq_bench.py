@@ -15,6 +15,7 @@ from uuid import uuid4
 from flpq_runtime import EXP, LIBRARY, PATCH, ROOT, sha
 
 REPEATS = 5
+SHARED_FLAGS = {"empty": "e", "format": "f", "lazy": "l", "block": "b"}
 FLAGS = {"cpu": ["-t", "-a", "CFL_adv", "-efbl"], "gpu": ["-t", "-a", "CFRA_gpu"]}
 REWRITES = {"java_points_to.cnf": "java_points_to_rewritten.cnf",
             "c_alias.cnf": "c_alias_rewritten.cnf"}
@@ -144,6 +145,9 @@ def binaries(args, sides):
             if args.vram or args.gpu_options is not None:
                 require("--gpu-options" in usage and "--gpu-options" in help_text,
                         "Build CFRA and CFG_bench from source for GPU options or VRAM sampling")
+            if set((args.gpu_options or "").split(",")) & {"format", "lazy", "block"}:
+                require("format,lazy,block" in usage and "format,lazy,block" in help_text,
+                        "Rebuild CFRA and CFG_bench from this branch for -f, -l and -b")
             hashes["cfra"] = sha(cfra)
             if args.verify_pairs:
                 linked(args.gpu_export, env, args.gpu_build / LIBRARY.parent, ["libcubool.so"])
@@ -178,8 +182,10 @@ def hardware(sides):
 def adapter_flags(args, side):
     flags = FLAGS[side].copy()
     if side == "gpu":
-        if args.gpu_options == "empty":
-            flags.append("-e")
+        selected = (args.gpu_options or "").split(",")
+        if all(name in SHARED_FLAGS for name in selected):
+            require(len(set(selected)) == len(selected), "Duplicate shared GPU flag")
+            flags.append("-" + "".join(SHARED_FLAGS[name] for name in selected))
         elif args.gpu_options is not None:
             flags.extend(["--gpu-options", args.gpu_options])
         if args.vram:

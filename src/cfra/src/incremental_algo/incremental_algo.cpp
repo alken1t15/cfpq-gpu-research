@@ -1,5 +1,8 @@
 #include "incremental_algo.hpp"
 #include "compact_products.hpp"
+#include "product_options.hpp"
+#include <cstdlib>
+#include <iostream>
 #include "matrix_store.hpp"
 
 #include <cubool/cubool.h>
@@ -597,8 +600,27 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     };
     std::unordered_map<cuBool_Matrix, size_t> by_right;
     std::vector<SharedRight> groups;
-    const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
+    product_options::Stats stats;
+    product_options::Blocks blocks;
+    MatrixStore tail(n);
+    const auto materialize = [&](const std::string& nt) {
+        if (!tail.get(nt)) return;
+        auto sum = compact_products::matrix(n, n);
+        CB_CHECK(cuBool_Matrix_EWiseAdd(sum.get(), M.get(nt), tail.get(nt),
+                 options.disjoint ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO));
+        M.replace(nt, sum.release());
+        tail.replace(nt, nullptr);
+    };
+    const auto single_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
                                       cuBool_Matrix right, cuBool_Index left_nnz) {
+        if (options.format && left_nnz >= 64) {
+            const auto right_nnz = product_options::count(right);
+            if (right_nnz && right_nnz <= left_nnz / 4) {
+                product_options::column_product(tmp, symbol, left, right);
+                ++stats.reversed;
+                return;
+            }
+        }
         if (!options.batch || left_nnz > 2048 || left_nnz > n / 128 || n > (1u << 18) - 9) {
             CB_CHECK(cuBool_MxM(tmp.get_ensure(symbol), left, right, CUBOOL_HINT_ACCUMULATE));
             tmp.invalidate(symbol);
@@ -609,7 +631,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             groups.push_back({right, {}});
         groups[it->second].products.push_back({&symbol, left});
     };
+    const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
+                                      cuBool_Matrix right, cuBool_Index left_nnz) {
+        if (options.block && blocks.queue(n, symbol, {left, right, left_nnz, product_options::count(right)}))
+            return;
+        single_product(tmp, symbol, left, right, left_nnz);
+    };
     const auto finish_phase = [&](MatrixStore& tmp) {
+        if (options.block) blocks.finish(tmp, stats, single_product);
         // The operands belong to M and DM. All writes are unions into tmp.
         // Finish reading this version of M before merging or releasing a delta.
         constexpr size_t limit = CUBOOL_MXM_SHARED_RIGHT_LIMIT;
@@ -656,6 +685,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             flush(false);
         groups.clear();
         by_right.clear();
+        if (options.block) blocks.clear();
     };
 
     auto witnesses = start_relation_only && options.witness ? plan_witnesses(grammar, graph, complex_rules, chains, compact.groups)
@@ -732,6 +762,8 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             }
 
             schedule_product(tmp, a, mb, dmc, M.nvals_of(b));
+            if (options.lazy && tail.get(b))
+                schedule_product(tmp, a, tail.get(b), dmc, tail.nvals_of(b));
         }
         finish_phase(tmp);
         for (auto& group : compact.groups)
@@ -745,7 +777,26 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix ma = M.get(nt);
             if (!dm || !ma) continue;
 
-            cuBool_Index old_nv = M.nvals_of(nt);
+            // Only later deltas are disjoint from all previously stored chunks.
+            // Keep at most one small tail. Neither phase may mutate its operands.
+            if (options.lazy && iter > 1 && !DM.is_empty(nt)) {
+                if (DM.nvals_of(nt) + uint64_t(tail.nvals_of(nt)) <= M.nvals_of(nt) / 4) {
+                    if (tail.get(nt)) {
+                        auto sum = compact_products::matrix(n, n);
+                        CB_CHECK(cuBool_Matrix_EWiseAdd(sum.get(), tail.get(nt), dm,
+                                 options.disjoint ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO));
+                        tail.replace(nt, sum.release());
+                    } else {
+                        cuBool_Matrix copy = nullptr;
+                        CB_CHECK(cuBool_Matrix_Duplicate(dm, &copy));
+                        tail.replace(nt, copy);
+                    }
+                    ++stats.deferred;
+                    continue;
+                }
+                materialize(nt);
+                ma = M.get(nt);
+            }
 
             cuBool_Matrix merged;
             CB_CHECK(cuBool_Matrix_New(&merged, n, n));
@@ -754,7 +805,6 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, hints));
             M.replace(nt, merged);
 
-            cuBool_Index new_nv = M.nvals_of(nt);
         }
 
         bool columns_ready = false;
@@ -787,6 +837,8 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             }
 
             schedule_product(tmp, a, dmb, mc, DM.nvals_of(b));
+            if (options.lazy && tail.get(c))
+                schedule_product(tmp, a, dmb, tail.get(c), DM.nvals_of(b));
         }
         finish_phase(tmp);
         for (auto& group : compact.groups)
@@ -835,6 +887,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             }
 
             CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, t, ma, CUBOOL_HINT_NO));
+            // T \ (M union tail) = (T \ M) \ tail.
+            if (options.lazy && tail.get(nt))
+                CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, diff, tail.get(nt), CUBOOL_HINT_NO));
             cuBool_Index dnv = 0;
             CB_CHECK(cuBool_Matrix_Nvals(diff, &dnv));
             if (dnv == 0) continue;
@@ -853,6 +908,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         }
     }
 
+    if (options.lazy)
+        for (const auto& nt : grammar.nonterminals()) materialize(nt);
+
     double solver_elapsed = 0;
     if (synchronize) {
         synchronize();
@@ -861,6 +919,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     auto t1 = SolverClock::now();
     double elapsed = std::chrono::duration<double>(t1 - t0).count();
 
+    if (std::getenv("CFRA_OPTION_STATS"))
+        std::cerr << "OptionStats: " << stats.reversed << " " << stats.deferred << " "
+                  << stats.blocks << " " << stats.packed << "\n";
     CflrResult result;
     result.start_nvals  = M.nvals_of(grammar.start_symbol());
     result.total_nvals  = M.total_nvals();

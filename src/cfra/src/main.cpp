@@ -32,7 +32,7 @@ static void usage(const char* prog) {
               << "\n"
               << "Options:\n"
               << "  --algo <name>      algorithm: base | incremental | lazy (default: base)\n"
-              << "  --gpu-options LIST all, none, or comma-separated incremental options\n"
+              << "  --gpu-options LIST all (standard), none, or list including format,lazy,block\n"
               << "  --vram           sample device usage every 5 ms (CUDA only)\n"
               << "  --cpu              force CPU backend\n"
               << "  --solver-time      measure synchronized GPU solver time (incremental only)\n"

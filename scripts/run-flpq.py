@@ -51,7 +51,8 @@ def parse_args():
             cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
             cmd.add_argument("--cpu-export", type=path, help="Path to CFG_bench pairs_extractor")
         if mode in ("test", "all", "benchmark"):
-            cmd.add_argument("--gpu-options", help="all, none, or comma-separated incremental optimizations")
+            cmd.add_argument("--gpu-options", help="all (standard), none, empty,format,lazy,block (-eflb), "
+                             "or all,format,lazy,block to extend the standard plan")
             cmd.add_argument("--vram", action="store_true", help="Sample device memory every 5 ms")
             cmd.add_argument("--cfg", type=path, default=rt.CFG, help="CFG_bench checkout with build/cfg_bench")
             cmd.add_argument("--gpu-cfg", type=path, help="Separate patched checkout (defaults to --cfg)")
