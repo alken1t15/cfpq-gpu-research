@@ -9,6 +9,49 @@ import flpq_bench as bench
 import flpq_runtime as rt
 
 
+# Preserve CFG_bench's four letters. The other aliases belong to this launcher.
+GPU_BASE = {
+    "empty": bench.SHARED_FLAGS["empty"], "batch": "B", "prefix": "p", "share": "s",
+    "factor": "F", "compact": "c", "delta": "d", "reuse": "r", "project": "P",
+    "support": "S", "witness": "w", "disjoint": "D",
+}
+GPU_SHORT = {"all": "A", "none": "n", **GPU_BASE, **bench.SHARED_FLAGS,
+             "middle": "m", "borrow": "R"}
+
+
+def gpu_arguments(cmd):
+    group = cmd.add_argument_group(
+        "GPU optimizations",
+        "Combine letters (-efbl or -Am) OR use --gpu-options. Either form replaces the GPU plan. "
+        "CPU always uses -efbl. Automatic GPU builds default to -Am (all,middle).")
+    group.add_argument("--gpu-options", metavar="LIST", help="Comma-separated names, e.g. all,middle,block")
+    for name, letter in GPU_SHORT.items():
+        group.add_argument("-" + letter, dest="gpu_short", action="append_const", const=name,
+                           help={"all": "all (12 base options)", "none": "none (use alone)"}.get(name, name))
+
+
+def gpu_selection(parser, args):
+    if args.gpu_short and args.gpu_options is not None:
+        parser.error("Choose either short GPU flags or --gpu-options, not both")
+    if not args.gpu_short and args.gpu_options is None:
+        return None
+    names = args.gpu_short or args.gpu_options.split(",")
+    if names == ["sweep"]:
+        parser.error("Use scripts/sweep-flpq.py for the in-process factorial experiment")
+    if "none" in names and len(names) != 1:
+        parser.error("Use -n (none) alone")
+    seen = set()
+    for name in names:
+        if name not in GPU_SHORT:
+            parser.error(f"Unknown GPU option: {name!r}")
+        if name in seen:
+            parser.error(f"Duplicate GPU option: {name}")
+        if "all" in names and name in GPU_BASE:
+            parser.error(f"-A (all) already includes {name}")
+        seen.add(name)
+    return ",".join(names)
+
+
 def positive(text):
     value = int(text)
     if value < 1:
@@ -20,7 +63,7 @@ def path(text):
     return Path(text).expanduser().resolve()
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     for mode, help_text in (
@@ -51,10 +94,7 @@ def parse_args():
             cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
             cmd.add_argument("--cpu-export", type=path, help="Path to CFG_bench pairs_extractor")
         if mode in ("test", "all", "benchmark"):
-            cmd.add_argument("--gpu-options", help=f"Default for automatic builds: {rt.DEFAULT_GPU_OPTIONS}. "
-                             "Also accepts all (12 standard options), none, empty,format,lazy,block (-eflb), "
-                             "all,format,lazy,block, all,borrow (immutable initial labels) "
-                             "or all,middle (shared matrix products)")
+            gpu_arguments(cmd)
             cmd.add_argument("--vram", action="store_true", help="Sample device memory every 5 ms")
             cmd.add_argument("--cfg", type=path, default=rt.CFG, help="CFG_bench checkout with build/cfg_bench")
             cmd.add_argument("--gpu-cfg", type=path, help="Separate patched checkout (defaults to --cfg)")
@@ -70,7 +110,9 @@ def parse_args():
             cmd.add_argument("--cmake", default="cmake", help="CMake 3.23 or newer")
         if mode == "report":
             cmd.add_argument("--run-dir", type=path, required=True, help="Directory containing summary.csv")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if hasattr(args, "gpu_short"):
+        args.gpu_options = gpu_selection(parser, args)
     args.resume = getattr(args, "resume", False)
     args.verify_pairs = getattr(args, "verify_pairs", False)
     args.gpu_grammar = getattr(args, "gpu_grammar", "both")
@@ -78,8 +120,6 @@ def parse_args():
         "rewritten" if getattr(args, "backend", None) == "cpu" else "match")
     if getattr(args, "backend", None) == "cpu" and (getattr(args, "gpu_options", None) or getattr(args, "vram", False)):
         parser.error("GPU options require a GPU backend")
-    if getattr(args, "gpu_options", None) == "sweep":
-        parser.error("Use scripts/sweep-flpq.py for the in-process factorial experiment")
     return args
 
 

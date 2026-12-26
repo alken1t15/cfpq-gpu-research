@@ -1,7 +1,9 @@
 """Offline regression tests for the CFG_bench launcher (no GPU or graph archives)."""
 from pathlib import Path
 from types import SimpleNamespace
+import io
 import os
+import runpy
 import sys
 import tempfile
 import unittest
@@ -10,6 +12,36 @@ from unittest.mock import patch
 
 import flpq_bench as bench
 import flpq_runtime as rt
+
+
+class TestGpuShortFlags(unittest.TestCase):
+    parse = staticmethod(runpy.run_path(str(rt.ROOT / "scripts/run-flpq.py"))["parse_args"])
+
+    def test_equivalent_commands(self):
+        examples = [
+            ("-Am", "all,middle"), ("-efbl", "empty,format,block,lazy"),
+            ("-e -f -b -l", "empty,format,block,lazy"), ("-A -mb", "all,middle,block"),
+            ("-AmfblR", "all,middle,format,block,lazy,borrow"), ("-n", "none"),
+            ("-eBpsFcdrPSwD", "empty,batch,prefix,share,factor,compact,delta,reuse,project,support,witness,disjoint"),
+        ]
+        for short, names in examples:
+            with self.subTest(short=short):
+                common = ["benchmark", "--out", "sample", "--vram"]
+                args = self.parse(common + short.split())
+                long = self.parse(common + ["--gpu-options", names])
+                self.assertEqual(args.gpu_options, names)
+                self.assertEqual(bench.adapter_flags(args, "gpu"), bench.adapter_flags(long, "gpu"))
+                self.assertEqual(bench.adapter_flags(args, "cpu"), ["-t", "-a", "CFL_adv", "-efbl"])
+        self.assertIsNone(self.parse(["test"]).gpu_options)
+        self.assertEqual(self.parse(["all", "-Am", "--out", "sample"]).gpu_options, rt.DEFAULT_GPU_OPTIONS)
+
+    def test_invalid_combinations(self):
+        for flags in ("-efbl --gpu-options all", "-ee", "-nA", "-Ae", "-m --backend cpu",
+                      "-z", "--gpu-options all,empty", "--gpu-options all,middle,middle"):
+            with self.subTest(flags=flags), patch("sys.stderr", new_callable=io.StringIO), \
+                    self.assertRaises(SystemExit) as error:
+                self.parse(["test"] + flags.split())
+            self.assertEqual(error.exception.code, 2)
 
 
 class TestPlan(unittest.TestCase):
