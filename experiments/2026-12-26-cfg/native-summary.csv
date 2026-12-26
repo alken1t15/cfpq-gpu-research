@@ -1,0 +1,3 @@
+category,graph,mode,grammar,expected,cpu_rss_kib,cpu_device_peak_bytes,cpu_status,cpu_ok,cpu_pairs,cpu_mean_s,cpu_stdev_s,gpu_rss_kib,gpu_device_peak_bytes,gpu_status,gpu_ok,gpu_pairs,gpu_mean_s,gpu_stdev_s
+c_alias_analysis,wc,original,c_alias.cnf,156,9460,,ok,5,exact,0.003442934,0.000070695,118072,1081606144,ok,5,exact,0.046477306,0.017334857
+c_alias_analysis,wc,rewritten,c_alias_muravev2024.cnf,156,9840,,ok,5,exact,0.001685544,0.000372616,118284,1079508992,ok,5,exact,0.034942429,0.012164298

@@ -1,0 +1,3 @@
+category,graph,mode,grammar,expected,cpu_rss_kib,cpu_device_peak_bytes,cpu_status,cpu_ok,cpu_pairs,cpu_mean_s,cpu_stdev_s,gpu_rss_kib,gpu_device_peak_bytes,gpu_status,gpu_ok,gpu_pairs,gpu_mean_s,gpu_stdev_s
+java_points_to,luindex,original,java_points_to.cnf,9677,22100,,ok,5,exact,0.258815933,0.011929013,123796,,ok,5,exact,0.235111727,0.020754141
+java_points_to,luindex,rewritten,java_points_to_muravev2024.cnf,9677,15908,,ok,5,exact,0.084498074,0.007127157,130464,,ok,5,exact,3.035861343,0.337229716

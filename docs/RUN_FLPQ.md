@@ -44,12 +44,12 @@ python3 scripts/run-flpq.py benchmark --cpu-grammar match --gpu-grammar both --v
 
 ## Грамматики и проверка
 
-[Набор задач](../experiments/2026-12-11-cfra-architecture/five-runs-cases.csv) фиксирует граф, грамматику и число пар. SHA256 каждого архива, подготовленного графа и грамматик берутся из [проверенной CPU-серии](../experiments/2026-12-11-cfra-architecture/cpu-solver-five.jsonl). Изменения общего реестра FLPQ не меняют этот набор.
+[Набор задач](../experiments/2026-12-11-cfra-architecture/five-runs-cases.csv) фиксирует граф, грамматику и число пар. Хеши графов и исходных грамматик взяты из [CPU-серии](../experiments/2026-12-11-cfra-architecture/cpu-solver-five.jsonl). Хеши готовых вариантов Муравьёва проверены в [архивах FLPQ](../experiments/2026-12-26-cfg/inventory.csv). Для воспроизведения старых замеров с файлами CFG_bench укажите `--grammar-source cfg`. Изменения общего реестра FLPQ не меняют этот набор.
 
-| Исходная грамматика | Переписанная грамматика CFG_bench | Графов |
+| Исходная грамматика | Готовая грамматика FLPQ | Графов |
 |---|---|---:|
-| `java_points_to.cnf` | `java_points_to_rewritten.cnf` | 8 |
-| `c_alias.cnf` | `c_alias_rewritten.cnf` | 2 |
+| `java_points_to.cnf` | `java_points_to_muravev2024.cnf` | 8 |
+| `c_alias.cnf` | `c_alias_muravev2024.cnf` | 2 |
 
 Выбор зависит от грамматики. Для остальных 30 графов существует одна задача. Если запрошенный файл переписанной грамматики отсутствует или изменён, скрипт останавливает серию. Указание `original` меняет только входную грамматику. Инкрементальная схема и внутренние оптимизации CFRA и cuBool сохраняются.
 

@@ -1,0 +1,53 @@
+{
+  "tasks": [
+    {
+      "graph": "wc",
+      "category": "c_alias_analysis",
+      "mode": "original",
+      "grammar": "c_alias.cnf",
+      "grammar_sha256": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8",
+      "graph_sha256": "cac6a2b62b1b9ce54e56435a6ac47061e5b2d057ab35b4551db69712e967f2f5",
+      "expected": 156,
+      "vertices": 332,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "d283b832ab74bc1323179c33f8434495d473c55d1016ad24f1e44588166969a7",
+      "archive_sha256": "7a05c79324f311369eca525b938c5f4f95f4a98719b12a108a6e19ffee8ed289"
+    }
+  ],
+  "flags": [
+    "empty",
+    "batch",
+    "prefix",
+    "share",
+    "factor",
+    "compact",
+    "delta",
+    "reuse",
+    "project",
+    "support",
+    "witness",
+    "disjoint"
+  ],
+  "seed": 4711,
+  "timeout": 7200,
+  "sha256": {
+    "gpu": {
+      "cfg_bench": "d3284f36dbb5741db948104f7c31e67a17b9ebf4484de916c25d51fb2479c49e",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "libcubool.so": "4f4581e543cad2a32b8959ae0da3d9512c670810d8126a9c54963a0040b0cf3e",
+      "cfra": "19450fb0ea6b50635aaecbcc0c02f205a2e9ec948397ce9287df36c0324eb530",
+      "cfra-pairs": "98c2eb41e5930b1ea8ab7b32a3721a03d5de162f0388b32f72036f12a7472454"
+    }
+  },
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  }
+}

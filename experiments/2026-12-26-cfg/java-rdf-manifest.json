@@ -1,0 +1,115 @@
+{
+  "schema": "cfg-bench-solver-v1",
+  "tasks": [
+    {
+      "graph": "luindex",
+      "category": "java_points_to",
+      "mode": "original",
+      "grammar": "java_points_to.cnf",
+      "grammar_sha256": "179f94c638f4f5945e33f15224d6bae8ac0c1acb03b633939d55c6983b75809a",
+      "graph_sha256": "3379d959980a3f1e4b432e7b7649a5eac17548a0dfa2a9975dec4ea67e9b3b7d",
+      "expected": 9677,
+      "vertices": 18532,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d",
+      "archive_sha256": "66b6c159745460b385c8500dafe57a6145adddf6cb8c0d23397a37dddad812aa"
+    },
+    {
+      "graph": "luindex",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "3379d959980a3f1e4b432e7b7649a5eac17548a0dfa2a9975dec4ea67e9b3b7d",
+      "expected": 9677,
+      "vertices": 18532,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d",
+      "archive_sha256": "66b6c159745460b385c8500dafe57a6145adddf6cb8c0d23397a37dddad812aa"
+    },
+    {
+      "graph": "atom",
+      "category": "rdf",
+      "mode": "original",
+      "grammar": "nested_parentheses_subClassOf_type.cnf",
+      "grammar_sha256": "ab19f87a4d750bf7e070c0d585eac383a03c5f31519d6913258d7849a1370c8e",
+      "graph_sha256": "63bb2ad3e11391c3e6c3426f053986d29e83bb0dc60b57ceb8463771e7cb7320",
+      "expected": 6,
+      "vertices": 291,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "7c7d3a7cf5b102b725468e6956c2aa0a851761cac8a788e35fda7f447595e34b",
+      "archive_sha256": "d6ea6982ddc180009826c86c0b3f42094cbf8a95a4ac712472b03401e390c991"
+    }
+  ],
+  "timers": {
+    "cpu": "adapter.run",
+    "gpu": "SolverTime"
+  },
+  "commands": {
+    "cpu": [
+      "-t",
+      "-a",
+      "CFL_adv",
+      "-efbl"
+    ],
+    "gpu": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "all"
+    ]
+  },
+  "threads": 4,
+  "timeout": 300,
+  "cpu_as_mib": 6400,
+  "repeats": 5,
+  "warmup": 0,
+  "verify_pairs": true,
+  "preflight": true,
+  "gpu_grammar": "both",
+  "cpu_grammar": "both",
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "sha256": {
+    "cpu": {
+      "cfg_bench": "d3284f36dbb5741db948104f7c31e67a17b9ebf4484de916c25d51fb2479c49e",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "pairs_extractor": "a09e34567e9bcc04b75f7203b51f83af3c6b9bf1ed0997643840de7bddfa9942"
+    },
+    "gpu": {
+      "cfg_bench": "d3284f36dbb5741db948104f7c31e67a17b9ebf4484de916c25d51fb2479c49e",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "libcubool.so": "4f4581e543cad2a32b8959ae0da3d9512c670810d8126a9c54963a0040b0cf3e",
+      "cfra": "19450fb0ea6b50635aaecbcc0c02f205a2e9ec948397ce9287df36c0324eb530",
+      "cfra-pairs": "98c2eb41e5930b1ea8ab7b32a3721a03d5de162f0388b32f72036f12a7472454"
+    }
+  },
+  "sources": {
+    "flpq_bench.py": "e20df10fc23d7af05bd6ea1f4ef2f41d083f848233ef16d1e9dd7662e4646bcc",
+    "run-flpq.py": "cbc01e1a496c4884766925c4284482987c09868b85ed84ca1599142259691cac",
+    "cfg-bench-cfra-gpu.patch": "31d64236c8fe44acd5484cd1971b8f266188601e4d4393a09090edcc20ca4238",
+    "prepare-cfg-bench.py": "795a633b23c5627df52508270fd55d875c18d88b9e5e44ab947c79a8bbc0783c",
+    "check-gpu-flpq-data.py": "4cfc7e4cd81a06a01cb7fd3735d9cdece7914bc09692666edb4afe6d0583e45f",
+    "flpq_runtime.py": "75e95dcfa6f692b84bf80d2fbb1b164285d77b2d94c9877f02a5295409391257",
+    "canonical-entries.cpp": "2c8370617cd9648843bcc91f793d78f37eef4ab48f424b97cc30b55ac66490f9"
+  }
+}

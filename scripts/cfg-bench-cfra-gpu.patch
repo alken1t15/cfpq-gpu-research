@@ -10,32 +10,16 @@ index a780b57..1cabc52 100644
  #include <GraphBLAS.h>
 diff --git a/src/adapters/adapter_CFRA_gpu.c b/src/adapters/adapter_CFRA_gpu.c
 new file mode 100644
-index 0000000..cba325e
+index 0000000..874936b
 --- /dev/null
 +++ b/src/adapters/adapter_CFRA_gpu.c
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,171 @@
 +#include "adapter_CFRA_gpu.h"
 +
 +#include "adapter_CFL_adv.h"
 +#include <LAGraphX.h>
 +#include <sys/resource.h>
 +#include <ctype.h>
-+
-+static config_row current;
-+static const char *features;
-+static bool sample_vram;
-+static size_t answer;
-+static double elapsed;
-+static long peak;
-+
-+void cfra_configure(config_row config, const char *options, bool sample) {
-+    current = config;
-+    features = options;
-+    sample_vram = sample;
-+}
-+
-+double cfra_seconds(void) { return elapsed; }
-+long cfra_peak_kb(void) { return peak; }
 +
 +#include <errno.h>
 +#include <inttypes.h>
@@ -48,6 +32,25 @@ index 0000000..cba325e
 +#include <sys/prctl.h>
 +#include <sys/wait.h>
 +#include <unistd.h>
++
++static config_row current;
++static const char *features;
++static bool sample_vram;
++static size_t answer;
++static double elapsed;
++static long peak;
++static size_t device_peak_bytes, device_samples;
++
++void cfra_configure(config_row config, const char *options, bool sample) {
++    current = config;
++    features = options;
++    sample_vram = sample;
++}
++
++double cfra_seconds(void) { return elapsed; }
++long cfra_peak_kb(void) { return peak; }
++size_t cfra_device_peak(void) { return device_peak_bytes; }
++size_t cfra_device_samples(void) { return device_samples; }
 +
 +static bool end_of_value(const char *end) {
 +    while (isspace((unsigned char)*end))
@@ -92,12 +95,17 @@ index 0000000..cba325e
 +    FILE *stream = fdopen(output[0], "r");
 +    char *line = NULL;
 +    size_t capacity = 0;
-+    bool got_seconds = false, got_pairs = false, valid = stream != NULL;
++    bool got_seconds = false, got_pairs = false, got_peak = false, valid = stream != NULL;
 +    if (stream) {
 +        while (getline(&line, &capacity, stream) != -1) {
 +            char *end;
 +            errno = 0;
-+            if (strncmp(line, "Trial: ", 7) == 0 || strncmp(line, "DevicePeakBytes: ", 17) == 0) {
++            if (strncmp(line, "DevicePeakBytes: ", 17) == 0) {
++                valid &= !got_peak && sscanf(line + 17, "%zu Samples: %zu", &device_peak_bytes,
++                                            &device_samples) == 2 && device_samples > 0;
++                got_peak = true;
++                fputs(line, stdout);
++            } else if (strncmp(line, "Trial: ", 7) == 0) {
 +                fputs(line, stdout);
 +            } else if (strncmp(line, "SolverTime: ", 12) == 0) {
 +                const char *value = line + 12;
@@ -132,8 +140,8 @@ index 0000000..cba325e
 +        return -1;
 +    }
 +    peak = usage.ru_maxrss;
-+    if (!valid || !got_seconds || !got_pairs) {
-+        fprintf(stderr, "Invalid SolverTime or #SEdges from CFRA for %s\n", config->graph);
++    if (!valid || !got_seconds || !got_pairs || sample_vram != got_peak) {
++        fprintf(stderr, "Invalid timing, memory or pair count from CFRA for %s\n", config->graph);
 +        return -1;
 +    }
 +    return 0;
@@ -156,6 +164,7 @@ index 0000000..cba325e
 +static GrB_Info run(void) {
 +    const char *binary = getenv("CFRA_BIN");
 +    answer = peak = 0;
++    device_peak_bytes = device_samples = 0;
 +    elapsed = 0;
 +    if (!binary || !*binary) {
 +        fprintf(stderr, "Set CFRA_BIN to the CFRA executable\n");
@@ -178,10 +187,10 @@ index 0000000..cba325e
 +}
 diff --git a/src/adapters/adapter_CFRA_gpu.h b/src/adapters/adapter_CFRA_gpu.h
 new file mode 100644
-index 0000000..0f755d2
+index 0000000..4058e1e
 --- /dev/null
 +++ b/src/adapters/adapter_CFRA_gpu.h
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +#pragma once
 +#include "adapter.h"
 +
@@ -189,6 +198,8 @@ index 0000000..0f755d2
 +void cfra_configure(config_row config, const char *options, bool sample);
 +double cfra_seconds(void);
 +long cfra_peak_kb(void);
++size_t cfra_device_peak(void);
++size_t cfra_device_samples(void);
 diff --git a/src/adapters/registry.c b/src/adapters/registry.c
 index 95ad365..c6cfd58 100644
 --- a/src/adapters/registry.c
@@ -218,8 +229,48 @@ index 1ade879..c36aac8 100644
  #define OPT_FORMAT (1 << 1)
  #define OPT_LAZY (1 << 2)
  #define OPT_BLOCK (1 << 3)
+diff --git a/src/result_manager.c b/src/result_manager.c
+index 3c557d2..607a005 100644
+--- a/src/result_manager.c
++++ b/src/result_manager.c
+@@ -18,7 +18,7 @@ static void _init_file_name(void) {
+
+ // Saves the result of the analysis to a csv file
+ void save_result(const char *algo_name, char *cnf_str, char *graph_str, size_t result, ssize_t max_memory_kb,
+-                 size_t time_ms) {
++                 size_t time_ms, size_t device_peak_bytes, size_t device_samples) {
+     if (!initialized) {
+         _init_file_name();
+     }
+@@ -31,10 +31,14 @@ void save_result(const char *algo_name, char *cnf_str, char *graph_str, size_t r
+     }
+
+     if (!initialized) {
+-        fprintf(file, "algo_name,cnf,graph,result,max_memory_kb,time_ms\n");
++        fprintf(file, "algo_name,cnf,graph,result,max_memory_kb,time_ms%s\n",
++                device_samples ? ",device_peak_bytes,device_samples" : "");
+         initialized = true;
+     }
+
+-    fprintf(file, "\"%s\",\"%s\",\"%s\",%zu,%zd,%zu\n", algo_name, cnf_str, graph_str, result, max_memory_kb, time_ms);
++    fprintf(file, "\"%s\",\"%s\",\"%s\",%zu,%zd,%zu", algo_name, cnf_str, graph_str, result, max_memory_kb, time_ms);
++    if (device_samples)
++        fprintf(file, ",%zu,%zu", device_peak_bytes, device_samples);
++    fputc('\n', file);
+     fclose(file);
+ }
+diff --git a/src/result_manager.h b/src/result_manager.h
+index 82242cc..428ebbc 100644
+--- a/src/result_manager.h
++++ b/src/result_manager.h
+@@ -4,4 +4,4 @@
+
+ // Saves the result of the analysis to a csv file
+ void save_result(const char *algo_name, char *cnf_str, char *graph_str, size_t result, ssize_t max_memory_kb,
+-                 size_t time_ms);
++                 size_t time_ms, size_t device_peak_bytes, size_t device_samples);
 diff --git a/src/test.c b/src/test.c
-index 9a1945a..f25eabf 100644
+index 9a1945a..a2938bc 100644
 --- a/src/test.c
 +++ b/src/test.c
 @@ -1,4 +1,5 @@
@@ -236,7 +287,18 @@ index 9a1945a..f25eabf 100644
  #define OPT_FORMAT (1 << 1)
  #define OPT_LAZY (1 << 2)
  #define OPT_BLOCK (1 << 3)
-@@ -125,6 +125,7 @@ static void print_usage(const char *program_name) {
+@@ -101,7 +101,9 @@ enum {
+     CFL_ALL_PATH_USE_CFPQ = 1002,
+     USE_START_NODES_OPTION = 1003,
+     COMPUTE_RESULTS_OPTION = 1004,
+-    USE_RANDOM_PERCENT_OPTION = 1005
++    USE_RANDOM_PERCENT_OPTION = 1005,
++    GPU_OPTIONS,
++    SAMPLE_VRAM
+ };
+
+ // the random start vertices are the same for every run
+@@ -125,6 +127,7 @@ static void print_usage(const char *program_name) {
              "  -a <algorithm>    Algorithm to use (default: " DEFAULT_ALGORITHM "; options: ",
              program_name);
      registry_print_names(stderr);
@@ -244,7 +306,7 @@ index 9a1945a..f25eabf 100644
      fprintf(stderr,
              ")\n"
              "\n"
-@@ -212,6 +213,9 @@ int main(int argc, char **argv) {
+@@ -212,6 +215,9 @@ int main(int argc, char **argv) {
      int8_t optimizations = 0;
      int opt;
      bool is_test = false;
@@ -254,25 +316,25 @@ index 9a1945a..f25eabf 100644
      bool has_test_failure = false;
      bool is_hot_enabled = false;
      bool is_bench_parse_enabled = false;
-@@ -227,6 +231,8 @@ int main(int argc, char **argv) {
+@@ -227,6 +233,8 @@ int main(int argc, char **argv) {
      AdapterMethods adapter = {0};
 
      static struct option long_options[] = {
-+        {"gpu-options", required_argument, 0, 10001},
-+        {"vram", no_argument, 0, 10002},
++        {"gpu-options", required_argument, 0, GPU_OPTIONS},
++        {"vram", no_argument, 0, SAMPLE_VRAM},
          {"hot", no_argument, 0, HOT_OPTION},
          {"bench-parse", no_argument, 0, BENCH_PARSE_OPTION},
          {"use-start-nodes", no_argument, 0, USE_START_NODES_OPTION},
-@@ -238,6 +244,8 @@ int main(int argc, char **argv) {
+@@ -238,6 +246,8 @@ int main(int argc, char **argv) {
 
      while ((opt = getopt_long(argc, argv, "eflbthr:c:a:", long_options, NULL)) != -1) {
          switch (opt) {
-+        case 10001: gpu_options = optarg; break;
-+        case 10002: sample_vram = true; break;
++        case GPU_OPTIONS: gpu_options = optarg; break;
++        case SAMPLE_VRAM: sample_vram = true; break;
          case 'e':
              optimizations |= OPT_EMPTY;
              break;
-@@ -291,6 +299,7 @@ int main(int argc, char **argv) {
+@@ -291,6 +301,7 @@ int main(int argc, char **argv) {
          case 'a':
              printf("Choosen algorithm: %s\n", optarg);
 
@@ -280,10 +342,14 @@ index 9a1945a..f25eabf 100644
              algo = registry_find(optarg);
              if (algo == NULL) {
                  fprintf(stderr, "Unknown algorithm: %s\n", optarg);
-@@ -307,6 +316,11 @@ int main(int argc, char **argv) {
+@@ -307,6 +318,15 @@ int main(int argc, char **argv) {
          }
      }
 
++    if (gpu_options && !strcmp(gpu_options, "sweep") && !is_test) {
++        fprintf(stderr, "Use -t for the factorial experiment\n");
++        return EXIT_FAILURE;
++    }
 +    if ((!is_cfra_gpu && (gpu_options || sample_vram)) ||
 +        (is_cfra_gpu && (is_bench_parse_enabled || use_start_nodes || random_percent || compute_results || use_cfpq))) {
 +        fprintf(stderr, "Incompatible adapter options\n");
@@ -292,7 +358,7 @@ index 9a1945a..f25eabf 100644
      if (compute_results && !is_test) {
          fprintf(stderr, "--compute-results works only with -t\n");
          exit(EXIT_FAILURE);
-@@ -359,7 +373,11 @@ int main(int argc, char **argv) {
+@@ -359,7 +379,11 @@ int main(int argc, char **argv) {
          printf("CONFIG: grammar: %s, graph: %s\n", config.grammar, config.graph);
          fflush(stdout);
 
@@ -305,7 +371,7 @@ index 9a1945a..f25eabf 100644
          if (is_bench_parse_enabled) {
              free_parser_result(&parser_result);
              continue;
-@@ -400,8 +418,8 @@ int main(int argc, char **argv) {
+@@ -400,8 +424,8 @@ int main(int argc, char **argv) {
              }
          }
 
@@ -316,7 +382,7 @@ index 9a1945a..f25eabf 100644
 
          bool is_hot = is_hot_enabled;
 
-@@ -422,12 +440,21 @@ int main(int argc, char **argv) {
+@@ -422,7 +446,15 @@ int main(int argc, char **argv) {
              retval = adapter.run();
  #endif
              end[j] = LAGraph_WallClockTime();
@@ -333,13 +399,7 @@ index 9a1945a..f25eabf 100644
 
              if (is_test) {
                  size_t result = 0;
-                 char status[256];
-                 if (retval != GrB_SUCCESS) {
-+                    has_test_failure = true;
-                     // outputs are not valid after a failed run, so the result is not checked
-                     has_test_failure = true;
-                     snprintf(status, sizeof(status), RED "[Failed]" RESET);
-@@ -465,7 +492,7 @@ int main(int argc, char **argv) {
+@@ -465,7 +497,7 @@ int main(int argc, char **argv) {
                  if (retval != 0) {
                      printf("\t(MSG: %s)", msg);
                  }
@@ -348,3 +408,20 @@ index 9a1945a..f25eabf 100644
 
                  TRY(adapter.free_outputs());
                  break;
+@@ -478,13 +510,14 @@ int main(int argc, char **argv) {
+                 continue;
+             }
+
+-            printf("\t%.3fs", end[j] - start[j]);
++            printf("\t%.3fs\n", end[j] - start[j]);
+             fflush(stdout);
+
+             result = adapter.get_result();
+             TRY(adapter.free_outputs());
+             save_result(algo->name, config.grammar, config.graph, result, max_memory_kb,
+-                        (size_t)((end[j] - start[j]) * 1000));
++                        (size_t)((end[j] - start[j]) * 1000),
++                        sample_vram ? cfra_device_peak() : 0, sample_vram ? cfra_device_samples() : 0);
+             // in some cases free don't change memory usage, so we need to reset it manually
+             malloc_trim(0);
+         }
