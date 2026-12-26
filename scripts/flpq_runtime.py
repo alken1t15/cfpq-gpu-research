@@ -44,6 +44,32 @@ def fetch(url, target, expected):
         download.replace(target)
 
 
+def select_runtime(args):
+    """Prefer the measured local bundle. An explicit path always wins."""
+    if args.gpu_build is not None:
+        return
+    local = ROOT / "build/middle053"
+    if local.is_dir():
+        protocol = ROOT / "experiments/2026-12-26-shared-middle/java/manifest.json"
+        pins = json.loads(protocol.read_text())
+        hashes = pins["sha256"]
+        # A release series must never be resumed with a different solver.
+        use_local = True
+        if args.resume:
+            previous = json.loads((args.out / "manifest.json").read_text())
+            use_local = previous["sha256"]["gpu"]["cfra"] == hashes["cfra"]
+        if use_local:
+            for name in (Path("cfra"), Path("cfra-pairs"), LIBRARY):
+                if not (local / name).is_file() or sha(local / name) != hashes[name.name]:
+                    raise ValueError(f"Local GPU build mismatch: {name}. Specify --gpu-build explicitly.")
+            args.gpu_build = local
+            if args.gpu_options is None:
+                args.gpu_options = pins["options"]["middle"]
+            print(f"GPU: {local.name}, --gpu-options {args.gpu_options}", flush=True)
+            return
+    args.gpu_build = runtime()
+
+
 def runtime():
     release = json.loads((ROOT / "scripts/cuda-release.json").read_text())
     build = CACHE / "runtime" / release["tag"]

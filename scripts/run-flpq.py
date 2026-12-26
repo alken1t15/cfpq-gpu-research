@@ -93,7 +93,7 @@ def configure(args, sides):
         bench.require((checkout / "build/cfg_bench").is_file() and args.lib.is_dir(),
                       f"Missing CFG_bench or libraries for {side}. Use build-cpu or all.")
     if "gpu" in sides:
-        args.gpu_build = args.gpu_build or rt.runtime()
+        rt.select_runtime(args)
         args.gpu_export = getattr(args, "gpu_export", None) or args.gpu_build / "cfra-pairs"
     args.cpu_export = getattr(args, "cpu_export", None) or args.cfg / "build/pairs_extractor"
 

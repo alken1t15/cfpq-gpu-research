@@ -5,12 +5,45 @@ import os
 import sys
 import tempfile
 import unittest
+import json
+from unittest.mock import patch
 
 import flpq_bench as bench
 import flpq_runtime as rt
 
 
 class TestPlan(unittest.TestCase):
+    def test_pinned_local_gpu(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(rt, "ROOT", Path(temp)), \
+                patch.object(rt, "runtime", return_value=Path("release")):
+            args = SimpleNamespace(gpu_build=None, gpu_options=None, resume=False, out=Path(temp))
+            rt.select_runtime(args)
+            self.assertEqual(args.gpu_build, Path("release"))
+            local = rt.ROOT / "build/middle053"
+            pins = rt.ROOT / "experiments/2026-12-26-shared-middle/java/manifest.json"
+            pins.parent.mkdir(parents=True)
+            hashes = {}
+            for name in (Path("cfra"), Path("cfra-pairs"), rt.LIBRARY):
+                path = local / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.name.encode())
+                hashes[name.name] = rt.sha(path)
+            pins.write_text(json.dumps(dict(sha256=hashes, options={"middle": "all,middle"})))
+            rt.select_runtime(args)
+            self.assertEqual(args.gpu_build, Path("release"))
+            for selected in (None, "all", "none", "all,block"):
+                args.gpu_build, args.gpu_options = None, selected
+                rt.select_runtime(args)
+                self.assertEqual((args.gpu_build, args.gpu_options), (local, selected or "all,middle"))
+            args.gpu_build, args.gpu_options = None, None
+            (local / rt.LIBRARY).write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                rt.select_runtime(args)
+            args.resume = True
+            (args.out / "manifest.json").write_text(json.dumps({"sha256": {"gpu": {"cfra": "other"}}}))
+            rt.select_runtime(args)
+            self.assertEqual((args.gpu_build, args.gpu_options), (Path("release"), None))
+
     def test_shared_flags(self):
         names = ["empty", "format", "lazy", "block"]
         for mask in range(1, 16):
