@@ -1,0 +1,9 @@
+category,graph,mode,grammar,expected,cpu_rss_kib,cpu_device_peak_bytes,cpu_status,cpu_ok,cpu_pairs,cpu_mean_s,cpu_stdev_s,gpu_rss_kib,gpu_device_peak_bytes,gpu_status,gpu_ok,gpu_pairs,gpu_mean_s,gpu_stdev_s
+java_points_to,avrora,rewritten,java_points_to_muravev2024.cnf,21532,20112,,ok,5,exact,0.146699648,0.005574391,126304,,ok,5,exact,0.209169832,0.026016489
+java_points_to,luindex,rewritten,java_points_to_muravev2024.cnf,9677,15908,,ok,5,exact,0.079849150,0.001908917,124060,,ok,5,exact,0.156893776,0.005846478
+java_points_to,tradebeans,rewritten,java_points_to_muravev2024.cnf,696316,142392,,ok,5,exact,3.786928105,0.043397646,204932,,ok,5,exact,1.938892635,0.052928767
+java_points_to,tradesoap,rewritten,java_points_to_muravev2024.cnf,698567,142816,,ok,5,exact,3.825609438,0.093284898,207416,,ok,5,exact,1.950976727,0.047999621
+java_points_to,jython,rewritten,java_points_to_muravev2024.cnf,561720,54624,,ok,5,exact,0.628267678,0.034990966,136344,,ok,5,exact,1.558563345,0.011774187
+java_points_to,gson,rewritten,java_points_to_muravev2024.cnf,56325,15768,,ok,5,exact,0.121253991,0.012388155,121716,,ok,5,exact,0.339559813,0.021926732
+java_points_to,jackson,rewritten,java_points_to_muravev2024.cnf,3108775,133728,,ok,5,exact,5.194547890,0.135177035,156168,,ok,5,exact,13.897156970,0.017023701
+java_points_to,junit5,rewritten,java_points_to_muravev2024.cnf,129598,31404,,ok,5,exact,0.378702874,0.009025504,134260,,ok,5,exact,0.833635576,0.024721027

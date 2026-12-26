@@ -1,0 +1,32 @@
+{
+  "cudaMalloc": 25869,
+  "cudaFree": 25869,
+  "cudaStreamSynchronize": 33173,
+  "cudaDeviceSynchronize": 9,
+  "cudaMemcpy": 4114,
+  "cudaMemcpyAsync": 28241,
+  "cudaLaunchKernel": 117057,
+  "H2D": {
+    "count": 3480,
+    "bytes": 129128680
+  },
+  "D2H": {
+    "count": 22295,
+    "bytes": 2814984
+  },
+  "D2D": {
+    "count": 6580,
+    "bytes": 244048720
+  },
+  "device_alloc_peak_bytes": 798507444,
+  "device_alloc_final_bytes": 0,
+  "gather": 0,
+  "pack": 0,
+  "store": 0,
+  "largest_device_allocation": 131072,
+  "row_size_allocations": 0,
+  "kernels": 117057,
+  "kernel_ns": 538441829,
+  "options": "all",
+  "pairs": 9677
+}

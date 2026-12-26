@@ -26,6 +26,8 @@ def audit(folder, run=None):
           manifest["runner"] == digest(HERE / "bench.py") and manifest["repeats"] == 5, "Protocol")
     if "remaining" in manifest:
         check(manifest["remaining"] == digest(HERE / "remaining.py"), "Different catalog driver")
+    if "repeat_driver" in manifest:
+        check(manifest["repeat_driver"] == digest(HERE / "repeat.py"), "Different repeat driver")
     tasks = manifest["tasks"]
     if run:
         items = [json.loads((run / f"task-{i:02d}.json").read_text()) for i in range(len(tasks))]
@@ -108,7 +110,7 @@ def validate(row, folder, name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("series", choices=["java", "controls", "remaining"])
+    parser.add_argument("series", choices=["java", "controls", "remaining", "repeat"])
     parser.add_argument("--collect", type=Path)
     args = parser.parse_args()
     audit(HERE / args.series, args.collect)

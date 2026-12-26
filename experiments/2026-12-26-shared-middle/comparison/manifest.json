@@ -1,0 +1,195 @@
+{
+  "schema": "cfg-bench-solver-v1",
+  "tasks": [
+    {
+      "graph": "avrora",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "9a66c6d3c0b7ccf80be1d09291ba0f4d44161470de5bef6e7634752f93a86143",
+      "expected": 21532,
+      "vertices": 24690,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "72f31e73af38cb32aecb41f562ed0d30a7c0240f81428b1e17183cde19882dd0",
+      "archive_sha256": "66b6a24618f1c637bb734c634cfe141c7f2c982dd64e194f9062c28f3244d7f4"
+    },
+    {
+      "graph": "luindex",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "3379d959980a3f1e4b432e7b7649a5eac17548a0dfa2a9975dec4ea67e9b3b7d",
+      "expected": 9677,
+      "vertices": 18532,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "6b4f6af5a23fc425828f5286a6634f697831bdc2a6281b2de883387407f80d8d",
+      "archive_sha256": "66b6c159745460b385c8500dafe57a6145adddf6cb8c0d23397a37dddad812aa"
+    },
+    {
+      "graph": "tradebeans",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "5187edd6a8a386b51444e399107db41ca60b7e082514902ee49aef829429ec24",
+      "expected": 696316,
+      "vertices": 439693,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "423153ac4bdff290efa7319bddb68bbcc60d861f3cffe0529322b9d2a61c2d0e",
+      "archive_sha256": "c81d3ba74d8c09fb4f304ef3abc7732840f4fb8e589d9de0e3d0988c7ab3ac43"
+    },
+    {
+      "graph": "tradesoap",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "3c1f9d91af600f9242512d5ee9a05cdce69cbc1f8055ae9ca82f9facd945f702",
+      "expected": 698567,
+      "vertices": 440680,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "d602244bd4b1f0f08d349ed24631d682ddbb81aacfc46de1925c916b13e7bcf8",
+      "archive_sha256": "b2a1f5fd81c4c5c3a7ca4ef977ff782f648e997464a9ccfc40fc96cb9e8aca01"
+    },
+    {
+      "graph": "jython",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "255dc5165e86cb90aecaf10332bb78b3d3b55bccaa7d8a38824206ff97080560",
+      "expected": 561720,
+      "vertices": 191895,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "8d80d7e288901c6a9260f16142aa35e63064c0f55d7beec92c9910f35b18e6e8",
+      "archive_sha256": "5b77256849138a21296d12b156b302218e33ad1268869292539423ad0ab2072a"
+    },
+    {
+      "graph": "gson",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "16954a12280901923d5d95ad796fc7d6577812dfd40a84f4f049f1a18e8e6e47",
+      "expected": 56325,
+      "vertices": 14114,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "30e6711ab4607d629d2d6da1d54933706743a57db2ba539d5536c5a4d399cd91",
+      "archive_sha256": "9bf3c2d092c0dd2ea354abcaa9a5fcfe7d4a11440716f44a720829f595f660be"
+    },
+    {
+      "graph": "jackson",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "bd4f62bf1a71cc95b9ba84cffd1121b493342ac64668b2734373de6d65ccfc37",
+      "expected": 3108775,
+      "vertices": 149404,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "ea42cf3dccfe22781aa5eb39bd75eca91f6e67962525adfba1e96793b6a64ee6",
+      "archive_sha256": "ac2b13d8707268ff21c83c69dcdabdf7bf2a80c833e5a2e8019b220236ce467f"
+    },
+    {
+      "graph": "junit5",
+      "category": "java_points_to",
+      "mode": "rewritten",
+      "grammar": "java_points_to_muravev2024.cnf",
+      "grammar_sha256": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+      "graph_sha256": "9c8963381de8655dab5eedaff169a133f0eee4598c376e774a07c64be93f26c6",
+      "expected": 129598,
+      "vertices": 59818,
+      "backends": [
+        "cpu",
+        "gpu"
+      ],
+      "pairs_sha256": "65b28dacc1b36cfd0aea33b0052edf5eab84b3738884df7c194669343e33cc40",
+      "archive_sha256": "033d0c1d395d86eb47ceb88368a590b25a61fd5bbd01be6eb9eee98877e5d01b"
+    }
+  ],
+  "timers": {
+    "cpu": "adapter.run",
+    "gpu": "SolverTime"
+  },
+  "commands": {
+    "cpu": [
+      "-t",
+      "-a",
+      "CFL_adv",
+      "-efbl"
+    ],
+    "gpu": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "all,middle"
+    ]
+  },
+  "threads": 4,
+  "timeout": 300,
+  "cpu_as_mib": 6400,
+  "repeats": 5,
+  "warmup": 0,
+  "verify_pairs": true,
+  "preflight": true,
+  "gpu_grammar": "rewritten",
+  "cpu_grammar": "rewritten",
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "sha256": {
+    "cpu": {
+      "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "pairs_extractor": "6c98673b7cb2c1f5d0d63d4237cb88030010b61379a47d2312f4d54ac62b3995"
+    },
+    "gpu": {
+      "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "libcubool.so": "28f5e71927eeccff4e602f75cc1f950d5567cd82be6ab7589ca048bab0bbd022",
+      "cfra": "9cdd1420574deb7ac13b402315fb43263f49786afe44ff01925bedc4af8ee15d",
+      "cfra-pairs": "4fb67417c027155ecd0fc7931706eb0a8b586365e8dd0bef61caaec39b14878c"
+    }
+  },
+  "sources": {
+    "flpq_bench.py": "4f171920d2114a88796fc8e618bcebb403684d529d0cc2c725b5adaba8884d81",
+    "run-flpq.py": "62db890d8d6d8fed25b130beb80e149df05a2060c2a1ed2f4ed44bddb8bbbe0a",
+    "cfg-bench-cfra-gpu.patch": "77c13813ca87afe303a087c41ca04b55c847414ece8f45058d83e78f2b584293",
+    "prepare-cfg-bench.py": "795a633b23c5627df52508270fd55d875c18d88b9e5e44ab947c79a8bbc0783c",
+    "check-gpu-flpq-data.py": "4cfc7e4cd81a06a01cb7fd3735d9cdece7914bc09692666edb4afe6d0583e45f",
+    "flpq_runtime.py": "2791f29df46008425e4ff7c6c76af83b54cf39dc10da8a832be344821f27503e",
+    "canonical-entries.cpp": "2c8370617cd9648843bcc91f793d78f37eef4ab48f424b97cc30b55ac66490f9"
+  }
+}

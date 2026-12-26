@@ -92,6 +92,20 @@ python3 scripts/build-cfra-pairs.py "$CFRA_BUILD_DIR"
 python3 scripts/run-flpq.py all --graph atom --gpu-build "$CFRA_BUILD_DIR" --verify-pairs --out data/local
 ```
 
+### Общее произведение на GPU
+
+После сборки из исходников сравнить FastMatrix и CFRA с дополнительной оптимизацией `middle` можно командой
+
+```bash
+python3 scripts/run-flpq.py all --gpu-build "$CFRA_BUILD_DIR" --gpu-options all,middle --cpu-grammar rewritten --gpu-grammar both --verify-pairs --pdf --out data/comparison-middle
+```
+
+Для контрольного запуска укажите `--gpu-options all` и другую выходную папку. Флаг `middle` меняет порядок вычислений для подходящих семейств рекурсивных правил внутри CFRA. Файл грамматики выбирается независимо через `--gpu-grammar`. [Результаты и условия применения](../experiments/2026-12-26-shared-middle/README.md).
+
+Без `--gpu-build` скрипт проверяет наличие локальной сборки `build/middle053`. Для неё три SHA256 должны совпасть с [манифестом](../experiments/2026-12-26-shared-middle/java/manifest.json), а режим по умолчанию равен `all,middle`. При несовпадении хешей скрипт останавливается. Если папки нет, используется скачиваемый релиз, в котором флага middle нет. Явные параметры имеют приоритет. При указании собственного `--gpu-build` без флагов действует базовый режим самой сборки.
+
+### Проверки операций cuBool
+
 Для проверки новых операций cuBool в этой сборке выполните
 
 ```bash
