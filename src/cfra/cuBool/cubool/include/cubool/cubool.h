@@ -951,4 +951,8 @@ CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_EWiseMulInverted(
         cuBool_Matrix mask,
         cuBool_Hints  hints);
 
+/** Compute matrix minus (base union tail). Result may alias matrix but neither mask. */
+CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_DifferenceUnion(
+        cuBool_Matrix result, cuBool_Matrix matrix, cuBool_Matrix base, cuBool_Matrix tail);
+
 #endif//CUBOOL_CUBOOL_H

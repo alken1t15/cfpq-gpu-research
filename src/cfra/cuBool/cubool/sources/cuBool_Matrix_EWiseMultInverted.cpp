@@ -24,6 +24,20 @@
 
 #include <cuBool_Common.hpp>
 
+CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_DifferenceUnion(
+        cuBool_Matrix result, cuBool_Matrix matrix, cuBool_Matrix base, cuBool_Matrix tail) {
+    CUBOOL_BEGIN_BODY
+    CUBOOL_VALIDATE_LIBRARY
+    CUBOOL_ARG_NOT_NULL(result)
+    CUBOOL_ARG_NOT_NULL(matrix)
+    CUBOOL_ARG_NOT_NULL(base)
+    CUBOOL_ARG_NOT_NULL(tail)
+    reinterpret_cast<cubool::Matrix*>(result)->differenceUnion(
+        *reinterpret_cast<const cubool::Matrix*>(matrix), *reinterpret_cast<const cubool::Matrix*>(base),
+        *reinterpret_cast<const cubool::Matrix*>(tail));
+    CUBOOL_END_BODY
+}
+
 CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_EWiseMulInverted(
         cuBool_Matrix result,
         cuBool_Matrix matrix,

@@ -476,6 +476,28 @@ namespace cubool {
     }
 
 
+#ifdef CUBOOL_WITH_CUDA
+    bool tryCudaDifferenceUnion(MatrixBase& dst, const MatrixBase& input,
+                                const MatrixBase& base, const MatrixBase& tail);
+#endif
+
+    void Matrix::differenceUnion(const Matrix& input, const Matrix& base, const Matrix& tail) {
+        CHECK_RAISE_ERROR(this != &base && this != &tail, InvalidArgument, "Output aliases a mask");
+        for (auto operand : {&input, &base, &tail}) {
+            CHECK_RAISE_ERROR(getNrows() == operand->getNrows() && getNcols() == operand->getNcols(),
+                              InvalidArgument, "Incompatible difference operands");
+            operand->commitCache();
+        }
+#ifdef CUBOOL_WITH_CUDA
+        if (tryCudaDifferenceUnion(*mHnd, *input.mHnd, *base.mHnd, *tail.mHnd)) {
+            releaseCache();
+            return;
+        }
+#endif
+        eWiseMultInverted(input, base, false);
+        eWiseMultInverted(*this, tail, false);
+    }
+
     index Matrix::getNrows() const {
         return mHnd->getNrows();
     }

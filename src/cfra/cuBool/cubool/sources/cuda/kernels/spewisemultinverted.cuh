@@ -60,8 +60,16 @@ namespace cubool {
                     apply<4>(result, a, b);
             }
 
-            template<unsigned lanesPerRow>
-            static void apply(MatrixType& result, const MatrixType& a, const MatrixType& b) {
+            void subtractBoth(MatrixType& result, const MatrixType& a, const MatrixType& b, const MatrixType& c) {
+                if (a.m_vals / 4 >= a.m_rows)
+                    apply<32, true>(result, a, b, &c);
+                else
+                    apply<4, true>(result, a, b, &c);
+            }
+
+            template<unsigned lanesPerRow, bool HasTail = false>
+            static void apply(MatrixType& result, const MatrixType& a, const MatrixType& b,
+                              const MatrixType* tail = nullptr) {
                 static_assert(lanesPerRow == 4 || lanesPerRow == 32, "Invalid difference group width");
                 const bool inplace = &result == &a;
                 const auto offsetCount = size_t(a.m_rows) + 1;
@@ -73,7 +81,7 @@ namespace cubool {
                 IndexType nvals;
                 if (inplace) {
                     // Keep the removal count after the zero sentinel for the scan.
-                    launch<false, true, lanesPerRow>(a, b, offsets, nullptr, blocks);
+                    launch<false, true, lanesPerRow, HasTail>(a, b, tail, offsets, nullptr, blocks);
                     const IndexType removed = offsets.back();
                     if (removed == 0)
                         return;
@@ -82,20 +90,20 @@ namespace cubool {
                     if (nvals != 0)
                         nsparse::util::scan_row_offsets(offsets);
                 } else {
-                    launch<false, false, lanesPerRow>(a, b, offsets, nullptr, blocks);
+                    launch<false, false, lanesPerRow, HasTail>(a, b, tail, offsets, nullptr, blocks);
                     nsparse::util::scan_row_offsets(offsets);
                     nvals = offsets.back();
                 }
                 ContainerType<IndexType> columns(nvals);
                 if (nvals != 0)
-                    launch<true, false, lanesPerRow>(a, b, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
+                    launch<true, false, lanesPerRow, HasTail>(a, b, tail, offsets, thrust::raw_pointer_cast(columns.data()), blocks);
 
                 result = MatrixType(std::move(columns), std::move(offsets), rows, a.m_cols, nvals);
             }
 
             // CUDA extended device lambdas require an accessible enclosing function.
-            template<bool Fill, bool CountRemoved, unsigned lanesPerRow>
-            static void launch(const MatrixType& a, const MatrixType& b,
+            template<bool Fill, bool CountRemoved, unsigned lanesPerRow, bool HasTail>
+            static void launch(const MatrixType& a, const MatrixType& b, const MatrixType* tail,
                                ContainerType<IndexType>& offsets, IndexType* columns,
                                IndexType blocks) {
                 if (blocks == 0)
@@ -105,6 +113,8 @@ namespace cubool {
                 const auto* bOffsets = thrust::raw_pointer_cast(b.m_row_index.data());
                 const auto* aCols = thrust::raw_pointer_cast(a.m_col_index.data());
                 const auto* bCols = thrust::raw_pointer_cast(b.m_col_index.data());
+                const auto* cOffsets = HasTail ? thrust::raw_pointer_cast(tail->m_row_index.data()) : nullptr;
+                const auto* cCols = HasTail ? thrust::raw_pointer_cast(tail->m_col_index.data()) : nullptr;
                 auto* outOffsets = thrust::raw_pointer_cast(offsets.data());
                 nsparse::util::kernel_call(blocks, blockSize, [=] __device__() {
                     const auto tid = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
@@ -116,6 +126,8 @@ namespace cubool {
                     const auto end = aOffsets[row + 1];
                     const auto bBegin = bOffsets[row];
                     const auto bEnd = bOffsets[row + 1];
+                    const auto cBegin = HasTail ? cOffsets[row] : 0;
+                    const auto cEnd = HasTail ? cOffsets[row + 1] : 0;
                     if (Fill) {
                         // Difference only deletes keys. The scan already tells us
                         // which rows vanished and which survived without changes.
@@ -128,7 +140,7 @@ namespace cubool {
                                 columns[first + (j - begin)] = aCols[j];
                             return;
                         }
-                    } else if (begin == end || bBegin == bEnd) {
+                    } else if (begin == end || (bBegin == bEnd && cBegin == cEnd)) {
                         if (lane == 0)
                             outOffsets[row] = end - begin;
                         return;
@@ -140,7 +152,8 @@ namespace cubool {
                         auto out = outOffsets[row];
                         for (size_t base = begin; base < end; base += lanesPerRow) {
                             const auto j = base + lane;
-                            const bool keep = j < end && !contains(bCols, bBegin, bEnd, aCols[j]);
+                            const bool keep = j < end && !contains(bCols, bBegin, bEnd, aCols[j]) &&
+                                (!HasTail || !contains(cCols, cBegin, cEnd, aCols[j]));
                             const unsigned keepMask = (__ballot_sync(mask, keep) & mask) >> tileShift;
                             if (keep)
                                 columns[out + __popc(keepMask & ((1u << lane) - 1))] = aCols[j];
@@ -149,7 +162,8 @@ namespace cubool {
                     } else {
                         IndexType count = 0;
                         for (size_t j = size_t(begin) + lane; j < end; j += lanesPerRow)
-                            count += !contains(bCols, bBegin, bEnd, aCols[j]);
+                            count += !contains(bCols, bBegin, bEnd, aCols[j]) &&
+                                (!HasTail || !contains(cCols, cBegin, cEnd, aCols[j]));
                         for (unsigned delta = lanesPerRow / 2; delta > 0; delta /= 2)
                             count += __shfl_xor_sync(mask, count, delta, lanesPerRow);
                         if (lane == 0) {

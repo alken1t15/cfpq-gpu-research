@@ -27,6 +27,19 @@
 
 namespace cubool {
 
+    bool tryCudaDifferenceUnion(MatrixBase& dst, const MatrixBase& input,
+                                const MatrixBase& base, const MatrixBase& tail) {
+        auto* out = dynamic_cast<CudaMatrix*>(&dst);
+        const auto* a = dynamic_cast<const CudaMatrix*>(&input);
+        const auto* b = dynamic_cast<const CudaMatrix*>(&base);
+        const auto* c = dynamic_cast<const CudaMatrix*>(&tail);
+        if (!out || !a || !b || !c || a->isMatrixEmpty() || b->isMatrixEmpty() || c->isMatrixEmpty())
+            return false;
+        kernels::SpVectorEWiseMultInverted<index, CudaMatrix::DeviceAlloc<index>> difference;
+        difference.subtractBoth(out->mMatrixImpl, a->mMatrixImpl, b->mMatrixImpl, c->mMatrixImpl);
+        return true;
+    }
+
     void CudaMatrix::eWiseMultInverted(const MatrixBase& aBase, const MatrixBase& bBase, bool checkTime) {
         auto a = dynamic_cast<const CudaMatrix*>(&aBase);
         auto b = dynamic_cast<const CudaMatrix*>(&bBase);

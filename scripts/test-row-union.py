@@ -55,6 +55,19 @@ def main():
             check(lib.cuBool_Matrix_Free(mat))
         matrices.clear()
 
+    def difference(edges, base, tail):
+        x, y, z, dst = (upload(129, 128, pairs) for pairs in (edges, base, tail, {(0, 0)}))
+        for result in (dst, x):
+            check(lib.cuBool_Matrix_DifferenceUnion(result, x, y, z))
+            verify(result, edges - base - tail)
+        verify(y, base)
+        verify(z, tail)
+        check(lib.cuBool_Matrix_DifferenceUnion(y, x, y, z), 5)
+        verify(y, base)
+        for mat in matrices:
+            check(lib.cuBool_Matrix_Free(mat))
+        matrices.clear()
+
     check(lib.cuBool_Initialize(0))
     try:
         # Exact boundary, overflow, oversized workspace, excessive traversal and invalid batch.
@@ -76,7 +89,20 @@ def main():
         buf = (handle * 1)(acc)
         check(lib.cuBool_MxM_TryRowUnion(acc, buf, buf, 1), 5)
         verify(acc, {(1, 1)})
-        print("26 cases passed, including retries, duplicate witnesses and unchanged outputs on rejection")
+        print("26 row-union cases passed, including retries and unchanged outputs on rejection")
+        check(lib.cuBool_Matrix_Free(matrices.pop()))
+        if hasattr(lib, "cuBool_Matrix_DifferenceUnion"):
+            # Wider than ELL, with the same inner ID in two blocks.
+            trial(29127, [({(0, 3)}, {(3, j) for j in range(13)}), ({(1, 3)}, {(3, 14)})])
+            trial(128, [({(0, 0)}, {(0, 5)}), (set(), set()), ({(1, 0)}, {(0, 6)})])
+            for width in (1, 3, 4, 33, 99):
+                edges = {(i, j) for i in range(129) for j in range(width)}
+                a = {(i, j) for i, j in edges if (i+j) % 3 == 0}
+                b = {(i, j) for i, j in edges if j % 4 == 0}
+                for base, tail in ((a, b), (a, edges-a), (a, set()), (set(), b),
+                                   ({(1, 126)}, {(2, 127)})):
+                    difference(edges, base, tail)
+            print("2 additional CSR block cases and 25 double-mask cases passed in both output modes")
     finally:
         for mat in matrices:
             check(lib.cuBool_Matrix_Free(mat))

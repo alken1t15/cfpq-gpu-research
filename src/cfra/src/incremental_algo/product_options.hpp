@@ -49,9 +49,11 @@ public:
 
     template<class Single>
     void finish(MatrixStore& tmp, Stats& stats, Single single) {
+        if (pending.empty()) return;
+        const auto limit = std::min<size_t>(width, (1u << 20) / tmp.n());
         for (const auto& [symbol, pieces] : pending) {
-            for (size_t i = 0; i < pieces.size(); i += width) {
-                const auto k = std::min(width, pieces.size() - i);
+            for (size_t i = 0; i < pieces.size(); i += limit) {
+                const auto k = std::min(limit, pieces.size() - i);
                 if (k > 1) {
                     cuBool_Matrix left[width], right[width];
                     for (size_t j = 0; j < k; ++j) {

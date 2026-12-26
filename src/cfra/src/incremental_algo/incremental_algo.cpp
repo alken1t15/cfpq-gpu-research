@@ -642,7 +642,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     };
     const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
                                       cuBool_Matrix right, cuBool_Index left_nnz) {
-        if (options.block && fits_rows && blocks.queue(n, symbol, {left, right, left_nnz, product_options::count(right)}))
+        if (options.block && n <= (1u << 19) && blocks.queue(n, symbol, {left, right, left_nnz, product_options::count(right)}))
             return;
         single_product(tmp, symbol, left, right, left_nnz);
     };
@@ -910,10 +910,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                 separate_output.reset(diff);
             }
 
-            CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, t, ma, CUBOOL_HINT_NO));
-            // T \ (M union tail) = (T \ M) \ tail.
-            if (options.lazy && tail.get(nt))
-                CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, diff, tail.get(nt), CUBOOL_HINT_NO));
+            // Count survivors against both chunks before scanning row offsets.
+            if (options.lazy && tail.get(nt)) {
+                CB_CHECK(cuBool_Matrix_DifferenceUnion(diff, t, ma, tail.get(nt)));
+            } else {
+                CB_CHECK(cuBool_Matrix_EWiseMulInverted(diff, t, ma, CUBOOL_HINT_NO));
+            }
             cuBool_Index dnv = 0;
             CB_CHECK(cuBool_Matrix_Nvals(diff, &dnv));
             if (dnv == 0) continue;
