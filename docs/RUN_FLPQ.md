@@ -92,4 +92,14 @@ python3 scripts/build-cfra-pairs.py "$CFRA_BUILD_DIR"
 python3 scripts/run-flpq.py all --graph atom --gpu-build "$CFRA_BUILD_DIR" --verify-pairs --out data/local
 ```
 
+Для проверки новых операций cuBool в этой сборке выполните
+
+```bash
+python3 scripts/test-row-union.py --gpu-build "$CFRA_BUILD_DIR"
+python3 scripts/test-gpu-flags.py --gpu-build "$CFRA_BUILD_DIR"
+python3 scripts/run-flpq.py all --backend gpu --graph wc --gpu-build "$CFRA_BUILD_DIR" --gpu-options all,format,lazy,block --verify-pairs --out data/device-check
+```
+
+На GPU `format` выбирает временный формат ELL для узких строк результата, `block` собирает блочные матрицы в видеопамяти, `lazy` откладывает сложение и проверяет две маски в одной операции разности. Подробности и ограничения приведены в [протоколе](../experiments/2026-12-26-device-products/README.md). Используйте исполняемые файлы и библиотеку cuBool из одного каталога сборки.
+
 Для своей сборки CFG_bench передайте `--cfg` с каталогом проекта и `--lib` с библиотеками GraphBLAS и LAGraph. Отдельный каталог с GPU-адаптером задаётся через `--gpu-cfg`. Дополнительные параметры `--cpu-export` и `--gpu-export` указывают пути к диагностическим исполняемым файлам. Флаг `--stock-cpu` требует точных SHA256 CPU-сборки из серии 21 декабря. Обновлённый общий адаптер имеет другой хеш.

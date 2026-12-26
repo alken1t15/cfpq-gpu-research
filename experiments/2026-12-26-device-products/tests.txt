@@ -1,0 +1,100 @@
+union050.log
+26 row-union cases passed, including retries and unchanged outputs on rejection
+2 additional CSR block cases and 25 double-mask cases passed in both output modes
+fixture050.log
+none 344 OptionStats: 0 0 0 0
+empty 344 OptionStats: 0 0 0 0
+format 344 OptionStats: 6 0 0 0
+empty,format 344 OptionStats: 6 0 0 0
+lazy 344 OptionStats: 0 4 0 0
+empty,lazy 344 OptionStats: 0 4 0 0
+format,lazy 344 OptionStats: 6 4 0 0
+empty,format,lazy 344 OptionStats: 6 4 0 0
+block 344 OptionStats: 0 0 3 34
+empty,block 344 OptionStats: 0 0 3 34
+format,block 344 OptionStats: 6 0 3 34
+empty,format,block 344 OptionStats: 6 0 3 34
+lazy,block 344 OptionStats: 0 4 10 48
+empty,lazy,block 344 OptionStats: 0 4 10 48
+format,lazy,block 344 OptionStats: 4 4 10 48
+empty,format,lazy,block 344 OptionStats: 4 4 10 48
+check050/tests/gpu/for_test/stdout
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+	Result: 156 (Return code: 0) [OK] (0.047378628 sec)
+check050/tests/gpu/all/stdout
+Choosen algorithm: CFRA_gpu
+Choosen config: tests/data/configs/all.csv
+Start bench
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/init/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/init.g
+	Result: 58570 (Return code: 0) [OK] (0.141490354 sec)
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/mm/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/mm.g
+	Result: 78606 (Return code: 0) [OK] (0.115820419 sec)
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/block/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/block.g
+	Result: 73886 (Return code: 0) [OK] (0.138139095 sec)
+CONFIG: grammar: tests/data/grammars/rdf/taxonomy/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/taxonomy.g
+	Result: 6375 (Return code: 0) [OK] (0.036340963 sec)
+CONFIG: grammar: tests/data/grammars/rdf/go/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/go.g
+	Result: 177811 (Return code: 0) [OK] (0.076338661 sec)
+CONFIG: grammar: tests/data/grammars/rdf/eclass/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/eclass.g
+	Result: 19016 (Return code: 0) [OK] (0.040266736 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/lusearch/java_points_to.cnf, graph: tests/data/graphs/java_points_to/lusearch.g
+	Result: 362 (Return code: 0) [OK] (0.103212174 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/eclipse/java_points_to.cnf, graph: tests/data/graphs/java_points_to/eclipse.g
+	Result: 549 (Return code: 0) [OK] (0.087234231 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/gson/java_points_to.cnf, graph: tests/data/graphs/java_points_to/gson.g
+	Result: 808 (Return code: 0) [OK] (0.116786615 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/xz/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/xz.g
+	Result: 28156 (Return code: 0) [OK] (0.072496533 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/nab/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/nab.g
+	Result: 266875 (Return code: 0) [OK] (0.125343640 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/leela/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/leela.g
+	Result: 18828 (Return code: 0) [OK] (0.081075225 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/xz_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/xz_field_sensitive_alias.g
+	Result: 205164 (Return code: 0) [OK] (0.380121384 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/nab_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/nab_field_sensitive_alias.g
+	Result: 62241 (Return code: 0) [OK] (0.202748918 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/leela_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/leela_field_sensitive_alias.g
+	Result: 113744 (Return code: 0) [OK] (0.175305653 sec)
+shared050/tests/gpu/for_test/stdout
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+	Result: 156 (Return code: 0) [OK] (0.050650685 sec)
+shared050/tests/gpu/all/stdout
+Choosen algorithm: CFRA_gpu
+Choosen config: tests/data/configs/all.csv
+Start bench
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/init/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/init.g
+	Result: 58570 (Return code: 0) [OK] (0.292127509 sec)
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/mm/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/mm.g
+	Result: 78606 (Return code: 0) [OK] (0.229553335 sec)
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/block/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/block.g
+	Result: 73886 (Return code: 0) [OK] (0.224080079 sec)
+CONFIG: grammar: tests/data/grammars/rdf/taxonomy/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/taxonomy.g
+	Result: 6375 (Return code: 0) [OK] (0.029947760 sec)
+CONFIG: grammar: tests/data/grammars/rdf/go/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/go.g
+	Result: 177811 (Return code: 0) [OK] (0.054706360 sec)
+CONFIG: grammar: tests/data/grammars/rdf/eclass/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/eclass.g
+	Result: 19016 (Return code: 0) [OK] (0.039963722 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/lusearch/java_points_to.cnf, graph: tests/data/graphs/java_points_to/lusearch.g
+	Result: 362 (Return code: 0) [OK] (0.694189030 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/eclipse/java_points_to.cnf, graph: tests/data/graphs/java_points_to/eclipse.g
+	Result: 549 (Return code: 0) [OK] (0.452349267 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/gson/java_points_to.cnf, graph: tests/data/graphs/java_points_to/gson.g
+	Result: 808 (Return code: 0) [OK] (0.829133735 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/xz/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/xz.g
+	Result: 28156 (Return code: 0) [OK] (0.692370844 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/nab/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/nab.g
+	Result: 266875 (Return code: 0) [OK] (0.168102635 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/leela/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/leela.g
+	Result: 18828 (Return code: 0) [OK] (0.378799573 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/xz_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/xz_field_sensitive_alias.g
+	Result: 205164 (Return code: 0) [OK] (0.662523038 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/nab_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/nab_field_sensitive_alias.g
+	Result: 62241 (Return code: 0) [OK] (0.512277222 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/leela_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/leela_field_sensitive_alias.g
+	Result: 113744 (Return code: 0) [OK] (0.477074073 sec)

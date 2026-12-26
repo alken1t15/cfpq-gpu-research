@@ -1,0 +1,26 @@
+{
+  "cudaMalloc": 937,
+  "cudaFree": 937,
+  "cudaStreamSynchronize": 6206,
+  "cudaDeviceSynchronize": 340,
+  "cudaMemcpy": 306,
+  "cudaMemcpyAsync": 2634,
+  "cudaLaunchKernel": 14511,
+  "H2D": {
+    "count": 88,
+    "bytes": 629812
+  },
+  "D2H": {
+    "count": 2812,
+    "bytes": 736064
+  },
+  "D2D": {
+    "count": 40,
+    "bytes": 249080
+  },
+  "device_alloc_peak_bytes": 10137063,
+  "device_alloc_final_bytes": 0,
+  "gather": 259,
+  "pack": 0,
+  "store": 74
+}
