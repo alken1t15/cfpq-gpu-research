@@ -397,7 +397,9 @@ EndpointProjection name_endpoint_projection(const CnfGrammar& grammar, const Lab
 CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                                 const LabeledGraph& graph,
                                 bool start_relation_only,
-                                void (*synchronize)())
+                                void (*synchronize)(),
+                                IncrementalOptions options,
+                                std::vector<uint64_t>* coordinates)
 {
     using SolverClock = std::chrono::steady_clock;
     if (synchronize) synchronize();
@@ -406,21 +408,21 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
 
     MatrixStore M(n);
     MatrixStore DM(n);
-    const auto rewritten = start_relation_only ? reuse_java_prefixes(grammar, graph) : std::vector<BinaryRule>{};
+    const auto rewritten = start_relation_only && options.prefix ? reuse_java_prefixes(grammar, graph) : std::vector<BinaryRule>{};
     const auto& planned = rewritten.empty() ? grammar.complex_rules() : rewritten;
-    const auto shared = start_relation_only ? share_definitions(grammar, graph, planned) : std::vector<BinaryRule>{};
+    const auto shared = start_relation_only && options.share ? share_definitions(grammar, graph, planned) : std::vector<BinaryRule>{};
     const auto& distinct = shared.empty() ? planned : shared;
     auto chains = grammar.simple_rules();
-    const auto factored = start_relation_only ? factor_recursive_products(grammar, graph, distinct, chains)
+    const auto factored = start_relation_only && options.factor ? factor_recursive_products(grammar, graph, distinct, chains)
                                               : std::vector<BinaryRule>{};
     const auto& full_rules = factored.empty() ? distinct : factored;
-    auto compact = start_relation_only ? compact_products::plan(grammar, graph, full_rules, chains)
+    auto compact = start_relation_only && options.compact ? compact_products::plan(grammar, graph, full_rules, chains)
                                        : compact_products::Plan{};
     const auto& complex_rules = compact.active ? compact.ordinary : full_rules;
-    const auto delta_only = start_relation_only ? delta_only_symbols(grammar, graph, full_rules)
+    const auto delta_only = start_relation_only && options.delta ? delta_only_symbols(grammar, graph, full_rules)
                                                 : std::unordered_set<std::string_view>{};
     // Keep the measured distinct-output path when Java relation prefixes are reused.
-    const bool reuse_delta_storage = rewritten.empty();
+    const bool reuse_delta_storage = options.reuse && rewritten.empty();
     // The solver plan determines which raw terminal matrices to build.
     // Charge planning to the solver, while keeping input upload outside its timer.
     SolverClock::duration planning_time{};
@@ -477,7 +479,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         }
     }
 
-    const auto projection = start_relation_only ? name_endpoint_projection(grammar, graph) : EndpointProjection{};
+    const auto projection = start_relation_only && options.project ? name_endpoint_projection(grammar, graph) : EndpointProjection{};
     for (auto& nt : grammar.epsilon_rules()) {
         cuBool_Matrix m = DM.get_ensure(nt);
         if (projection.symbols.contains(nt)) {
@@ -517,6 +519,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     };
     bool has_fth_filter = false;
     for (const auto& [a, b, c] : complex_rules) {
+        if (!options.support) break;
         if (is_name_push(a, b, c))
             left_operand_columns.try_emplace(b);
         if (a.starts_with("st_PTh_i_") && b.starts_with("store_i_") && c == "PTh")
@@ -596,7 +599,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     std::vector<SharedRight> groups;
     const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
                                       cuBool_Matrix right, cuBool_Index left_nnz) {
-        if (left_nnz > 2048 || left_nnz > n / 128 || n > (1u << 18) - 9) {
+        if (!options.batch || left_nnz > 2048 || left_nnz > n / 128 || n > (1u << 18) - 9) {
             CB_CHECK(cuBool_MxM(tmp.get_ensure(symbol), left, right, CUBOOL_HINT_ACCUMULATE));
             tmp.invalidate(symbol);
             return;
@@ -655,7 +658,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         by_right.clear();
     };
 
-    auto witnesses = start_relation_only ? plan_witnesses(grammar, graph, complex_rules, chains, compact.groups)
+    auto witnesses = start_relation_only && options.witness ? plan_witnesses(grammar, graph, complex_rules, chains, compact.groups)
                                          : std::vector<WitnessGroup>{};
     std::vector<unsigned char> skip(witnesses.empty() ? 0 : complex_rules.size());
 
@@ -685,7 +688,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (size_t i = 0; i < complex_rules.size(); ++i) {
             if (!skip.empty() && skip[i]) continue;
             const auto& [a, b, c] = complex_rules[i];
-            if (M.is_empty(b) || DM.is_empty(c)) continue;
+            if (options.empty && (M.is_empty(b) || DM.is_empty(c))) continue;
 
             cuBool_Matrix mb = M.get(b);
             cuBool_Matrix dmc = DM.get(c);
@@ -735,7 +738,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             if (group.publish_first) group.publish(tmp, n);
 
         for (auto& nt : grammar.nonterminals()) {
-            if (DM.is_empty(nt)) continue;
+            if (options.empty && (DM.is_empty(nt))) continue;
             if (delta_only.contains(nt)) continue;
 
             cuBool_Matrix dm = DM.get(nt);
@@ -747,7 +750,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix merged;
             CB_CHECK(cuBool_Matrix_New(&merged, n, n));
             // After the first iteration, DM was computed as tmp minus the current M.
-            const auto hints = iter > 1 ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO;
+            const auto hints = options.disjoint && iter > 1 ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO;
             CB_CHECK(cuBool_Matrix_EWiseAdd(merged, ma, dm, hints));
             M.replace(nt, merged);
 
@@ -759,7 +762,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (size_t i = 0; i < complex_rules.size(); ++i) {
             if (!skip.empty() && skip[i]) continue;
             const auto& [a, b, c] = complex_rules[i];
-            if (DM.is_empty(b) || M.is_empty(c)) continue;
+            if (options.empty && (DM.is_empty(b) || M.is_empty(c))) continue;
 
             cuBool_Matrix dmb = DM.get(b);
             cuBool_Matrix mc = M.get(c);
@@ -796,7 +799,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             pending |= group.advance(DM);
 
         for (const auto& [a, b] : chains) {
-            if (DM.is_empty(b)) continue;
+            if (options.empty && (DM.is_empty(b))) continue;
 
             cuBool_Matrix dmb = DM.get(b);
             if (!dmb) continue;
@@ -812,7 +815,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         uint64_t dm_total = 0;
 
         for (auto& nt : grammar.nonterminals()) {
-            if (tmp.is_empty(nt)) continue;
+            if (options.empty && (tmp.is_empty(nt))) continue;
             if (delta_only.contains(nt)) {
                 dm_total += tmp.nvals_of(nt);
                 tmp.move_to(DM, nt);
@@ -864,6 +867,16 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     result.iterations   = iter;
     result.solver_secs  = solver_elapsed;
     result.elapsed_secs = elapsed;
+    if (coordinates) {
+        cuBool_Index count = result.start_nvals;
+        std::vector<cuBool_Index> rows(count), cols(count);
+        if (count)
+            CB_CHECK(cuBool_Matrix_ExtractPairs(M.get(grammar.start_symbol()), rows.data(), cols.data(), &count));
+        if (count != result.start_nvals) throw std::runtime_error("Incomplete coordinate export");
+        coordinates->resize(count);
+        for (size_t i = 0; i < count; ++i)
+            (*coordinates)[i] = (uint64_t(rows[i]) << 32) | cols[i];
+    }
 
     return result;
 }

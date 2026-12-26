@@ -38,6 +38,16 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(forward[:4], forward[4:8][::-1])
         self.assertEqual(forward[:4], forward[-4:])
 
+    def test_archive_grammar(self):
+        for graph in ("wc", "bzip", "luindex", "arch"):
+            cases = rt.select([graph])
+            original, optimized = bench.plan(cases, "both", "both", "both")
+            historical = bench.plan(cases, "both", "rewritten", "match", "cfg")[0]
+            self.assertTrue(optimized["grammar"].endswith("_muravev2024.cnf"))
+            self.assertNotEqual(optimized["grammar_sha256"], historical["grammar_sha256"])
+            self.assertEqual(original["pairs_sha256"], optimized["pairs_sha256"])
+            self.assertEqual(original["graph_sha256"], optimized["graph_sha256"])
+
     def test_unknown_graph(self):
         with self.assertRaises(ValueError):
             rt.select(["missing-graph"])
@@ -60,6 +70,12 @@ class TestOutput(unittest.TestCase):
         r = self.parse("AnalysisTime: 123\n" + self.line)
         self.assertEqual(r["solver_seconds"], 0.012345678)
         self.assertTrue(r["reference_match"])
+
+    def test_optional_memory(self):
+        sample = self.parse("PeakRSSKiB: 512\nDevicePeakBytes: 12345 Samples: 7\n" + self.line)
+        self.assertEqual((sample["rss_kib"], sample["device_peak_bytes"], sample["device_samples"]),
+                         (512, 12345, 7))
+        self.assertIsNone(self.parse(self.line)["device_peak_bytes"])
 
     def test_reject_bad_outputs(self):
         for text in ("AnalysisTime: 0.02\n", self.line * 2, self.line.replace("6 (", "7 ("),

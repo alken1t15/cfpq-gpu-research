@@ -38,6 +38,8 @@ def parse_args():
         if mode in ("list", "test", "all", "benchmark"):
             cmd.add_argument("--backend", choices=("both", "cpu", "gpu"), default="both")
         if mode in ("list", "all", "benchmark"):
+            cmd.add_argument("--grammar-source", choices=("flpq", "cfg"), default="flpq",
+                             help="Source of the optimized CNF: FLPQ archive or historical CFG_bench")
             cmd.add_argument("--gpu-grammar", choices=("original", "rewritten", "both"), default="both",
                              help="Use original FLPQ, CFG_bench rewrites where available, or both (default)")
             cmd.add_argument("--cpu-grammar", choices=("match", "original", "rewritten", "both"),
@@ -49,6 +51,8 @@ def parse_args():
             cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
             cmd.add_argument("--cpu-export", type=path, help="Path to CFG_bench pairs_extractor")
         if mode in ("test", "all", "benchmark"):
+            cmd.add_argument("--gpu-options", help="all, none, or comma-separated incremental optimizations")
+            cmd.add_argument("--vram", action="store_true", help="Sample device memory every 5 ms")
             cmd.add_argument("--cfg", type=path, default=rt.CFG, help="CFG_bench checkout with build/cfg_bench")
             cmd.add_argument("--gpu-cfg", type=path, help="Separate patched checkout (defaults to --cfg)")
             cmd.add_argument("--lib", type=path, default=rt.LIB, help="GraphBLAS/LAGraph directory")
@@ -69,6 +73,10 @@ def parse_args():
     args.gpu_grammar = getattr(args, "gpu_grammar", "both")
     args.cpu_grammar = getattr(args, "cpu_grammar", None) or (
         "rewritten" if getattr(args, "backend", None) == "cpu" else "match")
+    if getattr(args, "backend", None) == "cpu" and (getattr(args, "gpu_options", None) or getattr(args, "vram", False)):
+        parser.error("GPU options require a GPU backend")
+    if getattr(args, "gpu_options", None) == "sweep":
+        parser.error("Use scripts/sweep-flpq.py for the in-process factorial experiment")
     return args
 
 
@@ -96,7 +104,7 @@ def main():
         render(args.run_dir)
         return
     cases = rt.select(args.graph) if hasattr(args, "graph") else []
-    tasks = bench.plan(cases, args.backend, args.gpu_grammar, args.cpu_grammar) if hasattr(args, "backend") else []
+    tasks = bench.plan(cases, args.backend, args.gpu_grammar, args.cpu_grammar, getattr(args, "grammar_source", "flpq")) if hasattr(args, "backend") else []
     if args.mode == "list":
         for task in tasks:
             print(task["graph"], task["mode"], task["grammar"], task["expected"], "+".join(task["backends"]))

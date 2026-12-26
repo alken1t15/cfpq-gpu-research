@@ -1,0 +1,28 @@
+[
+  {
+    "graph": "wc",
+    "category": "c_alias_analysis",
+    "grammar": "c_alias.cnf",
+    "expected": 156,
+    "vertices": 332,
+    "archive_sha256": "7a05c79324f311369eca525b938c5f4f95f4a98719b12a108a6e19ffee8ed289",
+    "cfg_bench_graph": "cac6a2b62b1b9ce54e56435a6ac47061e5b2d057ab35b4551db69712e967f2f5",
+    "grammar_sha256": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8",
+    "cpu_grammar": "c_alias_rewritten.cnf",
+    "cpu_grammar_sha256": "2dd48e2c564ae1b99d0b7c10029a641e299e2a7b3323aeb47692d58e85756fd0",
+    "pairs_sha256": "d283b832ab74bc1323179c33f8434495d473c55d1016ad24f1e44588166969a7"
+  },
+  {
+    "graph": "bzip",
+    "category": "c_alias_analysis",
+    "grammar": "c_alias.cnf",
+    "expected": 315,
+    "vertices": 632,
+    "archive_sha256": "1e438d092ed3678f24911854460f95a7fbb326714e9538186f94058da2320ca8",
+    "cfg_bench_graph": "6e8df3d81d34c78a81b9214ac2b29ff3f17aa75b9d888637d9af8fdd3fff9fa1",
+    "grammar_sha256": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8",
+    "cpu_grammar": "c_alias_rewritten.cnf",
+    "cpu_grammar_sha256": "2dd48e2c564ae1b99d0b7c10029a641e299e2a7b3323aeb47692d58e85756fd0",
+    "pairs_sha256": "46c99e23323382bbd30e70d6b430da4bf7843eee3c7e072d54fb6e5a9d254bb7"
+  }
+]

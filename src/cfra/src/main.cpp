@@ -7,10 +7,13 @@
 #include <cubool/cubool.h>
 #include <iostream>
 #include <iomanip>
+#include <random>
+#include <numeric>
+#include <algorithm>
 #include <string>
 
 #ifdef CFRA_WITH_CUDA
-#include <cuda_runtime_api.h>
+#include "vram.hpp"
 
 static void synchronize_cuda() {
     const auto status = cudaDeviceSynchronize();
@@ -29,6 +32,8 @@ static void usage(const char* prog) {
               << "\n"
               << "Options:\n"
               << "  --algo <name>      algorithm: base | incremental | lazy (default: base)\n"
+              << "  --gpu-options LIST all, none, or comma-separated incremental options\n"
+              << "  --vram           sample device usage every 5 ms (CUDA only)\n"
               << "  --cpu              force CPU backend\n"
               << "  --solver-time      measure synchronized GPU solver time (incremental only)\n"
               << "  --cfg-bench-input  read CFG_bench edges with an optional fourth index column\n"
@@ -40,6 +45,8 @@ int main(int argc, char** argv) {
     std::string grammar_path;
     std::string algo = "base";
     bool solver_time = false;
+    bool vram = false;
+    std::string options = "all";
     bool cfg_bench_input = false;
     cuBool_Hints init_hints = CUBOOL_HINT_NO;
 
@@ -52,6 +59,10 @@ int main(int argc, char** argv) {
             graph_path = argv[++i];
         } else if ((arg == "--algo") && i + 1 < argc) {
             algo = argv[++i];
+        } else if (arg == "--gpu-options" && i + 1 < argc) {
+            options = argv[++i];
+        } else if (arg == "--vram") {
+            vram = true;
         } else if (arg == "--cpu") {
             init_hints = CUBOOL_HINT_CPU_BACKEND;
         } else if (arg == "--solver-time") {
@@ -109,9 +120,34 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("--solver-time requires the active cuBool CUDA backend");
         }
 
+        if (vram && !synchronize) throw std::invalid_argument("--vram requires --solver-time");
+#ifdef CFRA_WITH_CUDA
+        DeviceSampler sampler;
+        if (vram) sampler.start();
+#endif
         CflrResult result;
-        if (algo == "incremental") {
-            result = run_cflr_incremental(grammar, graph, true, synchronize);
+        if (options == "sweep" && synchronize) {
+            // Validate every timed mask against the full solver outside its timer.
+            std::vector<uint64_t> reference, pairs;
+            result = run_cflr_incremental(grammar, graph, true, synchronize,
+                                          IncrementalOptions::parse("all"), &reference);
+            std::mt19937 rng(4711);
+            std::vector<unsigned> order(1u << IncrementalOptions::names.size());
+            std::iota(order.begin(), order.end(), 0u);
+            for (int repeat = 1; repeat <= 5; ++repeat) {
+                std::shuffle(order.begin(), order.end(), rng);
+                for (auto mask : order) {
+                    auto trial = run_cflr_incremental(grammar, graph, true, synchronize,
+                                                     IncrementalOptions::from_mask(mask), &pairs);
+                    if (pairs != reference)
+                        throw std::runtime_error("Coordinate mismatch for mask " + std::to_string(mask));
+                    std::cout << "Trial: " << repeat << ',' << mask << ',' << std::setprecision(12)
+                              << trial.solver_secs << '\n';
+                }
+                std::cout.flush();
+            }
+        } else if (algo == "incremental") {
+            result = run_cflr_incremental(grammar, graph, true, synchronize, IncrementalOptions::parse(options));
         }
         else if (algo == "lazy") {
             result = run_cflr_lazy(grammar, graph);
@@ -120,6 +156,9 @@ int main(int argc, char** argv) {
             result = run_cflr_non_incremental(grammar, graph);
         }
 
+#ifdef CFRA_WITH_CUDA
+        if (vram) sampler.finish();
+#endif
         std::cout << "AnalysisTime: " << result.elapsed_secs << "\n";
         if (solver_time)
             std::cout << "SolverTime: " << std::setprecision(12) << result.solver_secs << "\n";

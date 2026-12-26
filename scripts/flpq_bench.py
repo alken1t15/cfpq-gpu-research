@@ -18,6 +18,10 @@ REPEATS = 5
 FLAGS = {"cpu": ["-t", "-a", "CFL_adv", "-efbl"], "gpu": ["-t", "-a", "CFRA_gpu"]}
 REWRITES = {"java_points_to.cnf": "java_points_to_rewritten.cnf",
             "c_alias.cnf": "c_alias_rewritten.cnf"}
+MURAVEV = {
+    "java_points_to.cnf": "c62916deaa6d956637e4d89be7a28596d031de833b9741ebbbc8c9bdd0817f6a",
+    "c_alias.cnf": "cdd206f8bb1890693a897543e335720758f23f5b27f257bf5a8f5f131907c342",
+}
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 RESULT = re.compile(r"Result:\s*(\d+) \(Return code: 0\) \[OK\] \((\d+(?:\.\d+)?) sec\)")
 
@@ -33,7 +37,7 @@ def write_json(path, data):
     tmp.replace(path)
 
 
-def plan(cases, backend, gpu_grammar, cpu_grammar):
+def plan(cases, backend, gpu_grammar, cpu_grammar, source="flpq"):
     """Deduplicate unchanged grammars. A row is always a single graph and CNF."""
     requests = {"cpu": gpu_grammar if cpu_grammar == "match" else cpu_grammar, "gpu": gpu_grammar}
     tasks = []
@@ -41,6 +45,8 @@ def plan(cases, backend, gpu_grammar, cpu_grammar):
         original = case["grammar"]
         rewritten = REWRITES.get(original)
         require((rewritten or original) == case["cpu_grammar"], f"Unexpected grammar for {case['graph']}")
+        if rewritten and source == "flpq":
+            rewritten = original.replace(".cnf", "_muravev2024.cnf")
         for mode, grammar in (("original", original), ("rewritten", rewritten)):
             if not grammar:
                 continue
@@ -48,6 +54,8 @@ def plan(cases, backend, gpu_grammar, cpu_grammar):
                      if backend in ("both", side) and (not rewritten or request in ("both", mode))]
             if sides:
                 digest = case["grammar_sha256"] if mode == "original" else case["cpu_grammar_sha256"]
+                if grammar.endswith("_muravev2024.cnf"):
+                    digest = MURAVEV[original]
                 tasks.append(dict(graph=case["graph"], category=case["category"], mode=mode,
                                   grammar=grammar, grammar_sha256=digest, graph_sha256=case["cfg_bench_graph"],
                                   expected=case["expected"], vertices=case["vertices"], backends=sides,
@@ -70,8 +78,9 @@ def inputs(case, tasks, cfg, work):
     name = case["graph"]
     selection.write_text(f"graph,grammar,expected\n{name},{case['grammar']},{case['expected']}\n")
     prepared = work / "cfg"
+    extra = ["--include-muravev"] if any(t["grammar"].endswith("_muravev2024.cnf") for t in tasks) else []
     subprocess.run([sys.executable, ROOT / "scripts/prepare-cfg-bench.py", "--out", prepared,
-                    "--case-list", selection, "--pinned"], env=dict(os.environ, TMPDIR=str(work)), check=True)
+                    "--case-list", selection, "--pinned", *extra], env=dict(os.environ, TMPDIR=str(work)), check=True)
     with (prepared / name / "case.csv").open(newline="") as src:
         (graph, original, count), = csv.reader(src)
     require(int(count) == case["expected"] and sha(Path(graph)) == case["cfg_bench_graph"]
@@ -80,7 +89,9 @@ def inputs(case, tasks, cfg, work):
     for task in tasks:
         mode = task["mode"]
         rules = Path(original)
-        if mode == "rewritten":
+        if extra and mode == "rewritten":
+            rules = prepared / name / task["grammar"]
+        elif mode == "rewritten":
             rules = work / task["grammar"]
             rules.write_bytes((cfg / "data/grammars" / rules.name).read_bytes())
         require(sha(rules) == task["grammar_sha256"], f"CNF mismatch: {rules.name}")
@@ -130,6 +141,9 @@ def binaries(args, sides):
             usage = subprocess.check_output([cfra, "--help"], env=env, text=True, stderr=subprocess.STDOUT)
             require("--solver-time" in usage and "--cfg-bench-input" in usage,
                     f"{cfra} lacks the GPU solver timer or CFG_bench input support")
+            if args.vram or args.gpu_options is not None:
+                require("--gpu-options" in usage and "--gpu-options" in help_text,
+                        "Build CFRA and CFG_bench from source for GPU options or VRAM sampling")
             hashes["cfra"] = sha(cfra)
             if args.verify_pairs:
                 linked(args.gpu_export, env, args.gpu_build / LIBRARY.parent, ["libcubool.so"])
@@ -161,13 +175,25 @@ def hardware(sides):
     return info
 
 
+def adapter_flags(args, side):
+    flags = FLAGS[side].copy()
+    if side == "gpu":
+        if args.gpu_options == "empty":
+            flags.append("-e")
+        elif args.gpu_options is not None:
+            flags.extend(["--gpu-options", args.gpu_options])
+        if args.vram:
+            flags.append("--vram")
+    return flags
+
+
 def manifest(args, tasks, sides):
     sources = [Path(__file__), ROOT / "scripts/run-flpq.py", PATCH, ROOT / "scripts/prepare-cfg-bench.py",
                ROOT / "scripts/check-gpu-flpq-data.py", ROOT / "scripts/flpq_runtime.py"]
     if args.verify_pairs and "cpu" in sides:
         sources.append(ROOT / "scripts/canonical-entries.cpp")
     return dict(schema="cfg-bench-solver-v1", tasks=tasks, timers={"cpu": "adapter.run", "gpu": "SolverTime"},
-                commands={s: FLAGS[s] for s in sides}, threads=args.threads, timeout=args.timeout,
+                commands={s: adapter_flags(args, s) for s in sides}, threads=args.threads, timeout=args.timeout,
                 cpu_as_mib=args.cpu_as_mib, repeats=REPEATS, warmup=0, verify_pairs=args.verify_pairs,
                 preflight=args.mode == "all", gpu_grammar=args.gpu_grammar, cpu_grammar=args.cpu_grammar,
                 hardware=hardware(sides), sha256=binaries(args, sides),
@@ -225,13 +251,17 @@ def result(record, folder, expected):
         status = "invalid_output"
     else:
         status = "ok"
+    rss = re.search(r"^PeakRSSKiB: (\d+)$", clean, re.M)
+    vram = re.search(r"^DevicePeakBytes: (\d+) Samples: (\d+)$", clean, re.M)
     return dict(status=status, pairs=pairs, reference_match=status == "ok",
+                rss_kib=int(rss[1]) if rss else None, device_peak_bytes=int(vram[1]) if vram else None,
+                device_samples=int(vram[2]) if vram else None,
                 solver_seconds=seconds if status == "ok" else None)
 
 
 def run_adapter(args, side, config, folder, env=None):
     cfg = args.cfg if side == "cpu" else args.gpu_cfg
-    return launch([cfg / "build/cfg_bench", *FLAGS[side], "-c", config], cfg,
+    return launch([cfg / "build/cfg_bench", *adapter_flags(args, side), "-c", config], cfg,
                   env or environment(args, side), folder, args.timeout, args.cpu_as_mib if side == "cpu" else None)
 
 
@@ -342,6 +372,8 @@ def summarize(task, runs, checks):
         check = checks.get(side, "counts_only" if subset else "")
         if check not in ("exact", "counts_only", "skipped", ""):
             status = check
+        for metric in ("rss_kib", "device_peak_bytes"):
+            row[side + "_" + metric] = max((r[metric] for r in subset if r.get(metric) is not None), default="")
         row[side + "_status"] = status
         row[side + "_ok"] = len(times)
         row[side + "_pairs"] = check

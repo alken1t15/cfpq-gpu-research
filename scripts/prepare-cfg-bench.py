@@ -16,6 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--case-list", type=Path, default=CASES)
+    parser.add_argument("--include-muravev", action="store_true", help="Extract the second CNF from FLPQ")
     parser.add_argument("--pinned", action="store_true",
                         help="Use the graph, grammar and expected columns from a fixed case list")
     args = parser.parse_args()
@@ -40,8 +41,13 @@ def main():
         folder = out / graph
         folder.mkdir()
         with TemporaryDirectory() as scratch:
+            variant = grammar.removesuffix(".cnf") + "_muravev2024.cnf"
+            if args.include_muravev:
+                cases[graph][variant] = cases[graph][grammar]
             original, grammars = importer["prepare"](DATA / "graph" / f"{graph}.tar.gz",
                                                      graph, cases[graph], Path(scratch))
+            if args.include_muravev:
+                (folder / variant).write_bytes(grammars[variant].read_bytes())
             source_grammar = grammars[grammar]
             target_grammar = folder / grammar
             target_grammar.write_bytes(source_grammar.read_bytes())

@@ -133,7 +133,8 @@ def build_cpu(jobs, cmake):
 def select(names):
     with (EXP / "five-runs-cases.csv").open(newline="") as src:
         cases = list(csv.DictReader(src))
-    unknown = set(names) - {row["graph"] for row in cases}
+    controls = json.loads((ROOT / "scripts/flpq-controls.json").read_text())
+    unknown = set(names) - {row["graph"] for row in cases + controls}
     if unknown:
         raise ValueError(f"Unknown report graphs: {', '.join(sorted(unknown))}")
     saved = {}
@@ -159,6 +160,7 @@ def select(names):
             raise ValueError(f"Unexpected catalog change for {row['graph']}")
         if not names or row["graph"] in names:
             result.append(source)
+    result.extend(row for row in controls if row["graph"] in names)
     return result
 
 
