@@ -52,7 +52,8 @@ def parse_args():
             cmd.add_argument("--cpu-export", type=path, help="Path to CFG_bench pairs_extractor")
         if mode in ("test", "all", "benchmark"):
             cmd.add_argument("--gpu-options", help="all (standard), none, empty,format,lazy,block (-eflb), "
-                             "all,format,lazy,block or all,borrow (immutable initial labels)")
+                             "all,format,lazy,block, all,borrow (immutable initial labels) "
+                             "or all,middle (shared matrix products)")
             cmd.add_argument("--vram", action="store_true", help="Sample device memory every 5 ms")
             cmd.add_argument("--cfg", type=path, default=rt.CFG, help="CFG_bench checkout with build/cfg_bench")
             cmd.add_argument("--gpu-cfg", type=path, help="Separate patched checkout (defaults to --cfg)")

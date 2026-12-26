@@ -1,6 +1,7 @@
 #include "incremental_algo.hpp"
 #include "compact_products.hpp"
 #include "product_options.hpp"
+#include "shared_middle.hpp"
 #include <cstdlib>
 #include <iostream>
 #include "matrix_store.hpp"
@@ -418,7 +419,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     auto chains = grammar.simple_rules();
     const auto factored = start_relation_only && options.factor ? factor_recursive_products(grammar, graph, distinct, chains)
                                               : std::vector<BinaryRule>{};
-    const auto& full_rules = factored.empty() ? distinct : factored;
+    const auto& before_middle = factored.empty() ? distinct : factored;
+    size_t folded = 0;
+    const auto middle = start_relation_only && options.middle
+        ? shared_middle::plan(grammar, graph, before_middle, chains, folded) : std::vector<BinaryRule>{};
+    const auto& full_rules = middle.empty() ? before_middle : middle;
     auto compact = start_relation_only && options.compact ? compact_products::plan(grammar, graph, full_rules, chains)
                                        : compact_products::Plan{};
     const auto& complex_rules = compact.active ? compact.ordinary : full_rules;
@@ -439,6 +444,13 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             matrix_labels.insert(b);
             matrix_labels.insert(c);
         }
+    }
+    if (options.middle && std::getenv("CFRA_OPTION_STATS")) {
+        size_t inputs = 0, probes = 0;
+        for (const auto& [label, edges] : graph.edges_by_label())
+            inputs += !edges.empty() && (!start_relation_only || matrix_labels.contains(label));
+        for (const auto& group : compact.groups) probes += group.flags.size();
+        std::cerr << "SharedMiddle: " << folded << " " << inputs << " " << probes << "\n";
     }
     for (auto& [label, edges] : graph.edges_by_label()) {
         // Terminal productions read their labelled edges directly from the graph below.

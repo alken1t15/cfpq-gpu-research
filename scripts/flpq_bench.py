@@ -150,6 +150,8 @@ def binaries(args, sides):
                         "Rebuild CFRA and CFG_bench from this branch for -f, -l and -b")
             if "borrow" in (args.gpu_options or "").split(","):
                 require(",borrow" in usage, "Rebuild CFRA with support for immutable initial labels")
+            if "middle" in (args.gpu_options or "").split(","):
+                require(",middle" in usage, "Rebuild CFRA with support for shared middle products")
             hashes["cfra"] = sha(cfra)
             if args.verify_pairs:
                 linked(args.gpu_export, env, args.gpu_build / LIBRARY.parent, ["libcubool.so"])
