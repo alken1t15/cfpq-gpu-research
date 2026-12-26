@@ -495,19 +495,22 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         DM.invalidate(nt);
     }
 
-    for (auto& [a, b, c] : complex_rules) {
-        if (!graph.edges_by_label().count(b) || !DM.is_empty(b)) continue;
+    // A raw label outside the nonterminal set is immutable. Its first delta
+    // equals M exactly. Keep M as the only owner and redirect reads in round 1.
+    // Symbols which can be written by a rule still need independent storage.
+    std::unordered_set<std::string_view> initial_labels;
+    const auto seed_label = [&](const std::string& symbol) {
+        if (!graph.edges_by_label().count(symbol) || !DM.is_empty(symbol)) return;
+        if (options.borrow && !grammar.nonterminals().contains(symbol)) {
+            initial_labels.insert(symbol);
+            return;
+        }
         cuBool_Matrix dup;
-        CB_CHECK(cuBool_Matrix_Duplicate(M.get(b), &dup));
-        DM.replace(b, dup);
-    }
-
-    for (auto& [a, b, c] : complex_rules) {
-        if (!graph.edges_by_label().count(c) || !DM.is_empty(c)) continue;
-        cuBool_Matrix dup;
-        CB_CHECK(cuBool_Matrix_Duplicate(M.get(c), &dup));
-        DM.replace(c, dup);
-    }
+        CB_CHECK(cuBool_Matrix_Duplicate(M.get(symbol), &dup));
+        DM.replace(symbol, dup);
+    };
+    for (const auto& rule : complex_rules) seed_label(std::get<1>(rule));
+    for (const auto& rule : complex_rules) seed_label(std::get<2>(rule));
 
     for (auto& nt : grammar.nonterminals()) {
         DM.get_ensure(nt);
@@ -702,6 +705,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     std::vector<unsigned char> skip(witnesses.empty() ? 0 : complex_rules.size());
 
     int iter = 0;
+    const auto delta_source = [&](const std::string& symbol) -> MatrixStore& {
+        return iter == 1 && initial_labels.contains(symbol) ? M : DM;
+    };
     while (true) {
         iter++;
 
@@ -710,8 +716,9 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         // in round one, when M(D) starts empty and can receive only DM(D).
         std::fill(skip.begin(), skip.end(), 0);
         for (auto& group : witnesses) {
-            if (DM.is_empty(group.source)) continue;
-            const auto status = cuBool_Matrix_ProbeRectangles(DM.get(group.source),
+            auto& source = delta_source(group.source);
+            if (source.is_empty(group.source)) continue;
+            const auto status = cuBool_Matrix_ProbeRectangles(source.get(group.source),
                     group.rows.get(), group.columns.get(), group.flags.data(),
                     static_cast<cuBool_Index>(group.flags.size()));
             if (status == CUBOOL_STATUS_NOT_IMPLEMENTED) continue;
@@ -727,10 +734,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (size_t i = 0; i < complex_rules.size(); ++i) {
             if (!skip.empty() && skip[i]) continue;
             const auto& [a, b, c] = complex_rules[i];
-            if (options.empty && (M.is_empty(b) || DM.is_empty(c))) continue;
+            auto& right_delta = delta_source(c);
+            if (options.empty && (M.is_empty(b) || right_delta.is_empty(c))) continue;
 
             cuBool_Matrix mb = M.get(b);
-            cuBool_Matrix dmc = DM.get(c);
+            cuBool_Matrix dmc = right_delta.get(c);
             if (!mb || !dmc) continue;
 
             const bool filter_fth = c == "FTh" && a.starts_with("ld_r_FTh_i_") &&
@@ -760,7 +768,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                     auto& active = filter_fth ? fth_rows : active_rows;
                     auto& ready = filter_fth ? fth_ready : rows_ready;
                     if (!ready) {
-                        mark_support(dmc, DM.nvals_of(c), probe_rows, active);
+                        mark_support(dmc, right_delta.nvals_of(c), probe_rows, active);
                         ready = true;
                     }
                     // A boolean product has no witnesses when the supports are disjoint.
@@ -824,13 +832,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (size_t i = 0; i < complex_rules.size(); ++i) {
             if (!skip.empty() && skip[i]) continue;
             const auto& [a, b, c] = complex_rules[i];
-            if (options.empty && DM.is_empty(b)) continue;
+            auto& left_delta = delta_source(b);
+            if (options.empty && left_delta.is_empty(b)) continue;
             const auto move = options.lazy ? pending_moves.find(c) : pending_moves.end();
             const auto* borrowed = move == pending_moves.end() ? nullptr : move->second;
             const auto& base = borrowed == &M ? DM : M;
             if (options.empty && base.is_empty(c)) continue;
 
-            cuBool_Matrix dmb = DM.get(b);
+            cuBool_Matrix dmb = left_delta.get(b);
             cuBool_Matrix mc = base.get(c);
             if (!dmb || !mc) continue;
 
@@ -843,7 +852,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                     auto& active = filter_return ? return_columns : active_columns;
                     auto& ready = filter_return ? return_columns_ready : columns_ready;
                     if (!ready) {
-                        mark_support(dmb, DM.nvals_of(b), probe_cols, active);
+                        mark_support(dmb, left_delta.nvals_of(b), probe_cols, active);
                         ready = true;
                     }
                     if (std::none_of(support->second.begin(), support->second.end(),
@@ -852,10 +861,10 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                 }
             }
 
-            schedule_product(tmp, a, dmb, mc, DM.nvals_of(b));
+            schedule_product(tmp, a, dmb, mc, left_delta.nvals_of(b));
             if (options.lazy) {
                 auto extra = borrowed == &tail ? DM.get(c) : tail.get(c);
-                if (extra) schedule_product(tmp, a, dmb, extra, DM.nvals_of(b));
+                if (extra) schedule_product(tmp, a, dmb, extra, left_delta.nvals_of(b));
             }
         }
         finish_phase(tmp);
@@ -866,12 +875,13 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         // through private intermediates for the matching phase one round later.
         bool pending = false;
         for (auto& group : compact.groups)
-            pending |= group.advance(DM);
+            pending |= group.advance(delta_source(group.source));
 
         for (const auto& [a, b] : chains) {
-            if (options.empty && (DM.is_empty(b))) continue;
+            auto& left_delta = delta_source(b);
+            if (options.empty && left_delta.is_empty(b)) continue;
 
-            cuBool_Matrix dmb = DM.get(b);
+            cuBool_Matrix dmb = left_delta.get(b);
             if (!dmb) continue;
 
             cuBool_Matrix ta = tmp.get_ensure(a);
@@ -946,6 +956,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     double elapsed = std::chrono::duration<double>(t1 - t0).count();
 
     if (std::getenv("CFRA_OPTION_STATS")) {
+        if (options.borrow) std::cerr << "BorrowedLabels: " << initial_labels.size() << "\n";
         std::cerr << "OptionStats: " << stats.ell_products << " " << stats.deferred << " "
                   << stats.blocks << " " << stats.packed << "\n";
         std::cerr << "DeltaTransfers: " << transferred << "\n";

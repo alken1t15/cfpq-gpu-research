@@ -148,6 +148,8 @@ def binaries(args, sides):
             if set((args.gpu_options or "").split(",")) & {"format", "lazy", "block"}:
                 require("format,lazy,block" in usage and "format,lazy,block" in help_text,
                         "Rebuild CFRA and CFG_bench from this branch for -f, -l and -b")
+            if "borrow" in (args.gpu_options or "").split(","):
+                require(",borrow" in usage, "Rebuild CFRA with support for immutable initial labels")
             hashes["cfra"] = sha(cfra)
             if args.verify_pairs:
                 linked(args.gpu_export, env, args.gpu_build / LIBRARY.parent, ["libcubool.so"])

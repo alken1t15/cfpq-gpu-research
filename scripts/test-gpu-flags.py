@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gpu-build", type=Path, required=True)
+    parser.add_argument("--borrow", action="store_true", help="Also test read-only first-round inputs")
     args = parser.parse_args()
     build = args.gpu_build.resolve()
     with TemporaryDirectory() as work:
@@ -33,7 +34,9 @@ def main():
         env = dict(os.environ, CFRA_PAIRS=str(output), CFRA_OPTION_STATS="1",
                    LD_LIBRARY_PATH=str(build / "cuBool/cubool"))
         names = ["empty", "format", "lazy", "block"]
-        for mask in range(16):
+        if args.borrow:
+            names.append("borrow")
+        for mask in range(1 << len(names)):
             flags = ",".join(name for i, name in enumerate(names) if mask & (1 << i)) or "none"
             output.unlink(missing_ok=True)
             run = subprocess.run([build / "cfra-pairs", "--algo", "incremental", "--solver-time",
@@ -50,7 +53,29 @@ def main():
             transfers = re.search(r"^DeltaTransfers: (\d+)$", run.stderr, re.M)
             if transfers and bool(int(transfers[1])) != bool(mask & 4):
                 raise ValueError(f"Unexpected delta transfer for {flags}: {run.stderr}")
+            if mask & 16 and not re.search(r"^BorrowedLabels: 36$", run.stderr, re.M):
+                raise ValueError(f"Unexpected immutable label count for {flags}: {run.stderr}")
             print(flags, len(pairs), counters[0], flush=True)
+
+        if args.borrow:
+            # The same label can occur on both sides. If a rule also writes it,
+            # its stored value and its delta must remain independently owned.
+            for rules, edges, labels, expected in [
+                ("S a a", "0 1 a\n1 2 a\n2 2 a", 1, [(0, 2), (1, 2), (2, 2)]),
+                ("S a a\na c d", "0 1 a\n1 2 a\n3 4 a\n2 5 c\n5 3 d", 2, [(0, 2), (1, 3), (2, 4)]),
+            ]:
+                grammar.write_text(rules + "\nCount:\nS\n")
+                graph.write_text(edges + "\n")
+                for flags in ("all", "borrow", "all,borrow", "all,block,lazy,format,borrow"):
+                    output.unlink(missing_ok=True)
+                    run = subprocess.run([build / "cfra-pairs", "--algo", "incremental", "--solver-time",
+                                          "--cfg-bench-input", "--grammar", grammar, "--graph", graph,
+                                          "--gpu-options", flags], env=env, text=True, capture_output=True, timeout=60)
+                    if run.returncode or list(struct.iter_unpack("<II", output.read_bytes())) != expected:
+                        raise ValueError(f"Repeated operand failed for {rules} / {flags}: {run.stderr}")
+                    if "borrow" in flags and f"BorrowedLabels: {labels}" not in run.stderr.splitlines():
+                        raise ValueError(run.stderr)
+                    print("repeated operand", labels, flags, "exact", flush=True)
 
 
 if __name__ == "__main__":
