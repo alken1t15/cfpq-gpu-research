@@ -1,0 +1,58 @@
+{
+  "tasks": [
+    {
+      "graph": "xz_field_sensitive_alias",
+      "category": "field_sensitive_alias",
+      "mode": "original",
+      "grammar": "vf.cnf",
+      "grammar_sha256": "497eb06835640445b5a8ede5ba4272472f916012568e367bd40d1ee821e574e0",
+      "graph_sha256": "76c32130239bbc37da820fc9463cc6b856f32be5a2592a78895256be099e4df7",
+      "expected": 205164,
+      "vertices": 2808,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "7a67ce21081b2b40f964ae51b8bcf0fb660579083908fe4f16cf5714298399e9",
+      "archive_sha256": "03a053e805d6bd892238ed617e2a3a38c023a9bb1881f36497e108e4b2184b20"
+    }
+  ],
+  "options": {
+    "reference": "all",
+    "standard": "all",
+    "format": "all,format",
+    "lazy": "all,lazy",
+    "block": "all,block",
+    "combined": "all,format,lazy,block"
+  },
+  "sha256": {
+    "reference": {
+      "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "libcubool.so": "4f4581e543cad2a32b8959ae0da3d9512c670810d8126a9c54963a0040b0cf3e",
+      "cfra": "19450fb0ea6b50635aaecbcc0c02f205a2e9ec948397ce9287df36c0324eb530",
+      "cfra-pairs": "98c2eb41e5930b1ea8ab7b32a3721a03d5de162f0388b32f72036f12a7472454"
+    },
+    "standard": {
+      "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "libcubool.so": "4f4581e543cad2a32b8959ae0da3d9512c670810d8126a9c54963a0040b0cf3e",
+      "cfra": "2667df18b3994c726a9c3bf8623548247c176d1b4b85b56943226507dbbda728",
+      "cfra-pairs": "05712b32966590d0baa61626160d3396c55ef5fdf95499c6a8765b7654c6a07b"
+    }
+  },
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "repeats": 5,
+  "threads": 4,
+  "warmup": 0,
+  "timeout": 300
+}

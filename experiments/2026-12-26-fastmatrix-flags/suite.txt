@@ -1,0 +1,197 @@
+Choosen algorithm: CFL_adv
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+PeakRSSKiB: 9176
+	Result: 156 (Return code: 0) [OK] (0.011826188 sec)
+Choosen algorithm: CFL_adv
+Choosen config: tests/data/configs/all.csv
+Start bench
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/init/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/init.g
+PeakRSSKiB: 24588
+	Result: 58570 (Return code: 0) [OK] (0.198144166 sec)
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/mm/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/mm.g
+PeakRSSKiB: 26312
+	Result: 78606 (Return code: 0) [OK] (0.228126415 sec)
+CONFIG: grammar: tests/data/grammars/c_alias_analysis/block/c_alias.cnf, graph: tests/data/graphs/c_alias_analysis/block.g
+PeakRSSKiB: 26408
+	Result: 73886 (Return code: 0) [OK] (0.229842207 sec)
+CONFIG: grammar: tests/data/grammars/rdf/taxonomy/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/taxonomy.g
+PeakRSSKiB: 12968
+	Result: 6375 (Return code: 0) [OK] (0.005316171 sec)
+CONFIG: grammar: tests/data/grammars/rdf/go/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/go.g
+PeakRSSKiB: 18720
+	Result: 177811 (Return code: 0) [OK] (0.044309220 sec)
+CONFIG: grammar: tests/data/grammars/rdf/eclass/nested_parentheses_subClassOf_type.cnf, graph: tests/data/graphs/rdf/eclass.g
+PeakRSSKiB: 12672
+	Result: 19016 (Return code: 0) [OK] (0.003590545 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/lusearch/java_points_to.cnf, graph: tests/data/graphs/java_points_to/lusearch.g
+PeakRSSKiB: 11048
+	Result: 362 (Return code: 0) [OK] (0.022126961 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/eclipse/java_points_to.cnf, graph: tests/data/graphs/java_points_to/eclipse.g
+PeakRSSKiB: 10860
+	Result: 549 (Return code: 0) [OK] (0.022107926 sec)
+CONFIG: grammar: tests/data/grammars/java_points_to/gson/java_points_to.cnf, graph: tests/data/graphs/java_points_to/gson.g
+PeakRSSKiB: 10880
+	Result: 808 (Return code: 0) [OK] (0.029599826 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/xz/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/xz.g
+PeakRSSKiB: 11368
+	Result: 28156 (Return code: 0) [OK] (0.027040876 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/nab/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/nab.g
+PeakRSSKiB: 19408
+	Result: 266875 (Return code: 0) [OK] (0.064205629 sec)
+CONFIG: grammar: tests/data/grammars/context_sensitive_data_flow/leela/aa.cnf, graph: tests/data/graphs/context_sensitive_data_flow/leela.g
+PeakRSSKiB: 11008
+	Result: 18828 (Return code: 0) [OK] (0.017304270 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/xz_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/xz_field_sensitive_alias.g
+PeakRSSKiB: 20652
+	Result: 205164 (Return code: 0) [OK] (0.177196611 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/nab_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/nab_field_sensitive_alias.g
+PeakRSSKiB: 12860
+	Result: 62241 (Return code: 0) [OK] (0.055636190 sec)
+CONFIG: grammar: tests/data/grammars/field_sensitive_alias/leela_field_sensitive_alias/vf.cnf, graph: tests/data/graphs/field_sensitive_alias/leela_field_sensitive_alias.g
+PeakRSSKiB: 16044
+	Result: 113744 (Return code: 0) [OK] (0.068566658 sec)
+FLAGS -e
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 0 0 0
+PeakRSSKiB: 116008
+	Result: 156 (Return code: 0) [OK] (0.051229214 sec)
+FLAGS -f
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 21 0 0 0
+PeakRSSKiB: 116140
+	Result: 156 (Return code: 0) [OK] (0.103926786 sec)
+FLAGS -l
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 25 0 0
+PeakRSSKiB: 114428
+	Result: 156 (Return code: 0) [OK] (0.057732572 sec)
+FLAGS -b
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 0 0 0
+PeakRSSKiB: 115172
+	Result: 156 (Return code: 0) [OK] (0.060585651 sec)
+FLAGS -ef
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 21 0 0 0
+PeakRSSKiB: 117760
+	Result: 156 (Return code: 0) [OK] (0.107650202 sec)
+FLAGS -el
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 25 0 0
+PeakRSSKiB: 116160
+	Result: 156 (Return code: 0) [OK] (0.079709951 sec)
+FLAGS -eb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 0 0 0
+PeakRSSKiB: 116964
+	Result: 156 (Return code: 0) [OK] (0.051909665 sec)
+FLAGS -fl
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 23 25 0 0
+PeakRSSKiB: 115560
+	Result: 156 (Return code: 0) [OK] (0.110341662 sec)
+FLAGS -fb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 21 0 0 0
+PeakRSSKiB: 116040
+	Result: 156 (Return code: 0) [OK] (0.100982714 sec)
+FLAGS -lb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 25 7 14
+PeakRSSKiB: 117560
+	Result: 156 (Return code: 0) [OK] (0.093374622 sec)
+FLAGS -efl
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 23 25 0 0
+PeakRSSKiB: 118484
+	Result: 156 (Return code: 0) [OK] (0.115913293 sec)
+FLAGS -efb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 21 0 0 0
+PeakRSSKiB: 117728
+	Result: 156 (Return code: 0) [OK] (0.107559535 sec)
+FLAGS -elb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 25 7 14
+PeakRSSKiB: 114584
+	Result: 156 (Return code: 0) [OK] (0.067339547 sec)
+FLAGS -flb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 17 25 7 14
+PeakRSSKiB: 117120
+	Result: 156 (Return code: 0) [OK] (0.105997523 sec)
+FLAGS -eflb
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 17 25 7 14
+PeakRSSKiB: 117656
+	Result: 156 (Return code: 0) [OK] (0.135736463 sec)
+FLAGS --gpu-options none
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+OptionStats: 0 0 0 0
+PeakRSSKiB: 116088
+	Result: 156 (Return code: 0) [OK] (0.059452297 sec)
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+Choose either -eflb flags or --gpu-options LIST for CFRA_gpu
+LAGraph failure (file src/test.c, line 424): (-3)
+Choosen algorithm: CFRA_gpu
+Choosen config: configs/for_test.csv
+Start bench
+CONFIG: grammar: data/grammars/c_alias.cnf, graph: data/graphs/c_alias_analysis/wc.g
+Error: Unknown or duplicate GPU option: lazy
+CFRA failed for data/graphs/c_alias_analysis/wc.g
+PeakRSSKiB: 0
+	Result: 0 (Return code: -101) [Failed]	(MSG: ) (0.000000000 sec)
+tests done

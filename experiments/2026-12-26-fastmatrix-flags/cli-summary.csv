@@ -1,0 +1,2 @@
+category,graph,mode,grammar,expected,cpu_rss_kib,cpu_device_peak_bytes,cpu_status,cpu_ok,cpu_pairs,cpu_mean_s,cpu_stdev_s,gpu_rss_kib,gpu_device_peak_bytes,gpu_status,gpu_ok,gpu_pairs,gpu_mean_s,gpu_stdev_s
+c_alias_analysis,wc,original,c_alias.cnf,156,9892,,ok,5,exact,0.004088929,0.001241135,117740,,ok,5,exact,0.092195624,0.014241918

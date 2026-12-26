@@ -36,6 +36,8 @@ python3 scripts/run-flpq.py all --cpu-grammar rewritten --gpu-grammar both --ver
 
 ## Эксперименты с оптимизациями GPU
 
+В исследовательской сборке CFG_bench принимает на GPU `-e`, `-f`, `-l` и `-b`. В скрипте им соответствует `--gpu-options empty,format,lazy,block`. Для добавления трёх новых опций к штатным 12 используйте `--gpu-options all,format,lazy,block`. Нужна сборка из исходников этой ветки. [Сборка, различия с CPU и результаты](experiments/2026-12-26-fastmatrix-flags/README.md).
+
 [Грамматики, флаги, измерение памяти и полный перебор](experiments/2026-12-26-cfg/README.md). Для воспроизведения старой серии с файлами CFG_bench добавьте `--grammar-source cfg`. По умолчанию обе версии берутся из архива графа FLPQ.
 
 ## О проекте
