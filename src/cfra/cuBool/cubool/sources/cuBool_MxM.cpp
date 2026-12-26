@@ -57,6 +57,27 @@ cuBool_Status cuBool_MxM(
     CUBOOL_END_BODY
 }
 
+cuBool_Status cuBool_MxM_TryRowUnion(
+        cuBool_Matrix result, const cuBool_Matrix* left, const cuBool_Matrix* right, cuBool_Index count) {
+    CUBOOL_BEGIN_BODY
+    CUBOOL_VALIDATE_LIBRARY
+    CUBOOL_ARG_NOT_NULL(result)
+    CUBOOL_ARG_NOT_NULL(left)
+    CUBOOL_ARG_NOT_NULL(right)
+    CHECK_RAISE_ERROR(count && count <= CUBOOL_MXM_SHARED_RIGHT_LIMIT, InvalidArgument, "Invalid row union size");
+    const cubool::Matrix* a[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+    const cubool::Matrix* b[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+    for (cuBool_Index i = 0; i < count; ++i) {
+        CUBOOL_ARG_NOT_NULL(left[i])
+        CUBOOL_ARG_NOT_NULL(right[i])
+        a[i] = reinterpret_cast<const cubool::Matrix*>(left[i]);
+        b[i] = reinterpret_cast<const cubool::Matrix*>(right[i]);
+    }
+    if (!reinterpret_cast<cubool::Matrix*>(result)->tryRowUnion(a, b, count))
+        return CUBOOL_STATUS_NOT_IMPLEMENTED;
+    CUBOOL_END_BODY
+}
+
 cuBool_Status cuBool_MxM_AccumulateSharedRight(
         const cuBool_Matrix* result, const cuBool_Matrix* left, cuBool_Matrix right, cuBool_Index count) {
     cuBool_Matrix rights[CUBOOL_MXM_SHARED_RIGHT_LIMIT];

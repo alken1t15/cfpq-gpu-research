@@ -27,6 +27,8 @@
 #include <algorithm>
 #include <array>
 
+#include <cuda/kernels/row_union.cuh>
+
 namespace cubool {
 
     void CudaMatrix::multiply(const MatrixBase& aBase, const MatrixBase& bBase, bool accumulate, bool checkTime) {

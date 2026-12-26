@@ -264,6 +264,36 @@ namespace cubool {
 #endif
     }
 
+#ifdef CUBOOL_WITH_CUDA
+    bool tryCudaRowUnion(MatrixBase& result, const MatrixBase* const* left,
+                         const MatrixBase* const* right, size_t count);
+#endif
+
+    bool Matrix::tryRowUnion(const Matrix* const* left, const Matrix* const* right, size_t count) {
+        CHECK_RAISE_ERROR(count > 0 && count <= CUBOOL_MXM_SHARED_RIGHT_LIMIT,
+                          InvalidArgument, "Invalid row union size");
+        for (size_t i = 0; i < count; ++i) {
+            CHECK_RAISE_ERROR(left[i] != this && right[i] != this &&
+                              left[i]->getNcols() == right[i]->getNrows() &&
+                              getNrows() == left[i]->getNrows() && getNcols() == right[i]->getNcols(),
+                              InvalidArgument, "Aliased or incompatible row union operands");
+        }
+#ifdef CUBOOL_WITH_CUDA
+        const MatrixBase* inputs[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        const MatrixBase* rights[CUBOOL_MXM_SHARED_RIGHT_LIMIT];
+        commitCache();
+        for (size_t i = 0; i < count; ++i) {
+            left[i]->commitCache();
+            right[i]->commitCache();
+            inputs[i] = left[i]->mHnd;
+            rights[i] = right[i]->mHnd;
+        }
+        return tryCudaRowUnion(*mHnd, inputs, rights, count);
+#else
+        return false;
+#endif
+    }
+
     void Matrix::accumulateBatch(Matrix* const* results, const Matrix* const* left,
                                  const Matrix* const* right, size_t count) {
 #ifdef CUBOOL_WITH_CUDA

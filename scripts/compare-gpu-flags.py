@@ -31,9 +31,14 @@ def compare(args, task, config, variants, out):
             env["CFRA_OPTION_STATS"] = "1"
             record = bench.run_adapter(variant, "gpu", config, folder, env)
             record.update(bench.result(record, folder, task["expected"]))
-            stats = re.search(r"^OptionStats: (\d+) (\d+) (\d+) (\d+)$",
-                              (folder / "stderr").read_text(), re.M)
+            log = (folder / "stderr").read_text()
+            stats = re.search(r"^OptionStats: (\d+) (\d+) (\d+) (\d+)$", log, re.M)
             bench.require(stats or key == "reference", f"No counters: {folder}")
+            if getattr(args, "native", False) and not key.startswith("old_"):
+                for label in ("RowFallbacks", "DeltaTransfers"):
+                    value = re.search(rf"^{label}: (\d+)$", log, re.M)
+                    bench.require(value, f"Missing {label}: {folder}")
+                    record[label] = int(value[1])
             record.update(graph=task["graph"], mode=task["mode"], variant=key, repeat=i+1,
                           position=position, exact=True, counters=list(map(int, stats.groups())) if stats else None)
             bench.write_json(folder / "record.json", record)
@@ -54,15 +59,20 @@ def main():
     parser.add_argument("--grammar", choices=("original", "rewritten", "both"), default="original")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--native", action="store_true",
+                        help="Compare old and device-native cuBool builds with matching options")
     args = parser.parse_args()
     args.out = args.out.resolve()
     cases = rt.select(args.graph)
     tasks = bench.plan(cases, "gpu", args.grammar, "match")
     options = dict(reference="all", standard="all", format="all,format", lazy="all,lazy",
                    block="all,block", combined="all,format,lazy,block")
+    if args.native:
+        options = {prefix + name: flags for name, flags in options.items() if name != "reference"
+                   for prefix in ("old_", "")}
     variants = {}
     for key, flags in options.items():
-        build = (args.reference if key == "reference" else args.gpu_build).resolve()
+        build = (args.reference if key == "reference" or key.startswith("old_") else args.gpu_build).resolve()
         variants[key] = argparse.Namespace(gpu_build=build, gpu_export=build / "cfra-pairs",
             gpu_options=flags, threads=4, gpu_cfg=rt.CFG, lib=rt.LIB, timeout=args.timeout,
             verify_pairs=True, vram=False, out=args.out)
@@ -70,9 +80,14 @@ def main():
     with (rt.CACHE / "overnight-count-host-bins.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         rt.prepare(cases)
-        hashes = {k: bench.binaries(variants[k], ["gpu"])["gpu"] for k in ("reference", "standard")}
-        bench.require(hashes["reference"]["libcubool.so"] == hashes["standard"]["libcubool.so"],
-                      "Use the same cuBool build")
+        baseline = "old_standard" if args.native else "reference"
+        hashes = {k: bench.binaries(variants[k], ["gpu"])["gpu"] for k in (baseline, "standard")}
+        if args.native:
+            bench.require(hashes[baseline]["cfg_bench"] == hashes["standard"]["cfg_bench"],
+                          "Use the same adapter")
+        else:
+            bench.require(hashes[baseline]["libcubool.so"] == hashes["standard"]["libcubool.so"],
+                          "Use the same cuBool build")
         args.out.mkdir(parents=True)
         bench.write_json(args.out / "manifest.json", dict(tasks=tasks, options=options, sha256=hashes,
                          hardware=bench.hardware(["gpu"]), repeats=5, threads=4, warmup=0, timeout=args.timeout))

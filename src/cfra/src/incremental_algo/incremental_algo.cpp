@@ -602,7 +602,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     std::vector<SharedRight> groups;
     product_options::Stats stats;
     product_options::Blocks blocks;
+    // Keep requests within the shared 1 MiB device scratch budget.
+    const bool fits_rows = n && size_t(n) * 9 + 2 <= (1u << 18);
     MatrixStore tail(n);
+    // M and tail borrow a delta until every second-phase reader has finished.
+    std::unordered_map<std::string, MatrixStore*> pending_moves;
+    size_t transferred = 0;
     const auto materialize = [&](const std::string& nt) {
         if (!tail.get(nt)) return;
         auto sum = compact_products::matrix(n, n);
@@ -613,12 +618,16 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     };
     const auto single_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
                                       cuBool_Matrix right, cuBool_Index left_nnz) {
-        if (options.format && left_nnz >= 64) {
+        if (options.format && fits_rows && left_nnz >= 64 && left_nnz <= 32u * n) {
             const auto right_nnz = product_options::count(right);
             if (right_nnz && right_nnz <= left_nnz / 4) {
-                product_options::column_product(tmp, symbol, left, right);
-                ++stats.reversed;
-                return;
+                // ELL is only a speculative output format. When a row is too
+                // wide the original CSR inputs and accumulator are still valid.
+                if (product_options::try_union(tmp, symbol, &left, &right, 1)) {
+                    ++stats.ell_products;
+                    return;
+                }
+                ++stats.fallbacks;
             }
         }
         if (!options.batch || left_nnz > 2048 || left_nnz > n / 128 || n > (1u << 18) - 9) {
@@ -633,7 +642,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     };
     const auto schedule_product = [&](MatrixStore& tmp, const std::string& symbol, cuBool_Matrix left,
                                       cuBool_Matrix right, cuBool_Index left_nnz) {
-        if (options.block && blocks.queue(n, symbol, {left, right, left_nnz, product_options::count(right)}))
+        if (options.block && fits_rows && blocks.queue(n, symbol, {left, right, left_nnz, product_options::count(right)}))
             return;
         single_product(tmp, symbol, left, right, left_nnz);
     };
@@ -777,6 +786,11 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             cuBool_Matrix ma = M.get(nt);
             if (!dm || !ma) continue;
 
+            // Empty + delta is delta. No duplicate CSR, even on the first round.
+            if (options.lazy && M.is_empty(nt) && !DM.is_empty(nt)) {
+                pending_moves.emplace(nt, &M);
+                continue;
+            }
             // Only later deltas are disjoint from all previously stored chunks.
             // Keep at most one small tail. Neither phase may mutate its operands.
             if (options.lazy && iter > 1 && !DM.is_empty(nt)) {
@@ -787,9 +801,7 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
                                  options.disjoint ? CUBOOL_HINT_INPUTS_DISJOINT : CUBOOL_HINT_NO));
                         tail.replace(nt, sum.release());
                     } else {
-                        cuBool_Matrix copy = nullptr;
-                        CB_CHECK(cuBool_Matrix_Duplicate(dm, &copy));
-                        tail.replace(nt, copy);
+                        pending_moves.emplace(nt, &tail);
                     }
                     ++stats.deferred;
                     continue;
@@ -812,10 +824,14 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
         for (size_t i = 0; i < complex_rules.size(); ++i) {
             if (!skip.empty() && skip[i]) continue;
             const auto& [a, b, c] = complex_rules[i];
-            if (options.empty && (DM.is_empty(b) || M.is_empty(c))) continue;
+            if (options.empty && DM.is_empty(b)) continue;
+            const auto move = options.lazy ? pending_moves.find(c) : pending_moves.end();
+            const auto* borrowed = move == pending_moves.end() ? nullptr : move->second;
+            const auto& base = borrowed == &M ? DM : M;
+            if (options.empty && base.is_empty(c)) continue;
 
             cuBool_Matrix dmb = DM.get(b);
-            cuBool_Matrix mc = M.get(c);
+            cuBool_Matrix mc = base.get(c);
             if (!dmb || !mc) continue;
 
             const bool filter_return = has_return_support && is_indexed_return(a, b, c);
@@ -837,8 +853,10 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             }
 
             schedule_product(tmp, a, dmb, mc, DM.nvals_of(b));
-            if (options.lazy && tail.get(c))
-                schedule_product(tmp, a, dmb, tail.get(c), DM.nvals_of(b));
+            if (options.lazy) {
+                auto extra = borrowed == &tail ? DM.get(c) : tail.get(c);
+                if (extra) schedule_product(tmp, a, dmb, extra, DM.nvals_of(b));
+            }
         }
         finish_phase(tmp);
         for (auto& group : compact.groups)
@@ -863,6 +881,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
             tmp.replace(a, merged);
         }
 
+        // This is the first point after products, witnesses and unary rules at
+        // which transferring ownership cannot invalidate a live DM operand.
+        transferred += pending_moves.size();
+        for (const auto& [symbol, destination] : pending_moves)
+            DM.move_to(*destination, symbol);
+        pending_moves.clear();
         DM.clear();
         uint64_t dm_total = 0;
 
@@ -919,9 +943,12 @@ CflrResult run_cflr_incremental(const CnfGrammar& grammar,
     auto t1 = SolverClock::now();
     double elapsed = std::chrono::duration<double>(t1 - t0).count();
 
-    if (std::getenv("CFRA_OPTION_STATS"))
-        std::cerr << "OptionStats: " << stats.reversed << " " << stats.deferred << " "
+    if (std::getenv("CFRA_OPTION_STATS")) {
+        std::cerr << "OptionStats: " << stats.ell_products << " " << stats.deferred << " "
                   << stats.blocks << " " << stats.packed << "\n";
+        std::cerr << "DeltaTransfers: " << transferred << "\n";
+        std::cerr << "RowFallbacks: " << stats.fallbacks << "\n";
+    }
     CflrResult result;
     result.start_nvals  = M.nvals_of(grammar.start_symbol());
     result.total_nvals  = M.total_nvals();

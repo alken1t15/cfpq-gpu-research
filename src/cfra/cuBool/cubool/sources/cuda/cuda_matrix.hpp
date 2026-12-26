@@ -67,6 +67,8 @@ namespace cubool {
         friend class CudaVector;
         friend bool probeCudaRectangles(const MatrixBase& middle, const MatrixBase& rows,
                                         const MatrixBase& columns, index* flags, size_t count);
+        friend bool tryCudaRowUnion(MatrixBase& result, const MatrixBase* const* left,
+                                    const MatrixBase* const* right, size_t count);
         friend bool tryCudaBatch(MatrixBase* const* results, const MatrixBase* const* left,
                                  const MatrixBase* const* right, size_t count);
 

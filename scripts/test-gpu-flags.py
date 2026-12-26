@@ -1,4 +1,4 @@
-"""Exercise orientation, lazy difference and block-index separation against a scalar oracle."""
+"""Exercise format selection, lazy difference and block-index separation against a scalar oracle."""
 import argparse
 import os
 from pathlib import Path
@@ -47,6 +47,9 @@ def main():
             counters = re.search(r"^OptionStats: (\d+) (\d+) (\d+) (\d+)$", run.stderr, re.M)
             if not counters or any(bool(int(counters[i])) != bool(mask & (1 << i)) for i in (1, 2, 3)):
                 raise ValueError(f"Unexpected activation for {flags}: {run.stderr}")
+            transfers = re.search(r"^DeltaTransfers: (\d+)$", run.stderr, re.M)
+            if transfers and bool(int(transfers[1])) != bool(mask & 4):
+                raise ValueError(f"Unexpected delta transfer for {flags}: {run.stderr}")
             print(flags, len(pairs), counters[0], flush=True)
 
 

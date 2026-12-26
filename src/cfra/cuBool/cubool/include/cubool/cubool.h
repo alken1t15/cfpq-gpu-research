@@ -826,6 +826,14 @@ CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_Matrix_ProbeRectangles(
 enum { CUBOOL_MXM_SHARED_RIGHT_LIMIT = 16 };
 
 /**
+ * Try result |= union_i (left[i] x right[i]) using bounded device scratch.
+ * No result/input aliasing. On NOT_IMPLEMENTED the result is unchanged and
+ * the caller must use ordinary MxM. Up to CUBOOL_MXM_SHARED_RIGHT_LIMIT pairs.
+ */
+CUBOOL_EXPORT CUBOOL_API cuBool_Status cuBool_MxM_TryRowUnion(
+        cuBool_Matrix result, const cuBool_Matrix* left, const cuBool_Matrix* right, cuBool_Index count);
+
+/**
  * Accumulates left[i] x right into result[i], in index order.
  * The arrays contain count handles, where count is at most CUBOOL_MXM_SHARED_RIGHT_LIMIT.
  * A result may occur more than once. If a result is also an input, the
