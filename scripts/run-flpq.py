@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare FastMatrix and CFRA via CFG_bench on FLPQ 6.0.0 (five independent solver timings)."""
 import argparse
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -74,7 +75,7 @@ def parse_args(argv=None):
         ("benchmark", "Run five measurements per task without preflight tests"),
         ("all", "Build as needed, test, then benchmark"),
         ("groups", "GPU: all 32 group combinations and -Am, five rounds and exact checks"),
-        ("report", "Render comparison.pdf from an existing solver series"),
+        ("report", "Rebuild PDF and any per-graph group tables without new measurements"),
     ):
         cmd = modes.add_parser(mode, help=help_text)
         if mode in ("list", "prepare", "all", "benchmark", "groups"):
@@ -92,6 +93,8 @@ def parse_args(argv=None):
         if mode == "groups":
             cmd.set_defaults(backend="gpu", verify_pairs=True, gpu_options=rt.DEFAULT_GPU_OPTIONS,
                              vram=False, cpu_as_mib=6400, stock_cpu=False)
+            cmd.add_argument("--pdf", action=argparse.BooleanOptionalAction, default=True,
+                             help="Write comparison.pdf in addition to the per-graph Markdown (default: on)")
             cmd.add_argument("--dry-run", action="store_true", help="List all configurations and counts offline")
             cmd.add_argument("--resume", action="store_true", help="Continue the same group experiment")
             cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
@@ -156,7 +159,11 @@ def main():
     if args.mode == "report":
         from flpq_report import prepare_pdf, render
         prepare_pdf()
-        render(args.run_dir)
+        if json.loads((args.run_dir / "manifest.json").read_text())["schema"] == "cfg-bench-groups-v1":
+            from flpq_group_report import render as group_report
+            group_report(args.run_dir, GPU_SHORT, GPU_BASE)
+        else:
+            render(args.run_dir)
         return
     cases = rt.select(args.graph) if hasattr(args, "graph") else []
     tasks = bench.plan(cases, args.backend, args.gpu_grammar, args.cpu_grammar, getattr(args, "grammar_source", "flpq")) if hasattr(args, "backend") else []
@@ -195,7 +202,10 @@ def main():
             return
         rt.prepare(cases)
         if args.mode == "groups":
-            if not flpq_groups.run(args, cases, tasks):
+            from flpq_group_report import render as group_report
+            success = flpq_groups.run(args, cases, tasks)
+            group_report(args.out, GPU_SHORT, GPU_BASE, pdf=args.pdf)
+            if not success:
                 raise SystemExit("Some GPU configurations failed. See summary.csv and individual logs.")
             return
         success = bench.run(args, cases, tasks, sides)

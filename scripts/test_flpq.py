@@ -112,7 +112,8 @@ class TestGroups(unittest.TestCase):
             def verify(selected, *unused):
                 return "coordinate_mismatch" if selected.gpu_options == "none" else "exact"
 
-            with patch.object(groups, "manifest", return_value={"sha256": {}}), \
+            meta = dict(sha256={}, schema="cfg-bench-groups-v1", repeats=5, tasks=tasks)
+            with patch.object(groups, "manifest", return_value=meta), \
                     patch.object(bench, "preflight", side_effect=lambda a, _: (a.out / "tests").mkdir()), \
                     patch.object(bench, "inputs", return_value={"original": Path("config")}), \
                     patch.object(bench, "measure", side_effect=measure), \
@@ -126,6 +127,17 @@ class TestGroups(unittest.TestCase):
                 self.assertEqual(summary[1]["saving_vs_none_pct"], "")
                 self.assertEqual(len((out / "grammars.csv").read_text().splitlines()), 1)
                 self.assertEqual(len((out / "results.jsonl").read_text().splitlines()), 165)
+                import flpq_group_report as report
+                cli = runpy.run_path(str(rt.ROOT / "scripts/run-flpq.py"))
+                report.render(out, cli["GPU_SHORT"], cli["GPU_BASE"], pdf=False)
+                detail = (out / "markdown/atom.md").read_text(encoding="utf-8")
+                self.assertIn("coordinate_mismatch", detail)
+                self.assertIn("| -Am | контроль | `-Am` |", detail)
+                self.assertNotIn("Замена грамматики", detail)
+                with (out / "summary.csv").open("a") as summary_file:
+                    summary_file.write("changed")
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    report.load(out)
                 args.resume = True
                 (out / "manifest.json").write_text("{}")
                 with self.assertRaisesRegex(ValueError, "changed"):
