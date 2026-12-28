@@ -39,6 +39,8 @@ python3 scripts/run-flpq.py groups --graph wc --out data/groups-wc
 
 Скрипт автоматически создаёт **`comparison.pdf` со всеми 33 режимами для каждого графа**. В `markdown/README.md` находится указатель на отдельные таблицы по графам. В каждой таблице приведены комбинации флагов, пять повторов, разброс и вклад групп.
 
+Примеры готовых таблиц для [wc](experiments/2026-12-28-gpu-groups/markdown/wc.md) и [atom](experiments/2026-12-28-gpu-groups/markdown/atom.md) доступны вместе с [исходными результатами](experiments/2026-12-28-gpu-groups/README.md).
+
 Для продолжения добавьте `--resume` к исходной команде. В папке `--out` откройте `best.csv` для сравнения с `-Am`, `effects.csv` для вклада групп и `grammars.csv` для сравнения грамматик. [Состав групп и расчёт показателей](docs/RUN_FLPQ.md#перебор-групп-на-gpu).
 
 ## Флаги CPU и GPU

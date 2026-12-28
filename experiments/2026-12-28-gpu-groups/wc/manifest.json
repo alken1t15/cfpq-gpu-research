@@ -1,0 +1,338 @@
+{
+  "schema": "cfg-bench-groups-v1",
+  "tasks": [
+    {
+      "graph": "wc",
+      "category": "c_alias_analysis",
+      "mode": "original",
+      "grammar": "c_alias.cnf",
+      "grammar_sha256": "e37c8e25450decff4c4326ed56f9bc7b573b02b8a56a69fc74fd4ae12e2b4fd8",
+      "graph_sha256": "cac6a2b62b1b9ce54e56435a6ac47061e5b2d057ab35b4551db69712e967f2f5",
+      "expected": 156,
+      "vertices": 332,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "d283b832ab74bc1323179c33f8434495d473c55d1016ad24f1e44588166969a7",
+      "archive_sha256": "7a05c79324f311369eca525b938c5f4f95f4a98719b12a108a6e19ffee8ed289"
+    },
+    {
+      "graph": "wc",
+      "category": "c_alias_analysis",
+      "mode": "rewritten",
+      "grammar": "c_alias_muravev2024.cnf",
+      "grammar_sha256": "cdd206f8bb1890693a897543e335720758f23f5b27f257bf5a8f5f131907c342",
+      "graph_sha256": "cac6a2b62b1b9ce54e56435a6ac47061e5b2d057ab35b4551db69712e967f2f5",
+      "expected": 156,
+      "vertices": 332,
+      "backends": [
+        "gpu"
+      ],
+      "pairs_sha256": "d283b832ab74bc1323179c33f8434495d473c55d1016ad24f1e44588166969a7",
+      "archive_sha256": "7a05c79324f311369eca525b938c5f4f95f4a98719b12a108a6e19ffee8ed289"
+    }
+  ],
+  "timers": {
+    "cpu": "adapter.run",
+    "gpu": "SolverTime"
+  },
+  "commands": {
+    "0": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "none"
+    ],
+    "1": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project"
+    ],
+    "2": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle"
+    ],
+    "3": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle"
+    ],
+    "4": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "batch,compact,block,format"
+    ],
+    "5": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,batch,compact,block,format"
+    ],
+    "6": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,batch,compact,block,format"
+    ],
+    "7": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,batch,compact,block,format"
+    ],
+    "8": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "delta,reuse,disjoint"
+    ],
+    "9": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,delta,reuse,disjoint"
+    ],
+    "10": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,delta,reuse,disjoint"
+    ],
+    "11": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,delta,reuse,disjoint"
+    ],
+    "12": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "batch,compact,block,format,delta,reuse,disjoint"
+    ],
+    "13": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,batch,compact,block,format,delta,reuse,disjoint"
+    ],
+    "14": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,batch,compact,block,format,delta,reuse,disjoint"
+    ],
+    "15": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,batch,compact,block,format,delta,reuse,disjoint"
+    ],
+    "16": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "lazy,borrow"
+    ],
+    "17": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,lazy,borrow"
+    ],
+    "18": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,lazy,borrow"
+    ],
+    "19": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,lazy,borrow"
+    ],
+    "20": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "batch,compact,block,format,lazy,borrow"
+    ],
+    "21": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,batch,compact,block,format,lazy,borrow"
+    ],
+    "22": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,batch,compact,block,format,lazy,borrow"
+    ],
+    "23": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,batch,compact,block,format,lazy,borrow"
+    ],
+    "24": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "delta,reuse,disjoint,lazy,borrow"
+    ],
+    "25": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "26": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "27": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "28": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "batch,compact,block,format,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "29": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,batch,compact,block,format,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "30": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "prefix,share,factor,middle,batch,compact,block,format,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "31": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "empty,support,witness,project,prefix,share,factor,middle,batch,compact,block,format,delta,reuse,disjoint,lazy,borrow"
+    ],
+    "Am": [
+      "-t",
+      "-a",
+      "CFRA_gpu",
+      "--gpu-options",
+      "all,middle"
+    ]
+  },
+  "threads": 4,
+  "timeout": 300,
+  "cpu_as_mib": 6400,
+  "repeats": 5,
+  "warmup": 0,
+  "verify_pairs": true,
+  "preflight": true,
+  "gpu_grammar": "both",
+  "cpu_grammar": "match",
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+    "cuda_visible_devices": null,
+    "gpu": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 621.01"
+    ]
+  },
+  "sha256": {
+    "gpu": {
+      "cfg_bench": "0c07b14d12db93f939ca775e4f19bca1cbabe2ecb97adfeb1d74fb5454d0f010",
+      "libgraphblas.so.10": "8544713e1ce5a2efc1ccf3d0ddcbdde52e13696e047f1761980edaabc3670d39",
+      "liblagraph.so.1": "0159e795f78f2c11baa618ed8564b7be99101f04addeb212ec37ac012045d2b9",
+      "liblagraphx.so.1": "4a5fbd8d458496a6ec31253323d4d45193cb3f64474c7c86e3163a7a934865cd",
+      "libcubool.so": "28f5e71927eeccff4e602f75cc1f950d5567cd82be6ab7589ca048bab0bbd022",
+      "cfra": "9cdd1420574deb7ac13b402315fb43263f49786afe44ff01925bedc4af8ee15d",
+      "cfra-pairs": "4fb67417c027155ecd0fc7931706eb0a8b586365e8dd0bef61caaec39b14878c"
+    }
+  },
+  "sources": {
+    "flpq_bench.py": "4f171920d2114a88796fc8e618bcebb403684d529d0cc2c725b5adaba8884d81",
+    "run-flpq.py": "dbd99d9e34cc52164769a5acbf4e36292a74b3894cd3bdc181e9599b268fb562",
+    "cfg-bench-cfra-gpu.patch": "77c13813ca87afe303a087c41ca04b55c847414ece8f45058d83e78f2b584293",
+    "prepare-cfg-bench.py": "795a633b23c5627df52508270fd55d875c18d88b9e5e44ab947c79a8bbc0783c",
+    "check-gpu-flpq-data.py": "4cfc7e4cd81a06a01cb7fd3735d9cdece7914bc09692666edb4afe6d0583e45f",
+    "flpq_runtime.py": "dd7f74edefae1c23e87a957486b7d45ff5005c0652c56fd28e78c38951a2d6a3",
+    "flpq_groups.py": "0e2991f338c4567e4c09527e5beda9bfdd5c5a9d8fd72ec657347671c8143e4d"
+  },
+  "groups": [
+    [
+      "empty",
+      "support",
+      "witness",
+      "project"
+    ],
+    [
+      "prefix",
+      "share",
+      "factor",
+      "middle"
+    ],
+    [
+      "batch",
+      "compact",
+      "block",
+      "format"
+    ],
+    [
+      "delta",
+      "reuse",
+      "disjoint"
+    ],
+    [
+      "lazy",
+      "borrow"
+    ]
+  ],
+  "seed": 4711
+}
