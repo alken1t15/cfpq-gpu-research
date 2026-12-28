@@ -112,7 +112,7 @@ def analyze(rows):
                                 without_s=time(FULL ^ bit), full_s=time(FULL),
                                 full_saving_pct=saving(time(FULL ^ bit), time(FULL)),
                                 valid_pairs=len(pairs), possible_pairs=16,
-                                mean_saving_ms=1000 * statistics.mean(a - b for a, b in pairs) if pairs else None))
+                                mean_saving_s=statistics.mean(a - b for a, b in pairs) if pairs else None))
     return effects, grammars, best
 
 

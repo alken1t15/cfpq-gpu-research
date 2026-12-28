@@ -53,6 +53,11 @@ def load(folder):
     if any(set(table) != set(IDS) for modes in graphs.values() for table in modes.values()):
         raise ValueError("Missing or unexpected GPU configurations")
     effects = {(r["graph"], r["mode"], r["group"]): r for r in read("effects.csv")}
+    # Older group archives stored only this particular difference in milliseconds.
+    for row in effects.values():
+        if "mean_saving_s" not in row:
+            ms = row.pop("mean_saving_ms")
+            row["mean_saving_s"] = str(float(ms) / 1000) if ms else ""
     savings = {(r["graph"], r["variant"]): r["saving_pct"] for r in read("grammars.csv")}
     return meta, graphs, effects, savings
 
@@ -61,12 +66,12 @@ def markdown(folder, graphs, effects, savings, letters, base):
     folder.mkdir(exist_ok=True)
     index = ["# Группы оптимизаций GPU", "",
              "Время решателя в секундах. Ссылки ведут к флагам и всем пяти повторам.", "",
-             "| Граф | Грамматика | Точных из 33 | Без опций | -Am | Все группы | Минимум | Режим |",
+             "| Граф | Грамматика | Точных из 33 | Без опций, с | -Am, с | Все группы, с | Минимум, с | Режим |",
              "|---|---|---:|---:|---:|---:|---:|---|"]
     for graph, modes in graphs.items():
         lines = [f"# {graph}", "", "[Все графы](README.md)", "",
                  "Флаги обозначают разрешённые оптимизации. Знак плюс в столбцах экономии означает ускорение. "
-                 "Время указано в секундах, если единица не отмечена отдельно.", "",
+                 "Все значения времени указаны в секундах.", "",
                  "## Конфигурации", "", "| № | Группы | Ключ | Включённые флаги |", "|---|---|---|---|"]
         first = next(iter(modes.values()))
         for key in IDS:
@@ -77,7 +82,7 @@ def markdown(folder, graphs, effects, savings, letters, base):
             lines.append(f"| {label(key)} | {group_names(row)} | `{short}` | {', '.join(flags)} |")
         if len(modes) == 2:
             lines += ["", "## Замена грамматики", "",
-                      "| № | Исходная | Переписанная | Экономия, % |", "|---|---:|---:|---:|"]
+                      "| № | Исходная, с | Переписанная, с | Экономия, % |", "|---|---:|---:|---:|"]
             for key in IDS:
                 lines.append(f"| {label(key)} | {number(modes['original'][key]['mean_s'])} | "
                              f"{number(modes['rewritten'][key]['mean_s'])} | {number(savings[graph, key], 2, True)} |")
@@ -91,7 +96,7 @@ def markdown(folder, graphs, effects, savings, letters, base):
             lines += ["", f"## {MODES[mode]} грамматика", "",
                       f"`{data['0']['grammar']}` · Эталонных пар {data['0']['expected']}. "
                       "SD обозначает выборочное стандартное отклонение. Для ошибочных серий среднее не вычисляется.", "",
-                      "| № | 1 | 2 | 3 | 4 | 5 | Среднее | SD | Экономия к 0, % | К -Am, % | Статус | Пары |",
+                      "| № | 1, с | 2, с | 3, с | 4, с | 5, с | Среднее, с | SD, с | Экономия к 0, % | К -Am, % | Статус | Пары |",
                       "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|"]
             for key in IDS:
                 row = data[key]
@@ -100,13 +105,13 @@ def markdown(folder, graphs, effects, savings, letters, base):
                              f" | {number(row['saving_vs_none_pct'], 2, True)} | "
                              f"{number(row['saving_vs_Am_pct'], 2, True)} | {row['status']} | {row['check']} |")
             lines += ["", "### Вклад групп", "",
-                      "| Группа | Отдельно, % | В полном наборе, % | Средняя экономия, мс | Пар из 16 |",
+                      "| Группа | Отдельно, % | В полном наборе, % | Средняя экономия, с | Пар из 16 |",
                       "|---|---:|---:|---:|---:|"]
             for i, title in enumerate(TITLES, 1):
                 e = effects[graph, mode, str(i)]
                 lines.append(f"| {i}. {title} | {number(e['alone_saving_pct'], 2, True)} | "
                              f"{number(e['full_saving_pct'], 2, True)} | "
-                             f"{number(e['mean_saving_ms'], 4, True)} | {e['valid_pairs']} |")
+                             f"{number(e['mean_saving_s'], 9, True)} | {e['valid_pairs']} |")
         (folder / f"{graph}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (folder / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
 
@@ -189,7 +194,7 @@ def write_report(folder, letters, base, meta, graphs, effects, savings, pdf=True
         text(left, 271, "Сравнение режимов", 14, dark, True)
         text(left, 290, "Среднее время решателя за пять запусков, с. Минимум выбран среди режимов с точными парами.", 8.9, muted)
         header(303, [(35, "Граф", False), (163, "Грамматика", False), (276, "Из 33", True),
-                     (343, "Без опций", True), (408, "-Am", True), (476, "Все группы", True), (559, "Мин. / №", True)])
+                     (343, "Без опций, с", True), (402, "-Am, с", True), (476, "Все группы, с", True), (559, "Мин., с / №", True)])
         for i, task in enumerate(section):
             graph, mode = task["graph"], task["mode"]
             data = graphs[graph][mode]
@@ -200,10 +205,10 @@ def write_report(folder, letters, base, meta, graphs, effects, savings, pdf=True
             text(35, y+11.5, graph, 8.4, dark, True, limit=120)
             text(163, y+11.5, MODES[mode], 8.4, muted)
             text(276, y+11.5, len(valid), 8.4, teal if len(valid)==33 else red, True, True)
-            for x, key in ((343, "0"), (408, "Am"), (476, "31")):
-                timing(x, y+11.5, data[key], 5)
+            for x, key in ((343, "0"), (402, "Am"), (476, "31")):
+                timing(x, y+11.5, data[key])
             best = min(valid, key=lambda k: float(data[k]["mean_s"])) if valid else None
-            value = f"{number(data[best]['mean_s'],5)} / {label(best)}" if best else "-"
+            value = f"{number(data[best]['mean_s'])} / {label(best)}" if best else "-"
             text(559, y+11.5, value, 8.4, teal, True, True, 76)
         y = 349+17*len(section)
         text(left, y, "Как читать таблицы", 11.5, dark, True)
@@ -261,9 +266,9 @@ def write_report(folder, letters, base, meta, graphs, effects, savings, pdf=True
             for x, mode in ((371, "original"), (475, "rewritten")):
                 timing(x, y+10.5, modes.get(mode, {}).get(key))
             change(559, y+10.5, savings.get((graph, key)))
-        text(left, 640, "Средняя экономия при включении группы, мс", 12, dark, True)
+        text(left, 640, "Средняя экономия при включении группы, с", 12, dark, True)
         text(left, 657, "В скобках указано число сопоставимых пар режимов из 16. Контроль -Am исключён.", 8.6, muted)
-        header(668, [(35, "Группа", False), (393, "Исходная", True), (559, "Переписанная", True)])
+        header(668, [(35, "Группа", False), (393, "Исходная, с", True), (559, "Переписанная, с", True)])
         for i, title in enumerate(TITLES):
             y = 688 + i*18
             if i % 2 == 0:
@@ -271,8 +276,8 @@ def write_report(folder, letters, base, meta, graphs, effects, savings, pdf=True
             text(35, y+12, f"{i+1}   {title}", 8.6)
             for x, mode in ((393, "original"), (559, "rewritten")):
                 e = effects.get((graph, mode, str(i+1)))
-                value = e and e["mean_saving_ms"]
-                desc = f"{number(value, 3, True)}  ({e['valid_pairs']})" if e else "-"
+                value = e and e["mean_saving_s"]
+                desc = f"{number(value, 6, True)}  ({e['valid_pairs']})" if e else "-"
                 color = muted if not value else teal if float(value) >= 0 else red
                 text(x, y+12, desc, 8.6, color, True, True)
         text(left, 794, "Указаны разрешённые оптимизации. Конкретный путь вычислений зависит от правил и матриц.", 8, muted)
