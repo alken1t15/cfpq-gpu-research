@@ -73,20 +73,28 @@ def parse_args(argv=None):
         ("test", "Run CFG_bench control configurations"),
         ("benchmark", "Run five measurements per task without preflight tests"),
         ("all", "Build as needed, test, then benchmark"),
+        ("groups", "GPU: all 32 group combinations and -Am, five rounds and exact checks"),
         ("report", "Render comparison.pdf from an existing solver series"),
     ):
         cmd = modes.add_parser(mode, help=help_text)
-        if mode in ("list", "prepare", "all", "benchmark"):
+        if mode in ("list", "prepare", "all", "benchmark", "groups"):
             cmd.add_argument("--graph", action="append", default=[], help="Select one graph (repeatable)")
         if mode in ("list", "test", "all", "benchmark"):
             cmd.add_argument("--backend", choices=("both", "cpu", "gpu"), default="both")
-        if mode in ("list", "all", "benchmark"):
+        if mode in ("list", "all", "benchmark", "groups"):
             cmd.add_argument("--grammar-source", choices=("flpq", "cfg"), default="flpq",
                              help="Source of the optimized CNF: FLPQ archive or historical CFG_bench")
             cmd.add_argument("--gpu-grammar", choices=("original", "rewritten", "both"), default="both",
                              help="Use original FLPQ, CFG_bench rewrites where available, or both (default)")
-            cmd.add_argument("--cpu-grammar", choices=("match", "original", "rewritten", "both"),
-                             help="Default: match GPU, or rewritten in CPU-only mode")
+            if mode != "groups":
+                cmd.add_argument("--cpu-grammar", choices=("match", "original", "rewritten", "both"),
+                                 help="Default: match GPU, or rewritten in CPU-only mode")
+        if mode == "groups":
+            cmd.set_defaults(backend="gpu", verify_pairs=True, gpu_options=rt.DEFAULT_GPU_OPTIONS,
+                             vram=False, cpu_as_mib=6400, stock_cpu=False)
+            cmd.add_argument("--dry-run", action="store_true", help="List all configurations and counts offline")
+            cmd.add_argument("--resume", action="store_true", help="Continue the same group experiment")
+            cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
         if mode in ("all", "benchmark"):
             cmd.add_argument("--pdf", action="store_true", help="Prepare PDF dependencies and render comparison.pdf")
             cmd.add_argument("--resume", action="store_true", help="Continue the same series with identical arguments")
@@ -96,21 +104,25 @@ def parse_args(argv=None):
         if mode in ("test", "all", "benchmark"):
             gpu_arguments(cmd)
             cmd.add_argument("--vram", action="store_true", help="Sample device memory every 5 ms")
+            cmd.add_argument("--cpu-as-mib", type=positive, default=6400, help="CPU address space limit, MiB")
+            cmd.add_argument("--stock-cpu", action="store_true", help="Require original CPU-series binary hashes")
+        if mode in ("test", "all", "benchmark", "groups"):
             cmd.add_argument("--cfg", type=path, default=rt.CFG, help="CFG_bench checkout with build/cfg_bench")
             cmd.add_argument("--gpu-cfg", type=path, help="Separate patched checkout (defaults to --cfg)")
             cmd.add_argument("--lib", type=path, default=rt.LIB, help="GraphBLAS/LAGraph directory")
             cmd.add_argument("--gpu-build", type=path, help="Local CUDA build instead of the verified release")
-            cmd.add_argument("--out", type=path, required=mode != "test", default=rt.CACHE / "quickstart-tests")
+            cmd.add_argument("--out", type=path, required=mode not in ("test", "groups"),
+                             default=rt.CACHE / "quickstart-tests" if mode == "test" else None)
             cmd.add_argument("--timeout", type=positive, default=300, help="Seconds per process")
-            cmd.add_argument("--cpu-as-mib", type=positive, default=6400, help="CPU address space limit, MiB")
             cmd.add_argument("--threads", type=positive, default=4, help="OMP_NUM_THREADS (default 4)")
-            cmd.add_argument("--stock-cpu", action="store_true", help="Require original CPU-series binary hashes")
-        if mode in ("build-cpu", "all", "test"):
+        if mode in ("build-cpu", "all", "test", "groups"):
             cmd.add_argument("--jobs", type=positive, default=2)
             cmd.add_argument("--cmake", default="cmake", help="CMake 3.23 or newer")
         if mode == "report":
             cmd.add_argument("--run-dir", type=path, required=True, help="Directory containing summary.csv")
     args = parser.parse_args(argv)
+    if args.mode == "groups" and not args.dry_run and args.out is None:
+        parser.error("groups requires --out DIR or --dry-run")
     if hasattr(args, "gpu_short"):
         args.gpu_options = gpu_selection(parser, args)
     args.resume = getattr(args, "resume", False)
@@ -125,7 +137,7 @@ def parse_args(argv=None):
 
 def configure(args, sides):
     args.gpu_cfg = args.gpu_cfg or args.cfg
-    if not args.resume and args.mode in ("test", "all") and args.lib == rt.LIB and (
+    if not args.resume and args.mode in ("test", "all", "groups") and args.lib == rt.LIB and (
             ("cpu" in sides and args.cfg == rt.CFG) or ("gpu" in sides and args.gpu_cfg == rt.CFG)):
         if not (rt.CFG / "build/cfg_bench").is_file() or not rt.LIB.is_dir():
             rt.build_cpu(args.jobs, args.cmake)
@@ -148,6 +160,11 @@ def main():
         return
     cases = rt.select(args.graph) if hasattr(args, "graph") else []
     tasks = bench.plan(cases, args.backend, args.gpu_grammar, args.cpu_grammar, getattr(args, "grammar_source", "flpq")) if hasattr(args, "backend") else []
+    if args.mode == "groups":
+        import flpq_groups
+        flpq_groups.describe(tasks, verbose=args.dry_run)
+        if args.dry_run:
+            return
     if args.mode == "list":
         for task in tasks:
             print(task["graph"], task["mode"], task["grammar"], task["expected"], "+".join(task["backends"]))
@@ -177,6 +194,10 @@ def main():
             bench.preflight(args, sides)
             return
         rt.prepare(cases)
+        if args.mode == "groups":
+            if not flpq_groups.run(args, cases, tasks):
+                raise SystemExit("Some GPU configurations failed. See summary.csv and individual logs.")
+            return
         success = bench.run(args, cases, tasks, sides)
         if args.pdf:
             render(args.out)

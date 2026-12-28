@@ -1,6 +1,7 @@
 """Offline regression tests for the CFG_bench launcher (no GPU or graph archives)."""
 from pathlib import Path
 from types import SimpleNamespace
+import csv
 import io
 import os
 import runpy
@@ -11,6 +12,7 @@ import json
 from unittest.mock import patch
 
 import flpq_bench as bench
+import flpq_groups as groups
 import flpq_runtime as rt
 
 
@@ -42,6 +44,92 @@ class TestGpuShortFlags(unittest.TestCase):
                     self.assertRaises(SystemExit) as error:
                 self.parse(["test"] + flags.split())
             self.assertEqual(error.exception.code, 2)
+
+
+class TestGroups(unittest.TestCase):
+    def test_partition_and_control(self):
+        opts = runpy.run_path(str(rt.ROOT / "scripts/run-flpq.py"))
+        flags = [name for group in groups.GROUPS for name in group]
+        self.assertCountEqual(flags, set(opts["GPU_SHORT"]) - {"none", "all"})
+        plans = groups.variants()
+        self.assertEqual(len(plans), 33)
+        self.assertEqual(plans[0]["options"], "none")
+        self.assertEqual(plans["Am"]["options"], "all,middle")
+        combinations = [frozenset(p["options"].split(",")) for k, p in plans.items() if k != "Am"]
+        self.assertEqual(len(set(combinations)), 32)
+        self.assertNotIn(frozenset(opts["GPU_BASE"]) | {"middle"}, combinations)
+        for i, group in enumerate(groups.GROUPS):
+            self.assertEqual(combinations[1 << i], set(group))
+        args = opts["parse_args"](["groups", "--dry-run"])
+        self.assertEqual((args.backend, args.verify_pairs, args.gpu_grammar), ("gpu", True, "both"))
+        with patch("sys.stderr", new_callable=io.StringIO), self.assertRaises(SystemExit):
+            opts["parse_args"](["groups", "--dry-run", "-Am"])
+
+    def test_schedule(self):
+        tasks = bench.plan(rt.select([]), "gpu", "both", "match")
+        self.assertEqual(len(tasks) * len(groups.variants()) * bench.REPEATS, 8250)
+        wc = bench.plan(rt.select(["wc"]), "gpu", "both", "match")
+        rounds = list(groups.schedule(wc, "wc"))
+        self.assertEqual(rounds, list(groups.schedule(wc, "wc")))
+        self.assertEqual(len(rounds), 330)
+        self.assertEqual(len({(t["mode"], r, k) for t, r, _, k in rounds}), 330)
+        order = [(t["mode"], k) for t, _, _, k in rounds]
+        self.assertEqual(order[:66], order[66:132][::-1])
+        self.assertEqual(order[132:198], order[198:264][::-1])
+        for a, b in zip(rounds[::2], rounds[1::2]):
+            self.assertEqual(a[3], b[3])
+            self.assertNotEqual(a[0]["mode"], b[0]["mode"])
+
+    def test_effects_and_missing_cells(self):
+        rows = [dict(graph="g", mode=mode, variant=k, groups=v["groups"], status="ok",
+                     mean_s=scale * (0.01 if k == "Am" else (0.75 if k & 1 else 1.0)))
+                for mode, scale in (("original", 1), ("rewritten", 0.5))
+                for k, v in groups.variants().items()]
+        effects, grammar, best = groups.analyze(rows)
+        self.assertEqual((len(effects), len(grammar), len(best)), (10, 33, 2))
+        self.assertEqual(best[0]["best_variant"], "Am")
+        self.assertEqual(effects[0]["alone_saving_pct"], 25)
+        self.assertEqual(effects[0]["full_saving_pct"], 25)
+        self.assertEqual(effects[0]["mean_saving_ms"], 250)
+        self.assertEqual(effects[1]["mean_saving_ms"], 0)
+        self.assertEqual(grammar[1]["saving_pct"], 50)
+        rows[1].update(mean_s=None, status="timeout")
+        effects, grammar, best = groups.analyze(rows)
+        self.assertIsNone(effects[0]["alone_saving_pct"])
+        self.assertEqual(effects[0]["valid_pairs"], 15)
+        self.assertIsNone(grammar[1]["saving_pct"])
+        self.assertEqual(best[0]["valid"], 32)
+
+    def test_resume_and_failed_verification(self):
+        cases = rt.select(["atom"])
+        tasks = bench.plan(cases, "gpu", "both", "match")
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "measurements"
+            args = SimpleNamespace(out=out, resume=False, gpu_cfg=Path(temp), gpu_options="all,middle")
+            def measure(selected, task, side, repeat, position, config):
+                return dict(backend=side, mode=task["mode"], repeat=repeat, status="ok", solver_seconds=0.1)
+
+            def verify(selected, *unused):
+                return "coordinate_mismatch" if selected.gpu_options == "none" else "exact"
+
+            with patch.object(groups, "manifest", return_value={"sha256": {}}), \
+                    patch.object(bench, "preflight", side_effect=lambda a, _: (a.out / "tests").mkdir()), \
+                    patch.object(bench, "inputs", return_value={"original": Path("config")}), \
+                    patch.object(bench, "measure", side_effect=measure), \
+                    patch.object(bench, "verify", side_effect=verify), patch("builtins.print"):
+                self.assertFalse(groups.run(args, cases, tasks))
+                with (out / "summary.csv").open() as file:
+                    summary = list(csv.DictReader(file))
+                self.assertEqual(len(summary), 33)
+                self.assertEqual(summary[0]["status"], "coordinate_mismatch")
+                self.assertEqual(summary[0]["mean_s"], "")
+                self.assertEqual(summary[1]["saving_vs_none_pct"], "")
+                self.assertEqual(len((out / "grammars.csv").read_text().splitlines()), 1)
+                self.assertEqual(len((out / "results.jsonl").read_text().splitlines()), 165)
+                args.resume = True
+                (out / "manifest.json").write_text("{}")
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    groups.run(args, cases, tasks)
 
 
 class TestPlan(unittest.TestCase):
