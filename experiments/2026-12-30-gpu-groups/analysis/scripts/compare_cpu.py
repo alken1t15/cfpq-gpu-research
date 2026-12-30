@@ -1,6 +1,7 @@
 """Join the latest saved FastMatrix runs to GPU tasks. No benchmark or network access."""
 import csv
 import json
+from io import BytesIO
 from statistics import mean, stdev
 from pathlib import Path
 
@@ -120,11 +121,13 @@ def markdown(primary, extra):
 
 
 def pdf(primary):
+    from reportlab.lib.pagesizes import A4
     from reportlab.lib.colors import HexColor
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.pdfgen.canvas import Canvas
-    from pypdf import PdfWriter
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import DecodedStreamObject
 
     for name, variant in (("Regular", ""), ("Bold", "-Bold")):
         filename = f"DejaVuSans{variant}.ttf"
@@ -132,7 +135,8 @@ def pdf(primary):
         pdfmetrics.registerFont(TTFont(name, str(path) if path.exists() else filename))
     width, height = 738, 1044
     navy, muted, teal = "#102f48", "#425c73", "#007261"
-    doc = Canvas(str(DATA / "cpu-gpu.pdf"), pagesize=(width, height), invariant=1)
+    cover = BytesIO()
+    doc = Canvas(cover, pagesize=(width, height), invariant=1)
     doc.setTitle("FLPQ | FastMatrix на CPU и CFRA на GPU")
     doc.setAuthor("CFRA")
 
@@ -188,9 +192,40 @@ def pdf(primary):
     doc.showPage()
     doc.save()
     combined = PdfWriter()
-    for name, title in [("cpu-gpu.pdf", "CPU и GPU"), ("comparison.pdf", "33 конфигурации GPU")]:
-        combined.append(str(DATA / name), outline_item=title)
+    combined.append(cover, outline_item="CPU и GPU")
+    combined.append(str(DATA / "comparison.pdf"), outline_item="33 конфигурации GPU")
     combined.write(str(DATA / "full.pdf"))
+
+    # Reuse the archived overview, preserving the original embedded fonts and table cells.
+    brief = PdfWriter()
+    brief.add_metadata({"/Title": "FLPQ | Сравнение CPU и GPU и вклад оптимизаций GPU"})
+    first = brief.add_page(PdfReader(cover).pages[0])
+    folio = BytesIO()
+    stamp = Canvas(folio, pagesize=(width, height), invariant=1)
+    stamp.setFont("Bold", 9)
+    stamp.setFillColor(HexColor(muted))
+    stamp.drawRightString(width-26, 18, "1  /  4")
+    stamp.save()
+    first.merge_page(PdfReader(folio).pages[0])
+    first.scale_to(*A4)
+    brief.add_outline_item("CPU и GPU", 0)
+    source = PdfReader(DATA / "comparison.pdf")
+    for index in range(1, 4):
+        page = brief.add_page(source.pages[index-1])
+        content = page.get_contents().get_data()
+        old = f"({index}  /  {len(source.pages)}) Tj".encode()
+        new = f"({index+1}  /  4) Tj".encode()
+        require(content.count(old) == 1, "overview page number")
+        # The last text run points to detailed pages omitted in the short PDF.
+        # Keep its second sentence about the Markdown archive.
+        prefix, marker, tail = content.replace(old, new).rpartition(b" TL (")
+        require(marker and tail.count(b". ") == 1 and b" Markdown.) Tj" in tail, "overview note")
+        stream = DecodedStreamObject()
+        stream.set_data(prefix + marker + tail.split(b". ", 1)[1])
+        page.replace_contents(stream)
+        page.compress_content_streams()
+    brief.add_outline_item("Вклад оптимизаций GPU", 1)
+    brief.write(str(DATA / "cpu-gpu.pdf"))
 
 
 if __name__ == "__main__":
