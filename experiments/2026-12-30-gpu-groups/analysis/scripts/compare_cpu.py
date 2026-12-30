@@ -77,12 +77,13 @@ def number(x):
     return fmt(x, 4) if x is not None else "—"
 
 
-def parts(r):
+def parts(r, *, details=True):
     date = r["cpu_last_msk"]
+    checks = [date[8:10]+"."+date[5:7] if date else "—", LABELS[r["cpu_check"]]] if details else []
     return [r["graph"], f"{r['expected']:,}".replace(",", " "),
-            date[8:10]+"."+date[5:7] if date else "—", LABELS[r["cpu_check"]],
+            *checks,
             number(r["cpu_s"]), number(r["Am"]), number(r["31"]),
-            (fmt(r["cpu_s"]/r["Am"], 2)+"×") if date else "—"]
+            (fmt(r["cpu_s"]/r["Am"], 2)+"×") if r["cpu_s"] is not None else "—"]
 
 
 def draw_table(rows):
@@ -118,7 +119,7 @@ def markdown(primary, extra):
     doc.write_text(intro + "<!-- tables -->\n\n" + "\n".join(lines), encoding="utf-8", newline="\n")
 
 
-def pdf(primary, extra):
+def pdf(primary):
     from reportlab.lib.colors import HexColor
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
@@ -129,7 +130,7 @@ def pdf(primary, extra):
         filename = f"DejaVuSans{variant}.ttf"
         path = Path("/usr/share/fonts/truetype/dejavu") / filename
         pdfmetrics.registerFont(TTFont(name, str(path) if path.exists() else filename))
-    width, height = 738, 966
+    width, height = 738, 1044
     navy, muted, teal = "#102f48", "#425c73", "#007261"
     doc = Canvas(str(DATA / "cpu-gpu.pdf"), pagesize=(width, height), invariant=1)
     doc.setTitle("FLPQ | FastMatrix на CPU и CFRA на GPU")
@@ -142,77 +143,48 @@ def pdf(primary, extra):
         doc.setFont(face, size)
         (doc.drawRightString if right else doc.drawString)(x, height-y, s)
 
-    def stripe(y, color, h=17):
+    def stripe(y, color, h):
         doc.setFillColor(HexColor(color))
         doc.rect(26, height-y-h, width-52, h, fill=1, stroke=0)
+
+    row_height = 16
 
     def grid(y, headings, data, widths):
         require(sum(widths) == width-52, "column widths")
         for i, row in enumerate([headings] + data):
-            top = y + 17*i
+            top = y + row_height*i
             if i == 0 or i % 2:
-                stripe(top, navy if i == 0 else "#edf3f7")
+                stripe(top, navy if i == 0 else "#edf3f7", row_height)
             x = 26
             for j, (s, w) in enumerate(zip(row, widths, strict=True)):
                 ink = "#ffffff" if i == 0 else navy
                 if i and s.endswith("×"):
                     ink = teal if float(s[:-1].replace(",", ".")) > 1 else "#9a451c"
-                text(x+w-5 if j else x+5, top+11.8, s, 9.2, ink, not i or s.endswith("×"), j>0, w-9)
+                text(x+w-5 if j else x+5, top+11.3, s, 9.6, ink, not i or s.endswith("×"), j>0, w-9)
                 x += w
 
-    def heading(n, title, first, second):
-        text(26, 31, "CFRA    /    FLPQ 6.0.0    /    CPU + GPU", 9.5, teal, True)
-        text(width-26, 31, "ДЕКАБРЬ  2026", 9.5, muted, True, True)
-        text(26, 65, title, 21, navy, True)
-        text(26, 88, first, 10.2, muted)
-        text(26, 104, second, 10.2, muted)
-        stripe(917, "#adc3d0", 1)
-        text(26, 939, "Intel Core i7-11370H    /    NVIDIA GeForce RTX 3060 Laptop GPU, 6 ГиБ    /    CFG_bench", 9, muted)
-        text(width-26, 939, f"{n} / 2", 9, muted, True, True)
-
-    headers = ["Граф", "Эталон, пар", "Дата CPU", "Сверка", "CPU, с", "GPU -Am, с", "GPU 31, с", "CPU / -Am"]
-    widths = [154, 88, 63, 63, 73, 82, 78, 85]
-    heading(1, "FastMatrix на CPU и CFRA на GPU",
-            "Для Java points-to и анализа алиасов C выбрана грамматика Муравьёва из FLPQ_Data. Для остальных — исходная.",
-            "Время решателя в секундах, среднее пяти запусков. Отношение CPU / -Am выше 1× означает, что GPU быстрее.")
-    grid(120, headers, [parts(r) for r in primary], widths)
+    text(26, 26, "CFRA    /    FLPQ 6.0.0    /    CPU + GPU", 9.5, teal, True)
+    text(width-26, 26, "ДЕКАБРЬ  2026", 9.5, muted, True, True)
+    text(26, 55, "FastMatrix на CPU и CFRA на GPU", 21, navy, True)
+    text(26, 75, "Для Java points-to и анализа алиасов C выбрана грамматика Муравьёва из FLPQ_Data. Для остальных — исходная.", 10.2, muted)
+    text(26, 90, "Время решателя в секундах, среднее пяти запусков. Отношение CPU / -Am выше 1× означает, что GPU быстрее.", 10.2, muted)
+    headers = ["Граф", "Эталон, пар", "CPU, с", "GPU -Am, с", "GPU 31, с", "CPU / -Am"]
+    grid(103, headers, [parts(r, details=False) for r in primary], [188, 109, 90, 104, 98, 97])
     n, cpu, am, full, wins = stats(primary)
-    text(26, 843, f"Сумма средних по {n} графам    ·    CPU {fmt(cpu)} с    /    GPU -Am {fmt(am)} с    /    GPU 31 {fmt(full)} с", 12, teal, True)
-    text(26, 866, f"GPU -Am быстрее на {wins} графах из {n}. Время CPU для apache и arch на нужной грамматике отсутствует.")
-    text(26, 884, "«Пары» — сверены координаты CPU. «Число» — подтверждено только количество пар. На GPU сверены координаты.")
-    text(26, 902, "Даты относятся к последнему повтору CPU. Замеры CPU и GPU выполнены в разные дни.", 9.6, muted)
-    doc.showPage()
-
-    heading(2, "Сравнение по категориям FLPQ",
-            "В суммы включены графы с пятью успешными запусками обоих решателей на одинаковых входных данных.",
-            "Столбец «Быстрее» показывает, на скольких графах GPU -Am опередил CPU. В строках с прочерком нет базы CPU.")
+    text(26, 780, f"Сумма средних по {n} графам    ·    CPU {fmt(cpu)} с    /    GPU -Am {fmt(am)} с    /    GPU 31 {fmt(full)} с", 12, teal, True)
+    text(26, 798, f"GPU -Am быстрее на {wins} графах из {n}. Для apache и arch нет замеров CPU с выбранной грамматикой.")
+    text(26, 828, "Сравнение по категориям FLPQ", 15, navy, True)
+    text(26, 845, "В суммы входят графы с замерами CPU и GPU на одной грамматике. Последний столбец показывает отношение сумм.", 10, muted)
     totals = []
     for key, title in CATEGORIES.items():
         subset = [r for r in primary if r["category"] == key]
         n, cpu, am, full, wins = stats(subset)
         totals.append([title, f"{n} из {len(subset)}", *([fmt(cpu), fmt(am), fmt(full), f"{wins} из {n}",
                        fmt(cpu/am, 2)+"×"] if n else ["—"]*5)])
-    grid(122, ["Категория", "Графы", "CPU, с", "GPU -Am, с", "GPU 31, с", "Быстрее", "CPU / -Am"],
-         totals, [181, 75, 84, 94, 86, 80, 86])
-    text(26, 314, "Точность проверки CPU", 15, navy, True)
-    for i, (check, label) in enumerate([("exact", "Сверены координаты"), ("counts_only", "Сверено количество")]):
-        n, cpu, am, full, wins = stats([r for r in primary if r["cpu_check"] == check])
-        text(26, 338+20*i, f"{label}  ·  {n} графов     CPU {fmt(cpu)} с     GPU -Am {fmt(am)} с     GPU 31 {fmt(full)} с", 10.5)
-    text(26, 403, "Дополнительные исходные грамматики", 15, navy, True)
-    text(26, 425, "Эти графы уже учтены с грамматикой Муравьёва на первой странице. Повторно в суммы они не входят.", 10, muted)
-    grid(444, headers, [parts(r) for r in extra], widths)
-    text(26, 678, "Методика", 15, navy, True)
-    for i, line in enumerate([
-        "CPU — FastMatrix, CFL_adv -t -efbl, 4 потока OpenMP, лимит адресного пространства 6 400 МиБ.",
-        "GPU — CFRA incremental с cuBool. Режим -Am разрешает 13 опций планировщика, режим 31 — все 17.",
-        "Таймеры adapter.run и SolverTime исключают чтение файлов и подготовку входных матриц.",
-        "Лимит на процесс — 300 с. Каждый повтор выполнялся отдельным процессом без дополнительного прогрева.",
-        "Для CPU взята последняя доступная пятёрка повторов для каждого графа и файла грамматики за 21–27 декабря.",
-        "Для GPU использована серия 28–30 декабря. SHA256 входных графов и грамматик совпадают в каждой паре.",
-        "Сборки CFG_bench менялись. В этой таблице сопоставлены разные серии измерений CPU и GPU.",
-        "Время округлено до четырёх знаков после запятой. Суммы и отношения вычислены до округления.",
-    ]):
-        text(26, 704+24*i, line, 10.2)
+    grid(855, ["Категория", "Графы", "CPU, с", "GPU -Am, с", "GPU 31, с", "-Am быстрее", "CPU / -Am"],
+         totals, [171, 75, 84, 94, 86, 90, 86])
+    stripe(1010, "#adc3d0", 1)
+    text(26, 1026, "Intel Core i7-11370H    /    NVIDIA GeForce RTX 3060 Laptop GPU, 6 ГиБ    /    CFG_bench", 9, muted)
     doc.showPage()
     doc.save()
     combined = PdfWriter()
@@ -225,5 +197,5 @@ if __name__ == "__main__":
     primary, extra = compare()
     draw_table(primary)
     markdown(primary, extra)
-    pdf(primary, extra)
+    pdf(primary)
     print("Comparable graphs, CPU, -Am, 31, -Am wins:", stats(primary))
