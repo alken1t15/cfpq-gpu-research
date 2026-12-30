@@ -1,5 +1,7 @@
 # CFRA · Сравнение CPU и GPU на графах FLPQ
 
+[Результаты GPU на 40 графах](experiments/2026-12-30-gpu-groups/README.md) · [PDF](experiments/2026-12-30-gpu-groups/results/comparison.pdf) · [Таблицы по графам](experiments/2026-12-30-gpu-groups/results/markdown/README.md) · [Две грамматики FLPQ_Data](experiments/2026-12-30-gpu-groups/README_muravev2024.md)
+
 ## CPU со всеми оптимизациями и два режима GPU
 
 Чтобы запустить все 40 графов и затем создать PDF, выполните из корня проекта
@@ -22,6 +24,12 @@ python3 scripts/run-flpq.py all -Am --cpu-grammar rewritten --gpu-grammar both -
 
 ## Вклад пяти групп оптимизаций GPU
 
+В [серии 28–30 декабря](experiments/2026-12-30-gpu-groups/README.md) выполнены 8 250 запусков. На всех 50 задачах точные ответы дали девять режимов. Минимальная сумма средних у режима 31 со всеми пятью группами — **78,825 с**. У штатного `-Am` — **85,430 с**.
+
+В таблице ниже `-Am` сравнивается с режимом без групп планировщика на 42 задачах, где оба режима прошли проверку координат. На восьми задачах Java points-to базовый режим не завершил все пять запусков.
+
+![Сравнение времени GPU по категориям FLPQ](experiments/2026-12-30-gpu-groups/analysis/png/overview.png)
+
 Одна команда запускает эксперимент через CFG_bench на всех 40 графах. CPU в этом эксперименте не участвует.
 
 ```bash
@@ -39,7 +47,7 @@ python3 scripts/run-flpq.py groups --graph wc --out data/groups-wc
 
 Скрипт автоматически создаёт **`comparison.pdf` со всеми 33 режимами для каждого графа**. В `markdown/README.md` находится указатель на отдельные таблицы по графам. В каждой таблице приведены комбинации флагов, пять повторов, разброс и вклад групп.
 
-Примеры готовых таблиц для [wc](experiments/2026-12-28-gpu-groups/markdown/wc.md) и [atom](experiments/2026-12-28-gpu-groups/markdown/atom.md) доступны вместе с [исходными результатами](experiments/2026-12-28-gpu-groups/README.md).
+[Все 33 режима по графам](experiments/2026-12-30-gpu-groups/results/markdown/README.md) · [Вклад групп](experiments/2026-12-30-gpu-groups/results/effects.csv) · [Исходные замеры](experiments/2026-12-30-gpu-groups/results/results.jsonl) · [Ранняя проверка на wc и atom](experiments/2026-12-28-gpu-groups/README.md)
 
 Для продолжения добавьте `--resume` к исходной команде. В папке `--out` откройте `best.csv` для сравнения с `-Am`, `effects.csv` для вклада групп и `grammars.csv` для сравнения грамматик. [Состав групп и расчёт показателей](docs/RUN_FLPQ.md#перебор-групп-на-gpu).
 

@@ -44,6 +44,8 @@ python3 scripts/run-flpq.py benchmark --cpu-grammar match --gpu-grammar both --v
 
 ## Перебор групп на GPU
 
+[Результаты на 40 графах](../experiments/2026-12-30-gpu-groups/README.md) · [PDF](../experiments/2026-12-30-gpu-groups/results/comparison.pdf) · [Сводка и пять повторов](../experiments/2026-12-30-gpu-groups/results/summary.csv)
+
 Для эксперимента на всех 40 графах из корня проекта выполните
 
 ```bash
