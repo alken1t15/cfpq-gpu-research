@@ -101,7 +101,13 @@ def parse_args(argv=None):
         if mode in ("all", "benchmark"):
             cmd.add_argument("--pdf", action="store_true", help="Prepare PDF dependencies and render comparison.pdf")
             cmd.add_argument("--resume", action="store_true", help="Continue the same series with identical arguments")
-            cmd.add_argument("--verify-pairs", action="store_true", help="Also export coordinates outside timing")
+            checks = cmd.add_mutually_exclusive_group()
+            checks.add_argument("--verify-pairs", action="store_true", help="Also export coordinates outside timing")
+            if mode == "all":
+                checks.add_argument("--no-checks", action="store_true",
+                                    help="Timing only: skip control tests, reference counts and coordinate exports")
+                cmd.add_argument("--max-failures", type=int, choices=range(1, bench.REPEATS + 1), default=2,
+                                 help="Stop repeats after N failures per graph, grammar and backend (default 2)")
             cmd.add_argument("--gpu-export", type=path, help="Diagnostic CFRA with CFRA_PAIRS support")
             cmd.add_argument("--cpu-export", type=path, help="Path to CFG_bench pairs_extractor")
         if mode in ("test", "all", "benchmark"):
@@ -130,6 +136,8 @@ def parse_args(argv=None):
         args.gpu_options = gpu_selection(parser, args)
     args.resume = getattr(args, "resume", False)
     args.verify_pairs = getattr(args, "verify_pairs", False)
+    args.no_checks = getattr(args, "no_checks", False)
+    args.max_failures = getattr(args, "max_failures", bench.REPEATS)
     args.gpu_grammar = getattr(args, "gpu_grammar", "both")
     args.cpu_grammar = getattr(args, "cpu_grammar", None) or (
         "rewritten" if getattr(args, "backend", None) == "cpu" else "match")

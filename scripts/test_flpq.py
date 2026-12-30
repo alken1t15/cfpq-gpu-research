@@ -248,6 +248,96 @@ class TestPlan(unittest.TestCase):
             rt.select(["missing-graph"])
 
 
+class TestComparison(unittest.TestCase):
+    parse = staticmethod(runpy.run_path(str(rt.ROOT / "scripts/run-flpq.py"))["parse_args"])
+
+    def test_cli_and_plan(self):
+        opts = ["all", "-Am", "--cpu-grammar", "rewritten", "--gpu-grammar", "both",
+                "--pdf", "--out", "sample"]
+        args = self.parse(opts + ["--no-checks"])
+        self.assertEqual((args.max_failures, args.no_checks, args.verify_pairs), (2, True, False))
+        tasks = bench.plan(rt.select([]), args.backend, args.gpu_grammar, args.cpu_grammar)
+        self.assertEqual([sum(s in t["backends"] for t in tasks) * 5 for s in bench.FLAGS], [200, 250])
+        self.assertEqual(bench.adapter_flags(args, "cpu"), ["-t", "-a", "CFL_adv", "-efbl"])
+        self.assertEqual(bench.adapter_flags(args, "gpu")[-1], "all,middle")
+        for extra in [["--no-checks", "--verify-pairs"], ["--max-failures", "0"], ["--max-failures", "6"]]:
+            with patch("sys.stderr", new_callable=io.StringIO), self.assertRaises(SystemExit):
+                self.parse(opts + extra)
+
+    def test_config_uses_unknown_count_only_on_request(self):
+        case, = rt.select(["atom"])
+        tasks = bench.plan([case], "both", "both", "rewritten")
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            graph = work / "graph.g"
+            grammar = work / "atom.cnf"
+            graph.write_text("0 1 a\n")
+            grammar.write_text("S a\n")
+            case["cfg_bench_graph"] = rt.sha(graph)
+            case["grammar_sha256"] = tasks[0]["grammar_sha256"] = rt.sha(grammar)
+            cfg = work / "cfg" / "atom"
+            cfg.mkdir(parents=True)
+            (cfg / "case.csv").write_text(f"{graph},{grammar},{case['expected']}\n")
+            with patch.object(bench.subprocess, "run"):
+                for off in (False, True):
+                    result = bench.inputs(case, tasks, work, work, no_checks=off)
+                    self.assertEqual(result["original"].read_text(),
+                                     f"{graph},{grammar},{-1 if off else case['expected']}\n")
+
+    def test_two_failures_and_resume(self):
+        cases = rt.select(["wc", "bzip"])
+        tasks = bench.plan(cases, "both", "both", "rewritten")
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "series"
+            args = self.parse(["all", "-Am", "--cpu-grammar", "rewritten", "--gpu-grammar", "both",
+                               "--no-checks", "--out", str(out)])
+
+            def fake_run(args, side, config, folder):
+                graph, mode, run = folder.parts[-3:]
+                folder.mkdir(parents=True)
+                failed = graph == "wc" and ((mode == "original" and run in ("1-gpu", "3-gpu"))
+                                           or run in ("1-cpu", "2-cpu"))
+                line = "Result: 7777 (Return code: 0) [Unknown] (0.25 sec)\n"
+                (folder / "stdout").write_text("" if failed else line)
+                (folder / "stderr").write_text("")
+                return dict(exit_code=-9 if failed else 0, timeout=failed,
+                            stdout_sha256=rt.sha(folder / "stdout"), stderr_sha256=rt.sha(folder / "stderr"))
+
+            with patch.object(bench, "binaries", return_value={}), patch.object(bench, "hardware", return_value={}), \
+                    patch.object(bench, "preflight") as preflight, patch.object(bench, "verify") as verify, \
+                    patch.object(bench, "inputs", return_value={"original": "a", "rewritten": "b"}) as inputs, \
+                    patch.object(bench, "run_adapter", side_effect=fake_run) as launch, patch("builtins.print"):
+                self.assertFalse(bench.run(args, cases, tasks, ["cpu", "gpu"]))
+                self.assertEqual(launch.call_count, 25)
+                self.assertEqual(inputs.call_count, 2)
+                self.assertTrue(inputs.call_args.kwargs["no_checks"])
+                with (out / "summary.csv").open() as src:
+                    rows = {(r["graph"], r["mode"]): r for r in csv.DictReader(src)}
+                first = rows["wc", "original"]
+                second = rows["wc", "rewritten"]
+                self.assertEqual((first["gpu_omitted"], first["gpu_mean_s"], first["gpu_ok"]), ("2", "", "1"))
+                self.assertEqual((second["cpu_omitted"], second["cpu_status"]), ("3", "timeout"))
+                self.assertEqual((second["gpu_ok"], second["gpu_pairs"]), ("5", "unchecked"))
+                self.assertEqual(rows["bzip", "rewritten"]["cpu_ok"], "5")
+                records = [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()]
+                self.assertEqual(len(records), 25)
+                self.assertTrue(all(r["reference_match"] is None for r in records))
+                self.assertEqual({r["pairs"] for r in records if r["status"] == "ok"}, {7777})
+                args.resume = True
+                before = (out / "completed.json").read_bytes()
+                self.assertFalse(bench.run(args, cases, tasks, ["cpu", "gpu"]))
+                self.assertEqual(before, (out / "completed.json").read_bytes())
+                self.assertEqual((launch.call_count, inputs.call_count), (25, 2))
+                preflight.assert_not_called()
+                verify.assert_not_called()
+                args.max_failures = 5
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    bench.run(args, cases, tasks, ["cpu", "gpu"])
+                args.max_failures, args.no_checks = 2, False
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    bench.run(args, cases, tasks, ["cpu", "gpu"])
+
+
 class TestOutput(unittest.TestCase):
     line = "Result: 6 (Return code: 0) \x1b[32m[OK]\x1b[0m (0.012345678 sec)\n"
 
@@ -265,6 +355,17 @@ class TestOutput(unittest.TestCase):
         r = self.parse("AnalysisTime: 123\n" + self.line)
         self.assertEqual(r["solver_seconds"], 0.012345678)
         self.assertTrue(r["reference_match"])
+
+    def test_unchecked_is_not_a_reference_match(self):
+        unknown = self.line.replace("[OK]", "[Unknown]")
+        self.assertEqual(self.parse(unknown)["status"], "invalid_output")
+        for line, expected in [(unknown, "ok"), (self.line, "invalid_output"), (unknown * 2, "invalid_output"),
+                               (unknown.replace("code: 0", "code: 1"), "invalid_output")]:
+            (self.folder / "stdout").write_text(line)
+            (self.folder / "stderr").write_text("")
+            row = bench.result(dict(timeout=False, exit_code=0), self.folder, None)
+            self.assertEqual(row["status"], expected)
+            self.assertIsNone(row["reference_match"])
 
     def test_optional_memory(self):
         sample = self.parse("PeakRSSKiB: 512\nDevicePeakBytes: 12345 Samples: 7\n" + self.line)

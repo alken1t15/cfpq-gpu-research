@@ -25,6 +25,7 @@ MURAVEV = {
 }
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 RESULT = re.compile(r"Result:\s*(\d+) \(Return code: 0\) \[OK\] \((\d+(?:\.\d+)?) sec\)")
+UNCHECKED_RESULT = re.compile(r"Result:\s*(\d+) \(Return code: 0\) \[Unknown\] \((\d+(?:\.\d+)?) sec\)")
 
 
 def require(condition, message):
@@ -74,7 +75,7 @@ def schedule(tasks, graph_index):
                 yield task, repeat, position, side
 
 
-def inputs(case, tasks, cfg, work):
+def inputs(case, tasks, cfg, work, *, no_checks=False):
     selection = work / "one.csv"
     name = case["graph"]
     selection.write_text(f"graph,grammar,expected\n{name},{case['grammar']},{case['expected']}\n")
@@ -98,7 +99,8 @@ def inputs(case, tasks, cfg, work):
         require(sha(rules) == task["grammar_sha256"], f"CNF mismatch: {rules.name}")
         require(not any(c in str(rules) + graph for c in ",\r\n"), "Invalid CFG_bench CSV path")
         config = work / (mode + ".csv")
-        config.write_text(f"{graph},{rules},{count}\n")
+        # CFG_bench maps -1 to CONFIG_RESULT_UNKNOWN for both adapters.
+        config.write_text(f"{graph},{rules},{-1 if no_checks else count}\n")
         configs[mode] = config
     return configs
 
@@ -205,7 +207,9 @@ def manifest(args, tasks, sides):
     return dict(schema="cfg-bench-solver-v1", tasks=tasks, timers={"cpu": "adapter.run", "gpu": "SolverTime"},
                 commands={s: adapter_flags(args, s) for s in sides}, threads=args.threads, timeout=args.timeout,
                 cpu_as_mib=args.cpu_as_mib, repeats=REPEATS, warmup=0, verify_pairs=args.verify_pairs,
-                preflight=args.mode == "all", gpu_grammar=args.gpu_grammar, cpu_grammar=args.cpu_grammar,
+                preflight=args.mode == "all" and not args.no_checks,
+                gpu_grammar=args.gpu_grammar, cpu_grammar=args.cpu_grammar,
+                **(dict(no_checks=args.no_checks, max_failures=args.max_failures) if args.mode == "all" else {}),
                 hardware=hardware(sides), sha256=binaries(args, sides),
                 sources={p.name: sha(p) for p in sources})
 
@@ -244,13 +248,14 @@ def launch(command, cwd, env, folder, timeout, cpu_as_mib=None):
 def result(record, folder, expected):
     clean = ANSI.sub("", (folder / "stdout").read_text(errors="replace"))
     lines = [line.strip() for line in clean.splitlines() if line.strip().startswith("Result:")]
-    match = RESULT.fullmatch(lines[0]) if len(lines) == 1 else None
+    pattern = UNCHECKED_RESULT if expected is None else RESULT
+    match = pattern.fullmatch(lines[0]) if len(lines) == 1 else None
     count = re.match(r"Result:\s*(\d+)", lines[0]) if len(lines) == 1 else None
     pairs = int(count[1]) if count else None
     seconds = float(match[2]) if match else None
     if record["timeout"]:
         status = "timeout"
-    elif "[Wrong]" in clean or (match and pairs != expected):
+    elif "[Wrong]" in clean or (match and expected is not None and pairs != expected):
         status = "wrong_count"
     elif record["exit_code"] or "[Failed]" in clean:
         error = (folder / "stderr").read_text(errors="replace")
@@ -263,7 +268,7 @@ def result(record, folder, expected):
         status = "ok"
     rss = re.search(r"^PeakRSSKiB: (\d+)$", clean, re.M)
     vram = re.search(r"^DevicePeakBytes: (\d+) Samples: (\d+)$", clean, re.M)
-    return dict(status=status, pairs=pairs, reference_match=status == "ok",
+    return dict(status=status, pairs=pairs, reference_match=None if expected is None else status == "ok",
                 rss_kib=int(rss[1]) if rss else None, device_peak_bytes=int(vram[1]) if vram else None,
                 device_samples=int(vram[2]) if vram else None,
                 solver_seconds=seconds if status == "ok" else None)
@@ -286,7 +291,8 @@ def measure(args, task, side, repeat, position, config):
     folder = args.out / task["graph"] / task["mode"] / f"{repeat}-{side}"
     path = folder / "record.json"
     identity = dict(graph=task["graph"], grammar=task["grammar"], mode=task["mode"], backend=side,
-                    repeat=repeat, position=position, expected=task["expected"],
+                    repeat=repeat, position=position,
+                    expected=None if getattr(args, "no_checks", False) else task["expected"],
                     graph_sha256=task["graph_sha256"], grammar_sha256=task["grammar_sha256"])
     if path.exists():
         record = json.loads(path.read_text())
@@ -294,7 +300,7 @@ def measure(args, task, side, repeat, position, config):
         return record
     recover(folder, args.out)
     record = run_adapter(args, side, config, folder)
-    record.update(identity, **result(record, folder, task["expected"]))
+    record.update(identity, **result(record, folder, identity["expected"]))
     write_json(path, record)
     print(task["graph"], task["mode"], repeat, side, record["status"], record["solver_seconds"], flush=True)
     return record
@@ -369,22 +375,28 @@ def preflight(args, sides):
             print(f"{side}: {dataset} OK ({len(counts)})", flush=True)
 
 
-def summarize(task, runs, checks):
+def summarize(task, runs, checks, *, max_failures=REPEATS, no_checks=False):
     import statistics
     row = {key: task[key] for key in ("category", "graph", "mode", "grammar", "expected")}
     for side in FLAGS:
         subset = [r for r in runs if r["backend"] == side and r["mode"] == task["mode"]]
         expected = list(range(1, REPEATS + 1)) if side in task["backends"] else []
-        require([r["repeat"] for r in subset] == expected, f"Incomplete series: {row} {side}")
+        attempts = len(subset)
+        stopped = (0 < attempts < len(expected) and subset[-1]["status"] != "ok"
+                   and sum(r["status"] != "ok" for r in subset) == max_failures)
+        require([r["repeat"] for r in subset] == (expected[:attempts] if stopped else expected),
+                f"Incomplete series: {row} {side}")
         times = [r["solver_seconds"] for r in subset if r["status"] == "ok"]
         errors = sorted({r["status"] for r in subset if r["status"] != "ok"})
         status = ",".join(errors) or ("ok" if subset else "not_requested")
-        check = checks.get(side, "counts_only" if subset else "")
-        if check not in ("exact", "counts_only", "skipped", ""):
+        check = checks.get(side, ("unchecked" if no_checks else "counts_only") if subset else "")
+        if check not in ("exact", "counts_only", "unchecked", "skipped", ""):
             status = check
         for metric in ("rss_kib", "device_peak_bytes"):
             row[side + "_" + metric] = max((r[metric] for r in subset if r.get(metric) is not None), default="")
         row[side + "_status"] = status
+        if max_failures < REPEATS:
+            row[side + "_omitted"] = len(expected) - attempts
         row[side + "_ok"] = len(times)
         row[side + "_pairs"] = check
         row[side + "_mean_s"] = f"{statistics.mean(times):.9f}" if status == "ok" else ""
@@ -394,6 +406,8 @@ def summarize(task, runs, checks):
 
 def run(args, cases, tasks, sides):
     meta = manifest(args, tasks, sides)
+    if args.no_checks:
+        print("Timing only: no control tests, reference counts or coordinate comparisons.", flush=True)
     path = args.out / "manifest.json"
     if args.resume:
         require(json.loads(path.read_text()) == meta, "Build, inputs, runner or parameters changed. Use a new --out.")
@@ -401,41 +415,61 @@ def run(args, cases, tasks, sides):
         args.out.mkdir(parents=True)
         write_json(path, meta)
     passed = args.out / "tests/passed.json"
-    if args.mode == "all" and not passed.exists():
+    if meta["preflight"] and not passed.exists():
         preflight(args, sides)
         write_json(passed, meta["sha256"])
 
     rows, records = [], []
     with TemporaryDirectory(dir=args.out) as temp:
         tool = Path(temp) / "canonical-entries"
-        if args.verify_pairs and "cpu" in sides:
-            subprocess.run(["g++", "-std=c++20", "-O2", ROOT / "scripts/canonical-entries.cpp",
-                            "-o", tool], check=True)
         for index, case in enumerate(cases):
             group = [t for t in tasks if t["graph"] == case["graph"]]
             block = []
             with TemporaryDirectory(dir=temp) as work:
-                # Large RDF archives take minutes to unpack. Completed records can
-                # be checked directly against the stored digests on --resume.
-                complete = args.resume and all(
-                    (args.out / task["graph"] / task["mode"] / f"{n}-{side}/record.json").exists()
-                    and (not args.verify_pairs or
-                         (args.out / task["graph"] / task["mode"] / f"pairs-{side}/verification.json").exists())
-                    for task, n, _, side in schedule(group, index))
-                rules_dir = args.cfg if "cpu" in sides else args.gpu_cfg
-                configs = ({t["mode"]: None for t in group} if complete
-                           else inputs(case, group, rules_dir, Path(work)))
+                # On resume rebuild the failure counters from validated records before
+                # unpacking a potentially large archive for any remaining work.
+                configs = None
+
+                def config_for(mode, log):
+                    nonlocal configs
+                    if log.exists():
+                        return None
+                    if configs is None:
+                        rules_dir = args.cfg if "cpu" in sides else args.gpu_cfg
+                        configs = inputs(case, group, rules_dir, Path(work), no_checks=args.no_checks)
+                    return configs[mode]
+
+                failures = {}
                 for task, repeat, position, side in schedule(group, index):
-                    block.append(measure(args, task, side, repeat, position, configs[task["mode"]]))
+                    mode = task["mode"]
+                    key = (mode, side)
+                    log = args.out / case["graph"] / mode / f"{repeat}-{side}/record.json"
+                    if failures.get(key, 0) >= args.max_failures:
+                        require(not log.exists(), f"Unexpected record after failure limit: {log}")
+                        continue
+                    record = measure(args, task, side, repeat, position, config_for(mode, log))
+                    block.append(record)
+                    if record["status"] != "ok":
+                        failures[key] = failures.get(key, 0) + 1
+                        if failures[key] == args.max_failures and repeat < REPEATS:
+                            print(case["graph"], mode, side, f"omitting {REPEATS - repeat} repeats "
+                                  f"after {args.max_failures} failures", flush=True)
                 records.extend(block)
                 for task in group:
                     checks = {}
                     if args.verify_pairs:
                         for side in task["backends"]:
-                            failures = any(r["status"] != "ok" for r in block
-                                           if r["backend"] == side and r["mode"] == task["mode"])
-                            checks[side] = "skipped" if failures else verify(args, task, side, configs[task["mode"]], tool)
-                    rows.append(summarize(task, block, checks))
+                            mode = task["mode"]
+                            log = args.out / case["graph"] / mode / f"pairs-{side}/verification.json"
+                            if failures.get((mode, side)):
+                                checks[side] = "skipped"
+                                continue
+                            if side == "cpu" and not log.exists() and not tool.exists():
+                                subprocess.run(["g++", "-std=c++20", "-O2", ROOT / "scripts/canonical-entries.cpp",
+                                                "-o", tool], check=True)
+                            checks[side] = verify(args, task, side, config_for(mode, log), tool)
+                    rows.append(summarize(task, block, checks, max_failures=args.max_failures,
+                                          no_checks=args.no_checks))
 
     require(manifest(args, tasks, sides) == meta, "Build or environment changed during the series")
     raw = args.out / "results.jsonl"

@@ -94,6 +94,9 @@ def render(folder):
         if row[side + "_status"] == "not_requested":
             return "—"
         if row[side + "_status"] != "ok":
+            omitted = int(row.get(side + "_omitted", 0))
+            if omitted:
+                return f"сбой ({5-omitted}/5)"
             return "сбой"
         return f"{float(row[side + '_mean_s']):.6f}".replace(".", ",")
 
@@ -130,7 +133,10 @@ def render(folder):
             label(columns[3], y, f"{int(row['expected']):,}".replace(",", " "), align_right=True)
             for pos, side in ((4, "cpu"), (5, "gpu")):
                 label(columns[pos], y, cell(row, side), 8.5, navy, align_right=True, maximum=66)
-        label(left, 32, "CFG_bench   /   FLPQ 6.0.0", 8.4, gray, True)
+        footer = "CFG_bench   /   FLPQ 6.0.0"
+        if meta.get("no_checks"):
+            footer += "   /   Только время. Число пар и координаты не сверялись."
+        label(left, 32, footer, 8.4, gray, True)
         label(right, 32, f"{page} / {len(sections)}", 8.4, gray, align_right=True)
         doc.showPage()
     doc.save()
