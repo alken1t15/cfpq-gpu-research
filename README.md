@@ -1,6 +1,6 @@
 # CFRA · Сравнение CPU и GPU на графах FLPQ
 
-[CPU и GPU по графам](experiments/2026-12-30-gpu-groups/CPU_GPU.md) · [Сравнение в PDF](experiments/2026-12-30-gpu-groups/results/cpu-gpu.pdf) · [Полный PDF](experiments/2026-12-30-gpu-groups/results/full.pdf) · [33 режима GPU](experiments/2026-12-30-gpu-groups/README.md) · [Две грамматики FLPQ_Data](experiments/2026-12-30-gpu-groups/README_muravev2024.md)
+[CPU и GPU по графам](experiments/2026-12-30-gpu-groups/CPU_GPU.md) · [CPU и GPU · 44 страницы PDF](experiments/2026-12-30-gpu-groups/results/cpu-gpu.pdf) · [33 режима GPU](experiments/2026-12-30-gpu-groups/README.md) · [Две грамматики FLPQ_Data](experiments/2026-12-30-gpu-groups/README_muravev2024.md)
 
 На 38 графах с одинаковыми входными данными сумма средних составила **132,434 с на CPU** и **36,445 с на GPU `-Am`**. Каждый решатель был быстрее на 19 графах. Для CPU взяты последние доступные пять повторов на каждой задаче за 21–27 декабря, для GPU — серия 28–30 декабря. У 10 графов на CPU проверены координаты пар, у 28 — их количество. Для `apache` и `arch` нет замеров CPU с нужными файлами грамматик.
 

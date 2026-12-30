@@ -24,7 +24,7 @@
 
 ![Средние времена FastMatrix и CFRA с датой измерения CPU для каждого графа](analysis/png/cpu_gpu.png)
 
-[Даты, входы и проверка пар](CPU_GPU.md) · [Сравнение и обзор оптимизаций GPU](results/cpu-gpu.pdf) · [CPU и все 33 режима GPU в CSV](results/cpu-gpu.csv)
+[Даты, входы и проверка пар](CPU_GPU.md) · [Сравнение и 33 режима для каждого графа](results/cpu-gpu.pdf) · [CPU и все 33 режима GPU в CSV](results/cpu-gpu.csv)
 
 ## Оборудование и сборка
 

@@ -1,6 +1,6 @@
 # FastMatrix на CPU и CFRA на GPU
 
-[Сравнение в PDF](results/cpu-gpu.pdf) · [Полный отчёт](results/full.pdf) · [Сравнение со всеми 33 режимами GPU](results/cpu-gpu.csv) · [Повторы CPU и SHA256](results/cpu.json) · [Эксперимент GPU](README.md)
+[CPU и GPU · 44 страницы PDF](results/cpu-gpu.pdf) · [Сравнение со всеми 33 режимами GPU](results/cpu-gpu.csv) · [Повторы CPU и SHA256](results/cpu.json) · [Эксперимент GPU](README.md)
 
 Для каждого графа и файла грамматики взяты **последние пять успешных запусков CPU из одной серии** с одинаковой методикой. Замеры CPU проходили 21–27 декабря, GPU — 28–30 декабря 2026 года. Новых запусков для этого сравнения не было.
 

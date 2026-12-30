@@ -135,6 +135,11 @@ def pdf(primary):
         pdfmetrics.registerFont(TTFont(name, str(path) if path.exists() else filename))
     width, height = 738, 1044
     navy, muted, teal = "#102f48", "#425c73", "#007261"
+    source = PdfReader(DATA / "comparison.pdf")
+    graphs = list(dict.fromkeys(t["graph"] for t in json.loads((DATA / "manifest.json").read_text())["tasks"]))
+    overview = len(source.pages) - len(graphs)
+    require(overview == 3 and set(graphs) == {r["graph"] for r in primary}, "GPU report layout")
+    total = len(source.pages) + 1
     cover = BytesIO()
     doc = Canvas(cover, pagesize=(width, height), invariant=1)
     doc.setTitle("FLPQ | FastMatrix на CPU и CFRA на GPU")
@@ -189,43 +194,33 @@ def pdf(primary):
          totals, [171, 75, 84, 94, 86, 90, 86])
     stripe(1010, "#adc3d0", 1)
     text(26, 1026, "Intel Core i7-11370H    /    NVIDIA GeForce RTX 3060 Laptop GPU, 6 ГиБ    /    CFG_bench", 9, muted)
+    text(width-26, 1026, f"1  /  {total}", 9, muted, True, True)
     doc.showPage()
     doc.save()
-    combined = PdfWriter()
-    combined.append(cover, outline_item="CPU и GPU")
-    combined.append(str(DATA / "comparison.pdf"), outline_item="33 конфигурации GPU")
-    combined.write(str(DATA / "full.pdf"))
 
-    # Reuse the archived overview, preserving the original embedded fonts and table cells.
-    brief = PdfWriter()
-    brief.add_metadata({"/Title": "FLPQ | Сравнение CPU и GPU и вклад оптимизаций GPU"})
-    first = brief.add_page(PdfReader(cover).pages[0])
-    folio = BytesIO()
-    stamp = Canvas(folio, pagesize=(width, height), invariant=1)
-    stamp.setFont("Bold", 9)
-    stamp.setFillColor(HexColor(muted))
-    stamp.drawRightString(width-26, 18, "1  /  4")
-    stamp.save()
-    first.merge_page(PdfReader(folio).pages[0])
-    first.scale_to(*A4)
-    brief.add_outline_item("CPU и GPU", 0)
-    source = PdfReader(DATA / "comparison.pdf")
-    for index in range(1, 4):
-        page = brief.add_page(source.pages[index-1])
+    combined = PdfWriter()
+    combined.add_metadata({"/Title": "FLPQ | Сравнение CPU и GPU и вклад оптимизаций GPU"})
+    combined.add_page(PdfReader(cover).pages[0]).scale_to(*A4)
+    combined.add_outline_item("CPU и GPU", 0)
+    # Preserve the archived tables and update the footer to include the CPU page.
+    for index, original in enumerate(source.pages, 1):
+        page = combined.add_page(original)
         content = page.get_contents().get_data()
         old = f"({index}  /  {len(source.pages)}) Tj".encode()
-        new = f"({index+1}  /  4) Tj".encode()
-        require(content.count(old) == 1, "overview page number")
-        # The last text run points to detailed pages omitted in the short PDF.
-        # Keep its second sentence about the Markdown archive.
-        prefix, marker, tail = content.replace(old, new).rpartition(b" TL (")
-        require(marker and tail.count(b". ") == 1 and b" Markdown.) Tj" in tail, "overview note")
+        new = f"({index+1}  /  {total}) Tj".encode()
+        require(content.count(old) == 1, f"GPU footer on page {index}")
         stream = DecodedStreamObject()
-        stream.set_data(prefix + marker + tail.split(b". ", 1)[1])
+        stream.set_data(content.replace(old, new))
         page.replace_contents(stream)
         page.compress_content_streams()
-    brief.add_outline_item("Вклад оптимизаций GPU", 1)
-    brief.write(str(DATA / "cpu-gpu.pdf"))
+    combined.add_outline_item("Вклад оптимизаций GPU", 1)
+    for index, graph in enumerate(graphs, overview + 1):
+        combined.add_outline_item(graph, index)
+    # Keep both published URLs valid.
+    result = BytesIO()
+    combined.write(result)
+    for filename in ("cpu-gpu.pdf", "full.pdf"):
+        (DATA / filename).write_bytes(result.getvalue())
 
 
 if __name__ == "__main__":
